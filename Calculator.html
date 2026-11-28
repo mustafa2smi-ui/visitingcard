@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart 2" Print Calculator</title>
+  <style>
+    :root {
+      --bg-main: #f3f5f9;
+      --bg-card: #ffffff;
+      --border-color: #dde3ec;
+      --text-primary: #1a1f2c;
+      --text-secondary: #687385;
+      --accent-orange: #ff6a00;
+      --accent-orange-hover: #e85f00;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: #eff6ff;
+      --btn-num: #ffffff;
+      --btn-op: #eef2f8;
+      --btn-top: #e6ebf4;
+      --shadow-sm: 0 2px 6px rgba(16, 24, 40, 0.05);
+      --radius-lg: 22px;
+      --radius-btn: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #e4e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100dvh;
+      color: var(--text-primary);
+    }
+
+    /* Main Mobile App Shell */
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      max-height: 920px;
+      background: var(--bg-main);
+      border-left: 2px solid var(--border-color);
+      border-right: 2px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border-bottom: 1.5px solid var(--border-color);
+      gap: 8px;
+    }
+
+    .top-left-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+      background: #e2e8f0;
+    }
+
+    .icon-btn.active-mode {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* 2-Inch Thermal Print Button */
+    .print-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1.5px solid #bfdbfe;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-weight: 700;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease;
+    }
+
+    .print-btn:active {
+      transform: scale(0.95);
+      background: #dbeafe;
+    }
+
+    .bt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .bt-dot.connected {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+
+    /* Big Calculation Display Area */
+    .display-area {
+      flex: 1;
+      min-height: 175px;
+      margin: 10px 12px 6px 12px;
+      padding: 16px 18px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .mode-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .mode-pill {
+      background: var(--bg-main);
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-color);
+    }
+
+    .calc-scroll-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 6px;
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    .expression-text {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+      min-height: 36px;
+    }
+
+    .live-result-text {
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--accent-orange);
+      white-space: nowrap;
+      min-height: 46px;
+    }
+
+    /* Scientific Panel (Hidden in Simple Mode) */
+    .scientific-panel {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      padding: 4px 12px 4px 12px;
+    }
+
+    .scientific-panel.show {
+      display: grid;
+    }
+
+    .sci-btn {
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sci-btn:active {
+      background: #e2e8f0;
+      transform: scale(0.95);
+    }
+
+    /* Main Keypad Area */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 8px 12px 16px 12px;
+      flex: 2.2;
+    }
+
+    .key-btn {
+      border-radius: var(--radius-btn);
+      border: 1.5px solid var(--border-color);
+      background: var(--btn-num);
+      color: var(--text-primary);
+      font-size: 26px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, background 0.12s ease;
+      user-select: none;
+    }
+
+    .key-btn:active {
+      transform: scale(0.94);
+      background: #e9eef5;
+    }
+
+    .key-btn.top-fn {
+      background: var(--btn-top);
+      color: var(--accent-blue);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .key-btn.clear-btn {
+      color: #dc2626;
+    }
+
+    .key-btn.operator {
+      background: var(--btn-op);
+      color: var(--accent-orange);
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .key-btn.equals {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #ffffff;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .key-btn.equals:active {
+      background: var(--accent-orange-hover);
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      background: var(--bg-card);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 2px solid var(--border-color);
+      padding: 18px 18px 24px 18px;
+      max-height: 82%;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid var(--border-color);
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .close-sheet-btn {
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Tool Tabs inside Grid Modal */
+    .tool-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tool-tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool-tab.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .tool-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .tool-result-box {
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* History List */
+    .history-item {
+      padding: 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      background: var(--bg-main);
+      cursor: pointer;
+    }
+
+    .history-exp {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .history-res {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* 2-Inch Thermal Receipt Preview */
+    .receipt-paper {
+      width: 230px; /* ~58mm visual width */
+      margin: 0 auto 14px auto;
+      background: #fffdf7;
+      border: 1.5px dashed #94a3b8;
+      padding: 12px 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      color: #000;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .action-btn-full {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .action-btn-secondary {
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- TOP HEADER BAR -->
+  <header class="top-bar">
+    <div class="top-left-controls">
+      <!-- Three Dot Menu -->
+      <button class="icon-btn" id="btnMenu" title="History & Settings" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="2.2"></circle>
+          <circle cx="12" cy="12" r="2.2"></circle>
+          <circle cx="12" cy="19" r="2.2"></circle>
+        </svg>
+      </button>
+
+      <!-- Grid Icon (Extra Calculations) -->
+      <button class="icon-btn" id="btnGrid" title="Other Calculations" aria-label="Grid Tools">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      </button>
+
+      <!-- Simple <-> Scientific Switch -->
+      <button class="icon-btn" id="btnSciToggle" title="Switch Simple / Scientific" aria-label="Scientific Mode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16"></path>
+          <path d="M4 15l4-8 4 8"></path>
+          <path d="M5.5 12h5"></path>
+          <path d="M16 7v8"></path>
+          <path d="M13 10h6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 2-Inch Thermal Bluetooth Printer Button -->
+    <button class="print-btn" id="btnPrintModal" title="2-Inch Bluetooth Thermal Print">
+      <span class="bt-dot" id="btStatusDot"></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      <span>2" Print</span>
+    </button>
+  </header>
+
+  <!-- BIG DISPLAY AREA -->
+  <section class="display-area">
+    <div class="mode-badge-row">
+      <span class="mode-pill" id="modeLabel">Simple Calculator</span>
+      <span id="btLabel">Printer: Ready</span>
+    </div>
+    <div class="calc-scroll-box" id="displayScroll">
+      <div class="expression-text" id="expDisplay">0</div>
+      <div class="live-result-text" id="resDisplay"></div>
+    </div>
+  </section>
+
+  <!-- SCIENTIFIC KEYS (Expandable) -->
+  <section class="scientific-panel" id="sciPanel">
+    <button class="sci-btn" data-val="sin(">sin</button>
+    <button class="sci-btn" data-val="cos(">cos</button>
+    <button class="sci-btn" data-val="tan(">tan</button>
+    <button class="sci-btn" data-val="log(">log</button>
+    <button class="sci-btn" data-val="ln(">ln</button>
+    <button class="sci-btn" data-val="√(">√</button>
+    <button class="sci-btn" data-val="^2">x²</button>
+    <button class="sci-btn" data-val="^">xʸ</button>
+    <button class="sci-btn" data-val="(">(</button>
+    <button class="sci-btn" data-val=")">)</button>
+  </section>
+
+  <!-- MAIN BIG BUTTONS KEYPAD -->
+  <main class="keypad-grid">
+    <button class="key-btn top-fn clear-btn" data-action="clear">C</button>
+    <button class="key-btn top-fn" data-action="backspace">⌫</button>
+    <button class="key-btn top-fn" data-val="%">%</button>
+    <button class="key-btn operator" data-val="÷">÷</button>
+
+    <button class="key-btn" data-val="7">7</button>
+    <button class="key-btn" data-val="8">8</button>
+    <button class="key-btn" data-val="9">9</button>
+    <button class="key-btn operator" data-val="×">×</button>
+
+    <button class="key-btn" data-val="4">4</button>
+    <button class="key-btn" data-val="5">5</button>
+    <button class="key-btn" data-val="6">6</button>
+    <button class="key-btn operator" data-val="-">−</button>
+
+    <button class="key-btn" data-val="1">1</button>
+    <button class="key-btn" data-val="2">2</button>
+    <button class="key-btn" data-val="3">3</button>
+    <button class="key-btn operator" data-val="+">+</button>
+
+    <button class="key-btn" data-val="00">00</button>
+    <button class="key-btn" data-val="0">0</button>
+    <button class="key-btn" data-val=".">.</button>
+    <button class="key-btn equals" data-action="equals">=</button>
+  </main>
+
+  <!-- MODAL 1: THREE-DOT MENU (HISTORY) -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">Calculation History</span>
+        <button class="close-sheet-btn" onclick="closeModal('menuModal')">Close</button>
+      </div>
+      <div id="historyList"></div>
+      <button class="action-btn-secondary" onclick="clearHistory()">Clear All History</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GRID MENU (OTHER CALCULATIONS) -->
+  <div class="modal-backdrop" id="gridModal">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">Extra Calculators</span>
+        <button class="close-sheet-btn" onclick="closeModal('gridModal')">Close</button>
+      </div>
+      <div class="tool-tabs">
+        <button class="tool-tab active" id="tabGst" onclick="switchTool('gst')">GST Calculator</button>
+        <button class="tool-tab" id="tabDisc" onclick="switchTool('disc')">Discount %</button>
+      </div>
+
+      <div id="gstToolBox">
+        <input type="number" id="gstAmount" class="tool-input" placeholder="Enter Amount (₹)" oninput="calcGST()" />
+        <input type="number" id="gstRate" class="tool-input" value="18" placeholder="GST % (e.g. 5, 12, 18, 28)" oninput="calcGST()" />
+        <div class="tool-result-box" id="gstOutput">Amount daalein GST dekhne ke liye.</div>
+      </div>
+
+      <div id="discToolBox" style="display:none;">
+        <input type="number" id="discPrice" class="tool-input" placeholder="Original Price (₹)" oninput="calcDiscount()" />
+        <input type="number" id="discPercent" class="tool-input" placeholder="Discount % (e.g. 10)" oninput="calcDiscount()" />
+        <div class="tool-result-box" id="discOutput">Price aur Discount % daalein.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: 2-INCH BLUETOOTH THERMAL PRINTER -->
+  <div class="modal-backdrop" id="printModal">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <span class="sheet-title">2-Inch Thermal Print (58mm)</span>
+        <button class="close-sheet-btn" onclick="closeModal('printModal')">Close</button>
+      </div>
+
+      <div class="receipt-paper" id="receiptPreview"></div>
+
+      <button class="action-btn-full" onclick="printToBluetooth()">
+        Connect & Print Bluetooth (2")
+      </button>
+      <button class="action-btn-secondary" onclick="browserFallbackPrint()">
+        Print via System / Save PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let expression = "";
+  let isScientific = false;
+  let calcHistory = JSON.parse(localStorage.getItem("oppo_calc_history") || "[]");
+  let btCharacteristic = null;
+
+  const expDisplay = document.getElementById("expDisplay");
+  const resDisplay = document.getElementById("resDisplay");
+  const sciPanel = document.getElementById("sciPanel");
+  const btnSciToggle = document.getElementById("btnSciToggle");
+  const modeLabel = document.getElementById("modeLabel");
+
+  // Toggle Simple <-> Scientific
+  btnSciToggle.addEventListener("click", () => {
+    isScientific = !isScientific;
+    sciPanel.classList.toggle("show", isScientific);
+    btnSciToggle.classList.toggle("active-mode", isScientific);
+    modeLabel.textContent = isScientific ? "Scientific Mode" : "Simple Calculator";
+  });
+
+  // Handle Keypad & Scientific Buttons
+  document.querySelectorAll("[data-val]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const val = btn.getAttribute("data-val");
+      appendValue(val);
+    });
+  });
+
+  document.querySelectorAll("[data-action]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const action = btn.getAttribute("data-action");
+      if (action === "clear") {
+        expression = "";
+        expDisplay.textContent = "0";
+        resDisplay.textContent = "";
+      } else if (action === "backspace") {
+        expression = expression.slice(0, -1);
+        updateScreen();
+      } else if (action === "equals") {
+        finalizeCalculation();
+      }
+    });
+  });
+
+  function appendValue(val) {
+    const operators = ["+", "-", "×", "÷", "%", "^"];
+    const lastChar = expression.slice(-1);
+
+    // Prevent double operators
+    if (operators.includes(val) && operators.includes(lastChar)) {
+      expression = expression.slice(0, -1) + val;
+    } else {
+      if (expression === "0" && !isNaN(val)) {
+        expression = val;
+      } else {
+        expression += val;
+      }
+    }
+    updateScreen();
+  }
+
+  function evaluateMath(rawExp) {
+    if (!rawExp) return "";
+    try {
+      let sanitized = rawExp
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/−/g, "-")
+        .replace(/(\d+(\.\d+)?)%/g, "($1/100)")
+        .replace(/√\(/g, "Math.sqrt(")
+        .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
+        .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
+        .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
+        .replace(/log\(/g, "Math.log10(")
+        .replace(/ln\(/g, "Math.log(")
+        .replace(/\^/g, "**");
+
+      // Auto-close open parentheses for live preview
+      const openCount = (sanitized.match(/\(/g) || []).length;
+      const closeCount = (sanitized.match(/\)/g) || []).length;
+      if (openCount > closeCount) {
+        sanitized += ")".repeat(openCount - closeCount);
+      }
+
+      // Remove trailing operator for live preview safety
+      sanitized = sanitized.replace(/[\+\-\*\/\.]+$/, "");
+      if (!sanitized) return "";
+
+      const result = Function('"use strict"; return (' + sanitized + ')')();
+      if (typeof result === "number" && isFinite(result)) {
+        return Number(result.toFixed(8)).toString();
+      }
+      return "";
+    } catch {
+      return "";
+    }
+  }
+
+  function updateScreen() {
+    expDisplay.textContent = expression || "0";
+    const live = evaluateMath(expression);
+    resDisplay.textContent = live && live !== expression ? "= " + live : "";
+    const scrollBox = document.getElementById("displayScroll");
+    scrollBox.scrollLeft = scrollBox.scrollWidth;
+  }
+
+  function finalizeCalculation() {
+    const finalRes = evaluateMath(expression);
+    if (!finalRes) return;
+
+    // Save to history
+    calcHistory.unshift({ exp: expression, res: finalRes });
+    if (calcHistory.length > 30) calcHistory.pop();
+    localStorage.setItem("oppo_calc_history", JSON.stringify(calcHistory));
+
+    expression = finalRes;
+    expDisplay.textContent = finalRes;
+    resDisplay.textContent = "";
+  }
+
+  // Modal Controls
+  function openModal(id) {
+    document.getElementById(id).classList.add("open");
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  // Menu (History)
+  document.getElementById("btnMenu").addEventListener("click", () => {
+    renderHistory();
+    openModal("menuModal");
+  });
+
+  function renderHistory() {
+    const list = document.getElementById("historyList");
+    if (calcHistory.length === 0) {
+      list.innerHTML = "<p style='color:#687385; text-align:center; padding:16px;'>Abhi koi history nahi hai.</p>";
+      return;
+    }
+    list.innerHTML = calcHistory.map((item, idx) => `
+      <div class="history-item" onclick="useHistory(${idx})">
+        <div class="history-exp">${item.exp}</div>
+        <div class="history-res">= ${item.res}</div>
+      </div>
+    `).join("");
+  }
+
+  function useHistory(idx) {
+    expression = calcHistory[idx].res;
+    updateScreen();
+    closeModal("menuModal");
+  }
+
+  function clearHistory() {
+    calcHistory = [];
+    localStorage.removeItem("oppo_calc_history");
+    renderHistory();
+  }
+
+  // Grid Tools (GST & Discount)
+  document.getElementById("btnGrid").addEventListener("click", () => {
+    openModal("gridModal");
+  });
+
+  function switchTool(tool) {
+    document.getElementById("tabGst").classList.toggle("active", tool === "gst");
+    document.getElementById("tabDisc").classList.toggle("active", tool === "disc");
+    document.getElementById("gstToolBox").style.display = tool === "gst" ? "block" : "none";
+    document.getElementById("discToolBox").style.display = tool === "disc" ? "block" : "none";
+  }
+
+  function calcGST() {
+    const amt = parseFloat(document.getElementById("gstAmount").value) || 0;
+    const rate = parseFloat(document.getElementById("gstRate").value) || 0;
+    const gstVal = (amt * rate) / 100;
+    const total = amt + gstVal;
+    document.getElementById("gstOutput").innerHTML = `
+      Base Amount: <b>₹${amt.toFixed(2)}</b><br>
+      GST (${rate}%): <b>₹${gstVal.toFixed(2)}</b><br>
+      Total (+GST): <b style="color:#ff6a00;">₹${total.toFixed(2)}</b>
+    `;
+  }
+
+  function calcDiscount() {
+    const price = parseFloat(document.getElementById("discPrice").value) || 0;
+    const disc = parseFloat(document.getElementById("discPercent").value) || 0;
+    const saved = (price * disc) / 100;
+    const finalPrice = price - saved;
+    document.getElementById("discOutput").innerHTML = `
+      Original Price: <b>₹${price.toFixed(2)}</b><br>
+      You Save (${disc}%): <b>₹${saved.toFixed(2)}</b><br>
+      Final Price: <b style="color:#ff6a00;">₹${finalPrice.toFixed(2)}</b>
+    `;
+  }
+
+  // 2-Inch Thermal Bluetooth Printer Logic (32 chars width for 58mm)
+  document.getElementById("btnPrintModal").addEventListener("click", () => {
+    document.getElementById("receiptPreview").textContent = buildReceiptText();
+    openModal("printModal");
+  });
+
+  function buildReceiptText() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    const currentExp = expression || "0";
+    const currentRes = evaluateMath(expression) || currentExp;
+
+    return [
+      "--------------------------------",
+      "       CALCULATION SLIP         ",
+      "--------------------------------",
+      "Date: " + dateStr,
+      "--------------------------------",
+      "Details:",
+      currentExp,
+      "--------------------------------",
+      "TOTAL: " + currentRes,
+      "--------------------------------",
+      "          Thank You!            ",
+      "\n\n"
+    ].join("\n");
+  }
+
+  async function printToBluetooth() {
+    const textData = buildReceiptText();
+    try {
+      if (!navigator.bluetooth) {
+        alert("Aapke browser mein Web Bluetooth supported nahi hai. Chrome Android use karein.");
+        return;
+      }
+
+      if (!btCharacteristic) {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [
+            "000018f0-0000-1000-8000-00805f9b34fb",
+            "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+            "e7810a71-73ae-499d-8c15-faa9aef0c3f2"
+          ]
+        });
+
+        const server = await device.gatt.connect();
+        const services = await server.getPrimaryServices();
+        for (const service of services) {
+          const chars = await service.getCharacteristics();
+          for (const char of chars) {
+            if (char.properties.write || char.properties.writeWithoutResponse) {
+              btCharacteristic = char;
+              break;
+            }
+          }
+          if (btCharacteristic) break;
+        }
+
+        document.getElementById("btStatusDot").classList.add("connected");
+        document.getElementById("btLabel").textContent = "Printer: Connected";
+      }
+
+      if (!btCharacteristic) {
+        alert("Printer ka write channel nahi mila. Dobara try karein.");
+        return;
+      }
+
+      // ESC/POS Initialize + Text bytes
+      const encoder = new TextEncoder();
+      const initBytes = new Uint8Array([0x1B, 0x40]);
+      const textBytes = encoder.encode(textData);
+      const payload = new Uint8Array(initBytes.length + textBytes.length);
+      payload.set(initBytes);
+      payload.set(textBytes, initBytes.length);
+
+      // Send in 20-byte chunks for BLE stability
+      const chunkSize = 20;
+      for (let i = 0; i < payload.length; i += chunkSize) {
+        const chunk = payload.slice(i, i + chunkSize);
+        if (btCharacteristic.properties.writeWithoutResponse) {
+          await btCharacteristic.writeValueWithoutResponse(chunk);
+        } else {
+          await btCharacteristic.writeValue(chunk);
+        }
+      }
+
+      closeModal("printModal");
+    } catch (err) {
+      alert("Bluetooth Print Error: " + err.message);
+    }
+  }
+
+  function browserFallbackPrint() {
+    const content = buildReceiptText();
+    const win = window.open("", "", "width=300,height=500");
+    win.document.write(`<pre style="font-family:monospace;font-size:13px;width:58mm;">${content}</pre>`);
+    win.document.close();
+    win.print();
+  }
+</script>
+</body>
+</html>
