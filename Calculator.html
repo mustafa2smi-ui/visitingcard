@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#f3f5f9" />
+  <meta name="theme-color" content="#f4f6fa" />
   <title>Smart Calc & 2" Print PWA</title>
   <link id="pwaManifest" rel="manifest" href="" />
   <style>
@@ -12,6 +12,7 @@
       --bg-main: #f4f6fa;
       --bg-card: #ffffff;
       --border-color: #dce3ee;
+      --calc-border: #3b82f6;
       --text-primary: #181d27;
       --text-secondary: #647084;
       --accent-orange: #ff6a00;
@@ -21,7 +22,7 @@
       --btn-num: #ffffff;
       --btn-op: #edf2f8;
       --btn-top: #e5ebf5;
-      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.05);
       --calc-font-scale: 1;
     }
 
@@ -31,6 +32,7 @@
       --bg-main: #f1f8f5;
       --bg-card: #ffffff;
       --border-color: #cfe3da;
+      --calc-border: #0d9488;
       --accent-orange: #0d9488;
       --accent-orange-dark: #0f766e;
       --btn-op: #e4f2ec;
@@ -42,6 +44,7 @@
       --bg-main: #f0f6fc;
       --bg-card: #ffffff;
       --border-color: #cde0f5;
+      --calc-border: #0284c7;
       --accent-orange: #0284c7;
       --accent-orange-dark: #0369a1;
       --btn-op: #e3effa;
@@ -53,6 +56,7 @@
       --bg-main: #faf6f0;
       --bg-card: #ffffff;
       --border-color: #e6dccb;
+      --calc-border: #d97706;
       --accent-orange: #d97706;
       --accent-orange-dark: #b45309;
       --btn-op: #f3ece0;
@@ -91,27 +95,27 @@
       overflow: hidden;
     }
 
-    /* Top Bar */
+    /* Top Bar - Compact */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      padding: 7px 10px;
       background: var(--bg-card);
-      border-bottom: 1.5px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
       flex-shrink: 0;
     }
 
     .top-left {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-main);
       color: var(--text-primary);
@@ -133,9 +137,9 @@
     }
 
     .print-btn {
-      height: 40px;
-      padding: 0 13px;
-      border-radius: 13px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
       border: 1.5px solid #bfdbfe;
       background: var(--accent-blue-soft);
       color: var(--accent-blue);
@@ -163,57 +167,54 @@
       box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
     }
 
-    /* Big Display Area */
+    /* Maximized Display Area with Distinct Colored Border & Zero Outer Gap */
     .display-card {
-      flex: 1;
-      min-height: 170px;
-      margin: 10px 12px 6px 12px;
-      padding: 10px 14px 12px 14px;
+      flex: 1.25;
+      min-height: 195px;
+      margin: 0;
+      padding: 7px 10px 8px 10px;
       background: var(--bg-card);
-      border: 1.5px solid var(--border-color);
-      border-radius: 22px;
-      box-shadow: var(--shadow-sm);
+      border-top: 2.5px solid var(--calc-border);
+      border-bottom: 2.5px solid var(--calc-border);
+      border-left: 3px solid var(--calc-border);
+      border-right: 3px solid var(--calc-border);
+      border-radius: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      transition: flex 0.2s ease;
     }
 
     .display-card.expanded {
       flex: 10;
     }
 
-    /* Compact Micro Toolbar Inside Display Corner */
+    /* Compact Micro Toolbar Inside Display Top (with Inline Customer Box) */
     .display-micro-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding-bottom: 6px;
+      gap: 4px;
+      padding-bottom: 5px;
       border-bottom: 1px dashed var(--border-color);
       flex-shrink: 0;
     }
 
-    .micro-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
     .micro-btn {
-      height: 30px;
-      padding: 0 9px;
-      border-radius: 9px;
+      height: 29px;
+      padding: 0 7px;
+      border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-main);
       color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 3px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .micro-btn.active {
@@ -228,6 +229,25 @@
       color: #dc2626;
     }
 
+    /* Inline Customer Input between Mic & Save */
+    .inline-cust-input {
+      flex: 1;
+      min-width: 75px;
+      height: 29px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-main);
+      font-size: 12px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .inline-cust-input:focus {
+      border-color: var(--accent-blue);
+      background: #fff;
+    }
+
     /* Standard Horizontal Display */
     .standard-view {
       flex: 1;
@@ -236,11 +256,11 @@
       align-items: flex-end;
       justify-content: flex-end;
       overflow-x: auto;
-      padding-top: 8px;
+      padding-top: 6px;
     }
 
     .exp-line {
-      font-size: calc(28px * var(--calc-font-scale));
+      font-size: calc(29px * var(--calc-font-scale));
       font-weight: 500;
       color: var(--text-primary);
       white-space: nowrap;
@@ -254,50 +274,32 @@
     }
 
     .res-line {
-      font-size: calc(38px * var(--calc-font-scale));
+      font-size: calc(40px * var(--calc-font-scale));
       font-weight: 700;
       color: var(--accent-orange);
       white-space: nowrap;
       min-height: 46px;
     }
 
-    /* Vertical List View (+10, +20, Item Name, Photo, Search) */
+    /* Spacious Vertical List View (+10, +20, Item Name, Photo) */
     .list-view {
       display: none;
       flex: 1;
       flex-direction: column;
       overflow: hidden;
-      padding-top: 6px;
+      padding-top: 4px;
     }
 
     .list-view.show {
       display: flex;
     }
 
-    .list-search-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 6px;
-      flex-shrink: 0;
-    }
-
-    .list-search-input {
-      flex: 1;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-main);
-      font-size: 13px;
-      outline: none;
-    }
-
     /* Auto-Suggest Strip */
     .suggest-strip {
       display: none;
-      gap: 6px;
+      gap: 5px;
       overflow-x: auto;
-      padding: 4px 0 6px 0;
+      padding: 2px 0 5px 0;
       flex-shrink: 0;
     }
 
@@ -306,12 +308,12 @@
     }
 
     .suggest-chip {
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 99px;
       background: var(--accent-blue-soft);
       border: 1px solid #bfdbfe;
       color: var(--accent-blue);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -322,7 +324,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       padding-right: 2px;
     }
 
@@ -330,8 +332,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 8px;
-      border-radius: 11px;
+      padding: 5px 7px;
+      border-radius: 10px;
       background: var(--bg-main);
       border: 1px solid var(--border-color);
     }
@@ -340,7 +342,7 @@
       font-family: "Courier New", monospace;
       font-weight: 700;
       font-size: calc(15px * var(--calc-font-scale));
-      min-width: 72px;
+      min-width: 68px;
       color: var(--text-primary);
     }
 
@@ -351,18 +353,18 @@
     .v-item-name {
       flex: 1;
       min-width: 0;
-      height: 28px;
+      height: 30px;
       padding: 0 8px;
       border-radius: 7px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--text-primary);
     }
 
     .v-cam-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 7px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
@@ -384,7 +386,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 6px;
+      padding-top: 5px;
       margin-top: 4px;
       border-top: 1.5px solid var(--border-color);
       font-weight: 700;
@@ -397,8 +399,8 @@
     .sci-panel {
       display: none;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      padding: 2px 12px 4px 12px;
+      gap: 5px;
+      padding: 5px 8px 2px 8px;
       flex-shrink: 0;
     }
 
@@ -407,8 +409,8 @@
     }
 
     .sci-btn {
-      height: 36px;
-      border-radius: 11px;
+      height: 34px;
+      border-radius: 10px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-primary);
@@ -417,14 +419,13 @@
       cursor: pointer;
     }
 
-    /* Main Keypad Grid */
+    /* Big Oppo-Style Keypad - Tight Top/Bottom Padding */
     .keypad-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 9px;
-      padding: 6px 12px 14px 12px;
-      flex: 2.15;
-      transition: all 0.2s ease;
+      gap: 7px;
+      padding: 6px 8px 8px 8px;
+      flex: 2;
     }
 
     .keypad-grid.hidden {
@@ -432,7 +433,7 @@
     }
 
     .key-btn {
-      border-radius: 18px;
+      border-radius: 16px;
       border: 1.5px solid var(--border-color);
       background: var(--btn-num);
       color: var(--text-primary);
@@ -574,6 +575,19 @@
       margin-top: 8px;
     }
 
+    .btn-danger {
+      width: 100%;
+      padding: 10px;
+      border-radius: 13px;
+      border: 1.5px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
     /* Grid Tools Pill Bar */
     .grid-pills {
       display: flex;
@@ -659,6 +673,17 @@
       cursor: pointer;
     }
 
+    .del-bill-btn {
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid #fecaca;
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .tag-badge {
       display: inline-block;
       padding: 2px 8px;
@@ -741,24 +766,21 @@
     </button>
   </header>
 
-  <!-- BIG DISPLAY AREA (Clean Top, Corner Micro Controls) -->
+  <!-- BIG DISPLAY AREA (Zero Outer Gap + Colored Border) -->
   <section class="display-card" id="displayCard">
     <div class="display-micro-bar">
-      <div class="micro-group">
-        <!-- Toggle Line <-> Vertical List (+10, +20) -->
-        <button class="micro-btn" id="btnToggleList" title="Vertical List View">≡ List</button>
-        <!-- Tax / Discount / Last Balance -->
-        <button class="micro-btn" id="btnAdjModal" title="Discount, Tax & Baaki">%±</button>
-        <!-- Voice Input -->
-        <button class="micro-btn" id="btnVoice" title="Voice Input">🎤</button>
-      </div>
-
-      <div class="micro-group">
-        <!-- Save Bill -->
-        <button class="micro-btn" id="btnSaveModal" title="Save Record">💾 Save</button>
-        <!-- Hide / Show Keypad -->
-        <button class="micro-btn" id="btnToggleKeypad" title="Hide/Show Keypad">⌄</button>
-      </div>
+      <!-- Toggle Line <-> Vertical List (+10, +20) -->
+      <button class="micro-btn" id="btnToggleList" title="Vertical List View">≡ List</button>
+      <!-- Tax / Discount / Last Balance -->
+      <button class="micro-btn" id="btnAdjModal" title="Discount, Tax & Baaki">%±</button>
+      <!-- Voice Input -->
+      <button class="micro-btn" id="btnVoice" title="Voice Input">🎤</button>
+      <!-- Inline Customer Name Box (Between Mic & Save) -->
+      <input type="text" class="inline-cust-input" id="topCustInput" placeholder="Customer..." />
+      <!-- Save Bill -->
+      <button class="micro-btn" id="btnSaveModal" title="Save Record">💾</button>
+      <!-- Hide / Show Keypad -->
+      <button class="micro-btn" id="btnToggleKeypad" title="Hide/Show Keypad">⌄</button>
     </div>
 
     <!-- Mode A: Standard Single/Multi-line Expression -->
@@ -768,11 +790,8 @@
       <div class="res-line" id="resLine"></div>
     </div>
 
-    <!-- Mode B: Vertical List (+10, +20) with Item Name, Photo & Search -->
+    <!-- Mode B: Spacious Vertical List (+10, +20) with Item Name, Photo & Auto-Suggest -->
     <div class="list-view" id="listView">
-      <div class="list-search-row">
-        <input type="text" class="list-search-input" id="listSearchInput" placeholder="Search item in list..." oninput="renderVerticalList()" />
-      </div>
       <div class="suggest-strip" id="suggestStrip"></div>
       <div class="vertical-items-scroll" id="verticalItemsContainer"></div>
       <div class="list-footer-total">
@@ -955,7 +974,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: THREE-DOT MENU (ALL SETTINGS, HISTORY, BACKUP, PWA) -->
+  <!-- MODAL 4: THREE-DOT MENU (ALL SETTINGS, HISTORY, BACKUP, PWA, RESET) -->
   <div class="modal-backdrop" id="menuModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
@@ -1003,10 +1022,11 @@
           </select>
         </div>
         <div style="flex:1;">
-          <label class="form-label">Print Format</label>
+          <label class="form-label">Print Mode</label>
           <select class="field-select" id="printFormatSel" onchange="saveSettings()">
-            <option value="itemized">Itemized Bill</option>
-            <option value="compact">Compact Line</option>
+            <option value="auto">Auto (Screen Mode)</option>
+            <option value="itemized">Always Itemized</option>
+            <option value="compact">Always 10+20 Line</option>
           </select>
         </div>
       </div>
@@ -1016,8 +1036,11 @@
       <input type="text" class="field-input" id="savedSearchInp" placeholder="Customer name ya Cash/Baaki search..." oninput="renderSavedBills()" />
       <div id="savedBillsList" style="margin-top:8px;"></div>
 
+      <!-- Trial Reset Button -->
+      <button class="btn-danger" onclick="resetAllTrialData()">⚠️ Reset All Trial Data (Clear Storage)</button>
+
       <div class="result-card" style="margin-top:12px; font-size:12.5px;">
-        <b>Help & About:</b> Smart Calc 2" Thermal PWA v2.0 — Offline ready calculator with itemized receipt printing, customer khata tags, and Bluetooth thermal support.
+        <b>Help & About:</b> Smart Calc 2" Thermal PWA v2.1 — Offline ready calculator with auto-sync receipt printing, customer khata tags, and Bluetooth thermal support.
       </div>
     </div>
   </div>
@@ -1052,9 +1075,10 @@
   let adjustments = { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
 
   // Persistent Storage
-  let settings = JSON.parse(localStorage.getItem("sc_settings") || '{"shopName":"","shopSub":"","paperCols":"32","printFormat":"itemized","theme":"default","fontScale":1}');
+  const defaultDict = { "Cheeni": 45, "Chai Patti": 120, "Chawal": 55, "Atta": 40, "Tel": 140, "Sabun": 30 };
+  let settings = JSON.parse(localStorage.getItem("sc_settings") || '{"shopName":"","shopSub":"","paperCols":"32","printFormat":"auto","theme":"default","fontScale":1}');
   let savedBills = JSON.parse(localStorage.getItem("sc_saved_bills") || "[]");
-  let itemDictionary = JSON.parse(localStorage.getItem("sc_item_dict") || '{"Cheeni":45,"Chai Patti":120,"Chawal":55,"Atta":40,"Tel":140,"Sabun":30}');
+  let itemDictionary = JSON.parse(localStorage.getItem("sc_item_dict") || JSON.stringify(defaultDict));
 
   // Apply Initial Theme & Font
   setTheme(settings.theme, false);
@@ -1062,7 +1086,7 @@
   document.getElementById("shopNameInp").value = settings.shopName || "";
   document.getElementById("shopSubInp").value = settings.shopSub || "";
   document.getElementById("paperSizeSel").value = settings.paperCols || "32";
-  document.getElementById("printFormatSel").value = settings.printFormat || "itemized";
+  document.getElementById("printFormatSel").value = settings.printFormat || "auto";
 
   // Parse Expression into Structured Terms (+10, -20, *30)
   function parseTerms(exp) {
@@ -1122,6 +1146,7 @@
         pushUndo();
         rawExpression = "";
         itemMetaList = [];
+        document.getElementById("topCustInput").value = "";
         resetAdjustments(false);
         updateAllViews();
       } else if (act === "back") {
@@ -1200,21 +1225,31 @@
     if (isListMode) renderVerticalList();
   }
 
-  // Toggle Horizontal <-> Vertical List View
+  function setKeypadVisibility(hide) {
+    isKeypadHidden = hide;
+    document.getElementById("keypadGrid").classList.toggle("hidden", isKeypadHidden);
+    document.getElementById("displayCard").classList.toggle("expanded", isKeypadHidden);
+    document.getElementById("btnToggleKeypad").textContent = isKeypadHidden ? "⌨️" : "⌄";
+  }
+
+  // Toggle Horizontal <-> Vertical List View (Auto-hides keypad for roomy text entry)
   document.getElementById("btnToggleList").addEventListener("click", () => {
     isListMode = !isListMode;
     document.getElementById("btnToggleList").classList.toggle("active", isListMode);
     document.getElementById("standardView").style.display = isListMode ? "none" : "flex";
     document.getElementById("listView").classList.toggle("show", isListMode);
-    if (isListMode) renderVerticalList();
+
+    if (isListMode) {
+      setKeypadVisibility(true);
+      renderVerticalList();
+    } else {
+      setKeypadVisibility(false);
+    }
   });
 
-  // Hide / Show Keypad (Grocery Shopping List Mode)
+  // Manual Hide / Show Keypad
   document.getElementById("btnToggleKeypad").addEventListener("click", () => {
-    isKeypadHidden = !isKeypadHidden;
-    document.getElementById("keypadGrid").classList.toggle("hidden", isKeypadHidden);
-    document.getElementById("displayCard").classList.toggle("expanded", isKeypadHidden);
-    document.getElementById("btnToggleKeypad").textContent = isKeypadHidden ? "⌃" : "⌄";
+    setKeypadVisibility(!isKeypadHidden);
   });
 
   // Scientific Toggle
@@ -1224,19 +1259,17 @@
     document.getElementById("btnSciMode").classList.toggle("active", isSciMode);
   });
 
-  // Render Vertical List (+10, +20, Item Name, Photo Icon, Auto-Suggest)
+  // Render Spacious Vertical List (+10, +20, Item Name, Photo Icon, Auto-Suggest)
   function renderVerticalList() {
     const container = document.getElementById("verticalItemsContainer");
-    const query = (document.getElementById("listSearchInput").value || "").toLowerCase();
     const terms = parseTerms(rawExpression);
 
     if (terms.length === 0) {
-      container.innerHTML = "<div style='text-align:center;color:#647084;padding:24px;font-size:13px;'>Keypad se numbers type karein ya 🎤 se bolein.</div>";
+      container.innerHTML = "<div style='text-align:center;color:#647084;padding:24px;font-size:13px;'>⌨️ button se keypad khol kar numbers type karein ya 🎤 se bolein.</div>";
       return;
     }
 
     container.innerHTML = terms.map((t, idx) => {
-      if (query && !t.name.toLowerCase().includes(query) && !t.numStr.includes(query)) return "";
       const isNeg = t.op === "-";
       const imgTag = t.img
         ? `<img src="${t.img}" alt="item" />`
@@ -1286,7 +1319,6 @@
     if (!itemMetaList[idx]) itemMetaList[idx] = { name: "", img: "" };
     itemMetaList[idx].name = name;
 
-    // Auto-fill price if current term is empty or 0
     const terms = parseTerms(rawExpression);
     if (terms[idx] && (!terms[idx].numStr || terms[idx].numStr === "0")) {
       terms[idx].numStr = String(price);
@@ -1375,14 +1407,16 @@
     }
   }
 
-  // Save Record Modal (Customer Name + Cash/Baaki Tag)
+  // Save Record Modal (Syncs with Top Customer Box)
   document.getElementById("btnSaveModal").addEventListener("click", () => {
     if (!rawExpression) return alert("Pehle koi hisab type karein.");
+    document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
     openModal("saveModal");
   });
 
   function saveCurrentBill() {
     const custName = document.getElementById("inpCustName").value.trim() || "Walk-in Customer";
+    document.getElementById("topCustInput").value = custName;
     const payTag = document.getElementById("inpPayTag").value;
     const totals = computeFinalTotal();
     const terms = parseTerms(rawExpression);
@@ -1399,12 +1433,11 @@
       total: totals.final || 0
     });
     localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
-    document.getElementById("inpCustName").value = "";
     closeModal("saveModal");
     alert(`Saved: ${custName} (${payTag})`);
   }
 
-  // Three-Dot Menu & Saved Bills
+  // Three-Dot Menu & Saved Bills (with Individual Delete)
   document.getElementById("btnThreeDot").addEventListener("click", () => {
     renderSavedBills();
     openModal("menuModal");
@@ -1420,16 +1453,27 @@
       box.innerHTML = "<div style='color:#647084;font-size:13px;padding:8px;'>Koi saved record nahi mila.</div>";
       return;
     }
-    box.innerHTML = filtered.slice(0, 20).map(b => `
+    box.innerHTML = filtered.slice(0, 30).map(b => `
       <div class="saved-bill-card" onclick="loadSavedBill(${b.id})">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <b>${b.custName}</b>
-          <span class="tag-badge ${b.payTag === 'Cash' ? 'tag-cash' : 'tag-baaki'}">${b.payTag}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="tag-badge ${b.payTag === 'Cash' ? 'tag-cash' : 'tag-baaki'}">${b.payTag}</span>
+            <button class="del-bill-btn" onclick="deleteSavedBill(event, ${b.id})" title="Delete Bill">🗑️ Delete</button>
+          </div>
         </div>
-        <div style="font-size:12px;color:#647084;margin-top:2px;">${b.date}</div>
+        <div style="font-size:12px;color:#647084;margin-top:3px;">${b.date}</div>
         <div style="font-size:16px;font-weight:700;color:var(--accent-orange);margin-top:3px;">Total: ₹${b.total}</div>
       </div>
     `).join("");
+  }
+
+  function deleteSavedBill(e, id) {
+    e.stopPropagation();
+    if (!confirm("Kya aap is bill ko history se delete karna chahte hain?")) return;
+    savedBills = savedBills.filter(b => b.id !== id);
+    localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
+    renderSavedBills();
   }
 
   function loadSavedBill(id) {
@@ -1438,8 +1482,18 @@
     rawExpression = bill.rawExpression;
     itemMetaList = bill.itemMetaList || [];
     adjustments = bill.adjustments || { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
+    document.getElementById("topCustInput").value = bill.custName || "";
     updateAllViews();
     closeModal("menuModal");
+  }
+
+  // Trial Reset Button (Clears LocalStorage)
+  function resetAllTrialData() {
+    if (!confirm("Warning: Isse saare saved bills, shop settings aur item suggestions delete ho jayenge. Kya aap reset karna chahte hain?")) return;
+    localStorage.removeItem("sc_settings");
+    localStorage.removeItem("sc_saved_bills");
+    localStorage.removeItem("sc_item_dict");
+    location.reload();
   }
 
   // Settings, Theme, Font, Backup, Share
@@ -1602,8 +1656,11 @@
     const dt = now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
     const totals = computeFinalTotal();
     const terms = parseTerms(rawExpression);
-    const custName = document.getElementById("inpCustName").value.trim();
-    const payTag = document.getElementById("inpPayTag").value;
+    const custName = document.getElementById("topCustInput").value.trim();
+
+    // Auto mode syncs directly with whether List Mode is active or not
+    const mode = settings.printFormat || "auto";
+    const useItemized = mode === "itemized" || (mode === "auto" && isListMode);
 
     let out = [];
     out.push(line);
@@ -1612,10 +1669,10 @@
     if (!settings.shopName) out.push("ESTIMATE / CALCULATION SLIP");
     out.push(line);
     out.push("Date: " + dt);
-    if (custName) out.push(`Cust: ${custName} [${payTag}]`);
+    if (custName) out.push(`Cust: ${custName}`);
     out.push(line);
 
-    if (settings.printFormat === "itemized" && terms.length > 0) {
+    if (useItemized && terms.length > 0) {
       terms.forEach((t, i) => {
         const label = (t.name ? `${i + 1}.${t.name}` : `${i + 1}.Item ${i + 1}`).slice(0, cols - 11);
         const amt = `${t.op}${t.numStr}`;
