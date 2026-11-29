@@ -476,6 +476,11 @@
       border-color: var(--accent-blue);
       color: #fff;
     }
+    .pos-pill-btn.orange {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #fff;
+    }
     .pos-pill-btn.scan-active {
       background: #fee2e2;
       border-color: #ef4444;
@@ -555,7 +560,7 @@
     }
 
     .pos-items-grid {
-      flex: 1.4;
+      flex: 1.3;
       overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -640,9 +645,9 @@
     .card-item-price { font-size: 11.5px; font-weight: 700; color: var(--accent-orange); }
 
     .pos-bottom-drawer {
-      flex: 1;
-      min-height: 175px;
-      max-height: 45%;
+      flex: 1.05;
+      min-height: 185px;
+      max-height: 48%;
       background: var(--bg-card);
       border-top: 2.5px solid var(--calc-border);
       display: flex;
@@ -675,14 +680,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 9px;
       background: var(--bg-main);
       border: 1px solid var(--border-color);
       font-size: 13px;
     }
 
-    .qty-stepper { display: flex; align-items: center; gap: 5px; }
+    .qty-stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .qty-btn {
       width: 24px;
       height: 24px;
@@ -691,6 +696,40 @@
       background: var(--bg-card);
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* Clickable Price Pill inside Billing Cart */
+    .cart-price-pill {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      color: var(--accent-orange);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cart-price-pill.zero-price {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+
+    .cart-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #fecaca;
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .drawer-footer-bar {
@@ -716,7 +755,7 @@
     .diary-pane.show { display: flex; }
 
     .diary-card {
-      flex: 1.4;
+      flex: 1.5;
       display: flex;
       flex-direction: column;
       background: #fffef7;
@@ -730,7 +769,7 @@
     .diary-top-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding-bottom: 6px;
       border-bottom: 1.5px dashed #fcd34d;
       margin-bottom: 6px;
@@ -739,12 +778,13 @@
 
     .diary-title-inp {
       flex: 1;
+      min-width: 80px;
       height: 32px;
       padding: 0 8px;
       border-radius: 8px;
       border: 1px solid #fde68a;
       background: #fffbeb;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #78350f;
       outline: none;
@@ -771,7 +811,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       padding-top: 6px;
       border-top: 1px solid #fde68a;
       flex-shrink: 0;
@@ -1034,7 +1074,7 @@
     .tag-cash { background: #dcfce7; color: #15803d; }
     .tag-baaki { background: #fee2e2; color: #b91c1c; }
 
-    /* Thermal Receipt Preview - Fixed Overflow & Word Wrapping */
+    /* Thermal Receipt Preview */
     .receipt-preview {
       width: 245px;
       max-width: 100%;
@@ -1177,7 +1217,6 @@
 
   <!-- ==================== 2. VISUAL POS & DIARY LIST DASHBOARD ==================== -->
   <div class="pos-dashboard" id="posDashboard">
-    <!-- Top Dashboard Navigation & Billing vs Create List Switch -->
     <div class="pos-sub-bar">
       <button class="pos-pill-btn" onclick="switchWorkspace('calc')">← Calc</button>
 
@@ -1189,7 +1228,7 @@
       <button class="pos-pill-btn" id="btnSwitchGridStyle" onclick="togglePosGridStyle()">📷 Photo</button>
     </div>
 
-    <!-- SUB-VIEW A: BILLING (SQUARE GRID + LIVE CART) -->
+    <!-- SUB-VIEW A: BILLING (SQUARE GRID + LIVE CART WITH PRICE EDIT & DELETE) -->
     <div class="pos-billing-pane" id="posBillingPane">
       <div class="pos-quick-scan-row">
         <input type="text" class="pos-scan-input" id="posCodeSearchInp" placeholder="Scan Barcode / Code / Search..."
@@ -1223,25 +1262,24 @@
       </div>
     </div>
 
-    <!-- SUB-VIEW B: CREATE LIST (BIG SCREEN DIARY / STICKY NOTES) -->
+    <!-- SUB-VIEW B: CREATE LIST (BIG SCREEN DIARY / STICKY NOTES + CONVERT TO BILLING) -->
     <div class="diary-pane" id="posDiaryPane">
       <div class="diary-card">
         <div class="diary-top-row">
-          <input type="text" class="diary-title-inp" id="diaryTitleInp" placeholder="List Title (e.g. Ghar Ration / Shop Order)..." />
+          <input type="text" class="diary-title-inp" id="diaryTitleInp" placeholder="List Title (e.g. Ghar Ration)..." />
           <button class="pos-pill-btn" id="btnDiaryVoice" onclick="startDiaryVoice()">🎤 Voice</button>
           <button class="pos-pill-btn" onclick="clearDiaryEditor()">New</button>
         </div>
 
-        <textarea class="diary-textarea" id="diaryTextArea" placeholder="Yahan fatafat type karein, voice se bolein, ya WhatsApp list copy-paste karein...&#10;1. Cheeni 5 kg&#10;2. Chai Patti 2 pkt&#10;3. Cooking Oil 1 box"></textarea>
+        <textarea class="diary-textarea" id="diaryTextArea" placeholder="Fatafat list likhein, bolein ya paste karein (@ likh kar price de sakte hain):&#10;Cheeni 5kg @45&#10;Chai Patti @120&#10;Sabun"></textarea>
 
         <div class="diary-actions-bar">
           <button class="pos-pill-btn" onclick="copyDiaryText()">📋 Copy</button>
-          <button class="pos-pill-btn" onclick="shareDiaryWhatsApp()">📲 Share</button>
-          <button class="pos-pill-btn primary" onclick="saveDiaryNote()">💾 Save Note</button>
+          <button class="pos-pill-btn" onclick="saveDiaryNote()">💾 Save</button>
+          <button class="pos-pill-btn orange" onclick="convertDiaryToBilling()">🧾 To Billing</button>
         </div>
       </div>
 
-      <!-- Saved Diary Notes List Right Below -->
       <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">Saved Diary Lists (Tap to Open):</div>
       <div class="saved-notes-section" id="savedDiaryList"></div>
     </div>
@@ -1260,6 +1298,7 @@
       </div>
 
       <input type="hidden" id="editItemId" />
+      <input type="hidden" id="linkCartIdx" />
 
       <div class="form-row-2">
         <div>
@@ -1469,7 +1508,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: THREE-DOT MENU -->
+  <!-- MODAL 4: THREE-DOT MENU (DASHBOARDS, PRINT & PAPER SETUP, HISTORY, BACKUP) -->
   <div class="modal-backdrop" id="menuModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
@@ -1507,20 +1546,41 @@
       <label class="form-label">Shop Phone / Address</label>
       <input type="text" class="field-input" id="shopSubInp" placeholder="e.g. Mob: 9876543210 | Bacheli" onchange="saveSettings()" />
 
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <div style="flex:1;">
-          <label class="form-label">Paper Width</label>
+      <!-- Thermal & Desktop Paper Setup + Language Setup -->
+      <div class="form-row-2" style="margin-top:6px;">
+        <div>
+          <label class="form-label">Thermal Width (58mm/80mm)</label>
           <select class="field-select" id="paperSizeSel" onchange="saveSettings()">
-            <option value="32">2-Inch (58mm)</option>
-            <option value="48">3-Inch (80mm)</option>
+            <option value="30">2-Inch Safe (30 Chars)</option>
+            <option value="32">2-Inch Full (32 Chars)</option>
+            <option value="46">3-Inch (46 Chars)</option>
           </select>
         </div>
-        <div style="flex:1;">
-          <label class="form-label">Print Mode</label>
+        <div>
+          <label class="form-label">Desktop Paper Size</label>
+          <select class="field-select" id="desktopPaperSel" onchange="saveSettings()">
+            <option value="58mm">58mm Receipt</option>
+            <option value="80mm">80mm Receipt</option>
+            <option value="A4">A4 Page</option>
+            <option value="A5">A5 Page</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2" style="margin-top:6px;">
+        <div>
+          <label class="form-label">Print Format</label>
           <select class="field-select" id="printFormatSel" onchange="saveSettings()">
             <option value="auto">Auto (Screen Mode)</option>
             <option value="itemized">Always Itemized</option>
             <option value="compact">Always 10+20 Line</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Print Language Mode</label>
+          <select class="field-select" id="printLangSel" onchange="saveSettings()">
+            <option value="english_auto">Pure English (Thermal Safe)</option>
+            <option value="hindi_unicode">Hindi / Multi-Lang (System)</option>
           </select>
         </div>
       </div>
@@ -1532,28 +1592,28 @@
       <button class="btn-danger" onclick="resetAllTrialData()">⚠️ Reset All Trial Data (Clear Storage)</button>
 
       <div class="result-card" style="margin-top:12px; font-size:12.5px;">
-        <b>Help & About:</b> Smart Calc & Visual POS PWA v3.1 — Calculator + Emoji/Photo Grid POS + Diary Sticky Notes + Jama/Baaki + 2" Bluetooth Print.
+        <b>Help & About:</b> Smart Calc & Visual POS PWA v3.2 — Thermal ASCII-Safe Engine + Diary-to-Billing Converter + Jama/Baaki + Desktop & 2" Print.
       </div>
     </div>
   </div>
 
-  <!-- MODAL 5: 2-INCH THERMAL PRINT PREVIEW -->
+  <!-- MODAL 5: THERMAL & DESKTOP PRINT PREVIEW -->
   <div class="modal-backdrop" id="printModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
-        <span class="sheet-title">Thermal Receipt Preview</span>
+        <span class="sheet-title">Receipt & Print Preview</span>
         <button class="close-btn" onclick="closeModal('printModal')">Close</button>
       </div>
       <div class="receipt-preview" id="receiptBox"></div>
-      <button class="btn-primary" onclick="printBluetoothThermal()">Print via Bluetooth Printer</button>
-      <button class="btn-secondary" onclick="printSystemFallback()">Print / Save PDF</button>
+      <button class="btn-primary" onclick="printBluetoothThermal()">Print via Bluetooth Printer (2")</button>
+      <button class="btn-secondary" onclick="printSystemFallback()">Desktop / System Print & PDF</button>
     </div>
   </div>
 </div>
 
 <script>
   // ==================== CORE CALCULATOR STATE ====================
-  let currentWorkspace = "calc"; // "calc" | "pos"
+  let currentWorkspace = "calc";
   let rawExpression = "";
   let undoStack = [];
   let itemMetaList = [];
@@ -1577,10 +1637,10 @@
   ];
 
   let masterItems = JSON.parse(localStorage.getItem("sc_master_items") || JSON.stringify(defaultMasterItems));
-  let posMainTab = "billing"; // "billing" | "diary"
-  let posGridStyle = "emoji"; // "emoji" | "photo"
+  let posMainTab = "billing";
+  let posGridStyle = "emoji";
   let posSelectedCategory = "All";
-  let posCart = [];
+  let posCart = []; // [{ itemId, code, name, price, unit, qty }]
   let diaryNotes = JSON.parse(localStorage.getItem("sc_diary_notes") || "[]");
   let activeDiaryNoteId = null;
 
@@ -1592,7 +1652,7 @@
 
   // Persistent Storage
   const defaultDict = { "Cheeni": 45, "Chai Patti": 120, "Chawal": 55, "Atta": 40, "Tel": 140, "Sabun": 30 };
-  let settings = JSON.parse(localStorage.getItem("sc_settings") || '{"shopName":"","shopSub":"","paperCols":"32","printFormat":"auto","theme":"default","fontScale":1}');
+  let settings = JSON.parse(localStorage.getItem("sc_settings") || '{"shopName":"","shopSub":"","paperCols":"30","desktopPaper":"58mm","printFormat":"auto","printLang":"english_auto","theme":"default","fontScale":1}');
   let savedBills = JSON.parse(localStorage.getItem("sc_saved_bills") || "[]");
   let itemDictionary = JSON.parse(localStorage.getItem("sc_item_dict") || JSON.stringify(defaultDict));
 
@@ -1600,8 +1660,10 @@
   document.documentElement.style.setProperty("--calc-font-scale", settings.fontScale || 1);
   document.getElementById("shopNameInp").value = settings.shopName || "";
   document.getElementById("shopSubInp").value = settings.shopSub || "";
-  document.getElementById("paperSizeSel").value = settings.paperCols || "32";
+  document.getElementById("paperSizeSel").value = settings.paperCols || "30";
+  document.getElementById("desktopPaperSel").value = settings.desktopPaper || "58mm";
   document.getElementById("printFormatSel").value = settings.printFormat || "auto";
+  document.getElementById("printLangSel").value = settings.printLang || "english_auto";
 
   // ==================== WORKSPACE SWITCHING ====================
   function switchWorkspace(target) {
@@ -1633,12 +1695,17 @@
     if (tab === "diary") {
       stopContinuousScanner();
       renderSavedDiaryNotes();
+    } else {
+      renderPosCategories();
+      renderPosGrid();
+      renderPosDrawer();
     }
   }
 
   function togglePosGridStyle() {
     posGridStyle = posGridStyle === "emoji" ? "photo" : "emoji";
     updateGridStyleButton();
+    renderPosCategories();
     renderPosGrid();
   }
 
@@ -1646,7 +1713,7 @@
     document.getElementById("btnSwitchGridStyle").textContent = posGridStyle === "emoji" ? "📷 Photo" : "😊 Emoji";
   }
 
-  // ==================== DIARY / STICKY NOTES (CREATE LIST) ====================
+  // ==================== DIARY / STICKY NOTES & CONVERT TO BILLING ====================
   function clearDiaryEditor() {
     activeDiaryNoteId = null;
     document.getElementById("diaryTitleInp").value = "";
@@ -1709,11 +1776,60 @@
     renderSavedDiaryNotes();
   }
 
+  // Convert Diary Lines into Billing Cart (@price extracted, qty ignored & defaulted to 1)
+  function convertDiaryToBilling() {
+    const rawText = document.getElementById("diaryTextArea").value.trim();
+    if (!rawText) return alert("Pehle list mein items likhein.");
+
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const convertedItems = [];
+
+    lines.forEach((line, idx) => {
+      // Remove leading numbering like "1. " or "2) "
+      let cleanLine = line.replace(/^\d+[\.\)\-]\s*/, "").trim();
+
+      // Check for @price (e.g. "@45" or "@ 120.50")
+      let price = 0;
+      const atMatch = cleanLine.match(/@\s*(\d+(?:\.\d+)?)/);
+      if (atMatch) {
+        price = parseFloat(atMatch[1]) || 0;
+        cleanLine = cleanLine.replace(atMatch[0], "").trim();
+      }
+
+      // Ignore trailing quantity/unit words (e.g., "5kg", "2 pkt", "10 pcs") so item name stays clean
+      let itemName = cleanLine
+        .replace(/\b\d+(?:\.\d+)?\s*(?:kg|gm|g|ltr|l|ml|pkt|packet|pcs|pc|box|dozen|dz)\b/gi, "")
+        .replace(/[-:]+$/, "")
+        .trim();
+
+      if (!itemName) itemName = cleanLine || `Item ${idx + 1}`;
+
+      // Match existing masterItem if available
+      const matchedMaster = masterItems.find(m => m.name.toLowerCase() === itemName.toLowerCase());
+      if (!atMatch && matchedMaster) {
+        price = matchedMaster.price || 0;
+      }
+
+      convertedItems.push({
+        itemId: matchedMaster ? matchedMaster.id : (Date.now() + idx),
+        code: matchedMaster ? matchedMaster.code : "",
+        name: itemName,
+        price: price,
+        unit: matchedMaster ? matchedMaster.unit : "pcs",
+        qty: 1
+      });
+    });
+
+    posCart = convertedItems;
+    switchPosMainTab("billing");
+    renderPosDrawer();
+  }
+
   function startDiaryVoice() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) return alert("Aapke browser mein Voice Input supported nahi hai.");
     const rec = new SpeechRec();
-    rec.lang = "hi-IN";
+    rec.lang = "en-IN";
     const btn = document.getElementById("btnDiaryVoice");
     btn.classList.add("scan-active");
     btn.textContent = "🎙️ Boliyen...";
@@ -1740,15 +1856,7 @@
     alert("List Copy ho gayi!");
   }
 
-  function shareDiaryWhatsApp() {
-    const title = document.getElementById("diaryTitleInp").value.trim();
-    const content = document.getElementById("diaryTextArea").value.trim();
-    const full = (title ? "*" + title + "*\n" : "") + content;
-    if (!full) return alert("Pehle list mein kuch likhein.");
-    window.open(`https://wa.me/?text=${encodeURIComponent(full)}`, "_blank");
-  }
-
-  // ==================== MASTER ITEM CRUD (ADD / EDIT / DELETE) ====================
+  // ==================== MASTER ITEM CRUD (ADD / EDIT / LINKED TO CART PRICE) ====================
   function generateNextItemCode() {
     let maxNum = 100;
     masterItems.forEach(it => {
@@ -1758,11 +1866,12 @@
     return String(maxNum + 1);
   }
 
-  function openItemFormModal(itemId = null, prefillCode = "") {
+  function openItemFormModal(itemId = null, prefillCode = "", cartIdx = null, prefillName = "", prefillPrice = "") {
     document.getElementById("editItemId").value = itemId || "";
-    if (itemId) {
+    document.getElementById("linkCartIdx").value = cartIdx !== null ? String(cartIdx) : "";
+
+    if (itemId && masterItems.some(x => x.id === itemId)) {
       const it = masterItems.find(x => x.id === itemId);
-      if (!it) return;
       document.getElementById("itemFormTitle").textContent = "Edit Grid Item";
       document.getElementById("fItemCode").value = it.code;
       document.getElementById("fItemCat").value = it.category || "General";
@@ -1772,17 +1881,30 @@
       document.getElementById("fItemEmoji").value = it.emoji || "📦";
       tempFormPhoto = it.photo || "";
     } else {
-      document.getElementById("itemFormTitle").textContent = "Add New Grid Item";
+      document.getElementById("itemFormTitle").textContent = cartIdx !== null ? "Set Price & Save Item" : "Add New Grid Item";
       document.getElementById("fItemCode").value = prefillCode || "";
       document.getElementById("fItemCat").value = "General";
-      document.getElementById("fItemName").value = "";
-      document.getElementById("fItemPrice").value = "";
+      document.getElementById("fItemName").value = prefillName || "";
+      document.getElementById("fItemPrice").value = prefillPrice || "";
       document.getElementById("fItemUnit").value = "pcs";
       document.getElementById("fItemEmoji").value = "📦";
       tempFormPhoto = "";
     }
     updateFormPhotoPreview();
     openModal("itemFormModal");
+  }
+
+  function openCartItemPriceEditor(cartIdx) {
+    const c = posCart[cartIdx];
+    if (!c) return;
+    const existingMaster = masterItems.find(m => m.id === c.itemId || m.name.toLowerCase() === c.name.toLowerCase());
+    openItemFormModal(
+      existingMaster ? existingMaster.id : null,
+      existingMaster ? existingMaster.code : "",
+      cartIdx,
+      c.name,
+      c.price > 0 ? c.price : ""
+    );
   }
 
   function pickEmoji(em) { document.getElementById("fItemEmoji").value = em; }
@@ -1821,6 +1943,7 @@
 
   function saveMasterItem() {
     const editId = document.getElementById("editItemId").value;
+    const linkCartIdxStr = document.getElementById("linkCartIdx").value;
     const code = document.getElementById("fItemCode").value.trim() || generateNextItemCode();
     const category = document.getElementById("fItemCat").value.trim() || "General";
     const name = document.getElementById("fItemName").value.trim();
@@ -1830,13 +1953,25 @@
 
     if (!name) return alert("Item Name likhna zaroori hai.");
 
-    if (editId) {
+    let savedId = Number(editId) || Date.now();
+
+    if (editId && masterItems.some(x => x.id === Number(editId))) {
       const idx = masterItems.findIndex(x => x.id === Number(editId));
-      if (idx !== -1) {
-        masterItems[idx] = { ...masterItems[idx], code, category, name, price, unit, emoji, photo: tempFormPhoto };
-      }
+      masterItems[idx] = { ...masterItems[idx], code, category, name, price, unit, emoji, photo: tempFormPhoto };
     } else {
-      masterItems.unshift({ id: Date.now(), code, category, name, price, unit, emoji, photo: tempFormPhoto });
+      masterItems.unshift({ id: savedId, code, category, name, price, unit, emoji, photo: tempFormPhoto });
+    }
+
+    // If opened from Billing Cart price tap, update the cart row immediately too!
+    if (linkCartIdxStr !== "") {
+      const cIdx = parseInt(linkCartIdxStr);
+      if (posCart[cIdx]) {
+        posCart[cIdx].itemId = savedId;
+        posCart[cIdx].name = name;
+        posCart[cIdx].price = price;
+        posCart[cIdx].unit = unit;
+      }
+      renderPosDrawer();
     }
 
     if (price > 0) {
@@ -1886,7 +2021,6 @@
     const q = (document.getElementById("posCodeSearchInp").value || "").trim().toLowerCase();
 
     const filtered = masterItems.filter(it => {
-      // In Photo View, strictly show ONLY items that have a captured camera photo
       if (posGridStyle === "photo" && !it.photo) return false;
       const catMatch = posSelectedCategory === "All" || (it.category || "General") === posSelectedCategory;
       const textMatch = !q || it.name.toLowerCase().includes(q) || (it.code || "").toLowerCase().includes(q);
@@ -2015,7 +2149,7 @@
     } catch {}
   }
 
-  // ==================== POS BILLING CART ====================
+  // ==================== POS BILLING CART (WITH CLICKABLE PRICE & DELETE) ====================
   function addItemToPosCart(itemId) {
     const it = masterItems.find(x => x.id === itemId);
     if (!it) return;
@@ -2031,6 +2165,11 @@
     renderPosDrawer();
   }
 
+  function removeCartItem(idx) {
+    posCart.splice(idx, 1);
+    renderPosDrawer();
+  }
+
   function clearPosCart() { posCart = []; renderPosDrawer(); }
 
   function renderPosDrawer() {
@@ -2039,7 +2178,7 @@
     const totalLabel = document.getElementById("posGrandTotalLabel");
 
     if (posCart.length === 0) {
-      listEl.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:18px;font-size:12.5px;">Upar kisi bhi square item ko touch karein bill banane ke liye.</div>`;
+      listEl.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:18px;font-size:12.5px;">Upar kisi bhi square item ko touch karein ya "Create List" se list convert karein.</div>`;
       countLabel.textContent = "0 Items";
       totalLabel.textContent = "Total: ₹0";
       return;
@@ -2050,6 +2189,8 @@
       const sub = c.price * c.qty;
       grandTotal += sub;
       totalQty += c.qty;
+      const isZero = !c.price || c.price <= 0;
+
       return `
         <div class="bill-line-row">
           <div style="flex:1;min-width:0;">
@@ -2058,10 +2199,13 @@
           </div>
           <div class="qty-stepper">
             <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
-            <span style="font-weight:700;min-width:20px;text-align:center;">${c.qty}</span>
+            <span style="font-weight:700;min-width:18px;text-align:center;">${c.qty}</span>
             <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
           </div>
-          <div style="font-weight:700;color:var(--accent-orange);min-width:54px;text-align:right;">₹${sub}</div>
+          <button class="cart-price-pill ${isZero ? 'zero-price' : ''}" onclick="openCartItemPriceEditor(${idx})" title="Set/Edit Price">
+            ${isZero ? '₹0 +Price' : '₹' + sub}
+          </button>
+          <button class="cart-del-btn" onclick="removeCartItem(${idx})" title="Remove Item">🗑️</button>
         </div>
       `;
     }).join("");
@@ -2419,7 +2563,6 @@
     rec.start();
   });
 
-  // Adjustments Modal (With Jama Amount)
   document.getElementById("btnAdjModal").addEventListener("click", () => {
     document.getElementById("inpLastBal").value = adjustments.lastBal || "";
     document.getElementById("inpJamaAmt").value = adjustments.jamaAmt || "";
@@ -2581,7 +2724,9 @@
     settings.shopName = document.getElementById("shopNameInp").value.trim();
     settings.shopSub = document.getElementById("shopSubInp").value.trim();
     settings.paperCols = document.getElementById("paperSizeSel").value;
+    settings.desktopPaper = document.getElementById("desktopPaperSel").value;
     settings.printFormat = document.getElementById("printFormatSel").value;
+    settings.printLang = document.getElementById("printLangSel").value;
     localStorage.setItem("sc_settings", JSON.stringify(settings));
   }
 
@@ -2633,7 +2778,7 @@
   }
 
   function shareWhatsApp() {
-    const text = encodeURIComponent(generateReceiptText());
+    const text = encodeURIComponent(generateReceiptText(false));
     window.open(`https://wa.me/?text=${text}`, "_blank");
   }
 
@@ -2718,16 +2863,28 @@
     document.getElementById("pctResBox").innerHTML = `${p}% of ${b} = <b>${((b * p) / 100).toFixed(2)}</b>`;
   }
 
-  // ==================== 2-INCH THERMAL RECEIPT BUILDER (FIXED LINE-WRAP & 32-COL ALIGNMENT) ====================
+  // ==================== THERMAL ESC/POS ASCII SANITIZER & 30-COL ALIGNMENT ====================
   document.getElementById("btnOpenPrint").addEventListener("click", () => {
-    document.getElementById("receiptBox").textContent = generateReceiptText();
+    document.getElementById("receiptBox").textContent = generateReceiptText(true);
     openModal("printModal");
   });
 
-  // Guarantees left + space + right NEVER exceeds cols (fixes 18000 splitting into 180 and 00)
+  // Converts Unicode symbols (×, ÷, −, ₹) & non-ASCII text into clean English ASCII so thermal printers NEVER print Chinese symbols
+  function sanitizeToEnglishASCII(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/×/g, "x")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/₹/g, "Rs.")
+      .replace(/[^\x20-\x7E\n]/g, "") // Strip any non-ASCII character that causes Chinese garbage on ESC/POS
+      .replace(/\s{2,}/g, " ");
+  }
+
+  // Strict column pad: guarantees total line length <= cols (prevents 25000 wrapping last digit onto next line)
   function padLine(left, right, cols) {
     const r = String(right);
-    const maxLeft = Math.max(4, cols - r.length - 1);
+    const maxLeft = Math.max(3, cols - r.length - 1);
     const l = String(left).slice(0, maxLeft);
     const space = Math.max(1, cols - l.length - r.length);
     return l + " ".repeat(space) + r;
@@ -2741,16 +2898,19 @@
     return lines.length ? lines : ["0"];
   }
 
-  function generateReceiptText() {
-    const cols = parseInt(settings.paperCols || "32");
+  function generateReceiptText(forceThermalAscii = true) {
+    const cols = parseInt(settings.paperCols || "30");
     const line = "-".repeat(cols);
     const now = new Date();
     const dt = now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    const isEnglishSafe = forceThermalAscii || (settings.printLang || "english_auto") === "english_auto";
+
+    const clean = (s) => isEnglishSafe ? sanitizeToEnglishASCII(s) : String(s);
 
     let out = [];
     out.push(line);
-    if (settings.shopName) out.push(settings.shopName.toUpperCase());
-    if (settings.shopSub) out.push(settings.shopSub);
+    if (settings.shopName) out.push(clean(settings.shopName.toUpperCase()));
+    if (settings.shopSub) out.push(clean(settings.shopSub));
     if (!settings.shopName) {
       out.push(currentWorkspace === "pos" && posMainTab === "diary" ? "ORDER / SHOPPING LIST" : "ESTIMATE / CALCULATION SLIP");
     }
@@ -2761,10 +2921,10 @@
     if (currentWorkspace === "pos" && posMainTab === "diary") {
       const title = document.getElementById("diaryTitleInp").value.trim();
       const content = document.getElementById("diaryTextArea").value.trim() || "(Empty List)";
-      if (title) out.push("List: " + title);
+      if (title) out.push(clean("List: " + title));
       out.push(line);
       content.split("\n").forEach(rawLine => {
-        wrapFixedCols(rawLine, cols).forEach(wl => out.push(wl));
+        wrapFixedCols(clean(rawLine), cols).forEach(wl => out.push(wl));
       });
       out.push(line);
       out.push("Thank You!");
@@ -2780,7 +2940,7 @@
         const sub = c.price * c.qty;
         total += sub;
         const amtStr = sub.toFixed(2);
-        const label = `${i + 1}.${c.name} (${c.qty}${c.unit})`;
+        const label = clean(`${i + 1}.${c.name} (${c.qty}${c.unit})`);
         out.push(padLine(label, amtStr, cols));
       });
       out.push(line);
@@ -2798,18 +2958,18 @@
     const mode = settings.printFormat || "auto";
     const useItemized = mode === "itemized" || (mode === "auto" && isListMode);
 
-    if (custName) out.push(`Cust: ${custName}`);
+    if (custName) out.push(clean(`Cust: ${custName}`));
     out.push(line);
 
     if (useItemized && terms.length > 0) {
       terms.forEach((t, i) => {
         const baseName = t.name ? `${i + 1}.${t.name}` : `${i + 1}.Item ${i + 1}`;
-        const label = t.isCompound ? `${baseName}(${t.numStr})` : baseName;
-        const amt = t.isCompound ? `${t.op}${t.lineValue}` : `${t.op}${t.numStr}`;
+        const label = clean(t.isCompound ? `${baseName}(${t.numStr})` : baseName);
+        const amt = clean(t.isCompound ? `${t.op}${t.lineValue}` : `${t.op}${t.numStr}`);
         out.push(padLine(label, amt, cols));
       });
     } else {
-      wrapFixedCols(rawExpression || "0", cols).forEach(wl => out.push(wl));
+      wrapFixedCols(clean(rawExpression || "0"), cols).forEach(wl => out.push(wl));
     }
 
     out.push(line);
@@ -2825,7 +2985,8 @@
   }
 
   async function printBluetoothThermal() {
-    const text = generateReceiptText();
+    // Always enforce pure ASCII English for Bluetooth ESC/POS thermal printers
+    const text = generateReceiptText(true);
     try {
       if (!navigator.bluetooth) return alert("Web Bluetooth support nahi hai. Android Chrome use karein.");
       if (!btChar) {
@@ -2850,7 +3011,8 @@
       }
       if (!btChar) return alert("Printer write channel nahi mila.");
 
-      const init = new Uint8Array([0x1B, 0x40]);
+      // ESC @ (Initialize) + ESC t 0 (PC437 Standard English Codepage)
+      const init = new Uint8Array([0x1B, 0x40, 0x1B, 0x74, 0x00]);
       const data = new TextEncoder().encode(text);
       const full = new Uint8Array(init.length + data.length);
       full.set(init);
@@ -2867,10 +3029,26 @@
     }
   }
 
+  // Desktop & System Print with Configured Paper Size & Language Mode
   function printSystemFallback() {
-    const content = generateReceiptText();
-    const w = window.open("", "", "width=320,height=520");
-    w.document.write(`<pre style="font-family:monospace;font-size:12px;">${content}</pre>`);
+    const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
+    const content = generateReceiptText(useEnglishOnly);
+    const pageSize = settings.desktopPaper || "58mm";
+    const fontSize = (pageSize === "A4" || pageSize === "A5") ? "15px" : "12px";
+
+    const w = window.open("", "", "width=420,height=600");
+    w.document.write(`
+      <html>
+      <head>
+        <style>
+          @page { size: ${pageSize}; margin: 4mm; }
+          body { font-family: monospace; font-size: ${fontSize}; margin: 0; padding: 6px; }
+          pre { white-space: pre-wrap; margin: 0; }
+        </style>
+      </head>
+      <body><pre>${content}</pre></body>
+      </html>
+    `);
     w.document.close();
     w.print();
   }
