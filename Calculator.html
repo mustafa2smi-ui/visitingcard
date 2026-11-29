@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#f4f6fa" />
-  <title>Smart Calc & 2" Print PWA</title>
+  <title>Smart Calc & Visual POS PWA</title>
   <link id="pwaManifest" rel="manifest" href="" />
   <style>
     :root {
@@ -26,7 +26,6 @@
       --calc-font-scale: 1;
     }
 
-    /* Soft Light Themes */
     [data-theme="mint"] {
       --bg-outer: #dcebe4;
       --bg-main: #f1f8f5;
@@ -95,7 +94,7 @@
       overflow: hidden;
     }
 
-    /* Top Bar - Compact */
+    /* Top Bar */
     .top-bar {
       display: flex;
       align-items: center;
@@ -104,6 +103,7 @@
       background: var(--bg-card);
       border-bottom: 1px solid var(--border-color);
       flex-shrink: 0;
+      gap: 6px;
     }
 
     .top-left {
@@ -123,13 +123,9 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.08s ease;
     }
 
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
-
+    .icon-btn:active { transform: scale(0.92); }
     .icon-btn.active {
       background: var(--accent-blue-soft);
       border-color: var(--accent-blue);
@@ -151,45 +147,39 @@
       cursor: pointer;
     }
 
-    .print-btn:active {
-      transform: scale(0.95);
-    }
-
     .bt-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #94a3b8;
     }
-
     .bt-dot.connected {
       background: #16a34a;
       box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
     }
 
-    /* Maximized Display Area with Distinct Colored Border & Zero Outer Gap */
+    /* ================= CALCULATOR WORKSPACE ================= */
+    .calc-workspace {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
     .display-card {
       flex: 1.25;
       min-height: 195px;
-      margin: 0;
       padding: 7px 10px 8px 10px;
       background: var(--bg-card);
-      border-top: 2.5px solid var(--calc-border);
-      border-bottom: 2.5px solid var(--calc-border);
-      border-left: 3px solid var(--calc-border);
-      border-right: 3px solid var(--calc-border);
-      border-radius: 0;
+      border: 2.5px solid var(--calc-border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
     }
 
-    .display-card.expanded {
-      flex: 10;
-    }
+    .display-card.expanded { flex: 10; }
 
-    /* Compact Micro Toolbar Inside Display Top */
     .display-micro-bar {
       display: flex;
       align-items: center;
@@ -229,10 +219,9 @@
       color: #dc2626;
     }
 
-    /* Inline Customer Input between Mic & Save */
     .inline-cust-input {
       flex: 1;
-      min-width: 75px;
+      min-width: 70px;
       height: 29px;
       padding: 0 8px;
       border-radius: 8px;
@@ -243,26 +232,27 @@
       outline: none;
     }
 
-    .inline-cust-input:focus {
-      border-color: var(--accent-blue);
-      background: #fff;
-    }
-
-    /* Customer Auto-Suggest Strip */
-    .cust-suggest-strip {
+    .cust-suggest-strip, .suggest-strip {
       display: none;
       gap: 5px;
       overflow-x: auto;
       padding: 4px 0;
-      border-bottom: 1px dashed var(--border-color);
       flex-shrink: 0;
     }
+    .cust-suggest-strip.show, .suggest-strip.show { display: flex; }
 
-    .cust-suggest-strip.show {
-      display: flex;
+    .suggest-chip {
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--accent-blue-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--accent-blue);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
-    /* Standard Horizontal Display - Fixed Left-Right Scroll */
     .standard-view {
       flex: 1;
       width: 100%;
@@ -276,17 +266,14 @@
     .h-scroll-wrapper {
       width: 100%;
       overflow-x: auto;
-      overflow-y: hidden;
       text-align: right;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 2px;
     }
 
     .exp-line {
       display: inline-block;
       font-size: calc(29px * var(--calc-font-scale));
       font-weight: 500;
-      color: var(--text-primary);
       white-space: nowrap;
       min-height: 36px;
     }
@@ -295,7 +282,6 @@
       font-size: 12px;
       color: var(--text-secondary);
       text-align: right;
-      margin-top: 2px;
     }
 
     .res-line {
@@ -307,7 +293,6 @@
       min-height: 46px;
     }
 
-    /* Spacious Vertical List View (+10, +20, 30*5, Item Name, Photo) */
     .list-view {
       display: none;
       flex: 1;
@@ -315,36 +300,7 @@
       overflow: hidden;
       padding-top: 4px;
     }
-
-    .list-view.show {
-      display: flex;
-    }
-
-    /* Auto-Suggest Strip */
-    .suggest-strip {
-      display: none;
-      gap: 5px;
-      overflow-x: auto;
-      padding: 2px 0 5px 0;
-      flex-shrink: 0;
-    }
-
-    .suggest-strip.show {
-      display: flex;
-    }
-
-    .suggest-chip {
-      padding: 4px 10px;
-      border-radius: 99px;
-      background: var(--accent-blue-soft);
-      border: 1px solid #bfdbfe;
-      color: var(--accent-blue);
-      font-size: 11.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-    }
+    .list-view.show { display: flex; }
 
     .vertical-items-scroll {
       flex: 1;
@@ -352,7 +308,6 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      padding-right: 2px;
     }
 
     .v-item-row {
@@ -370,19 +325,9 @@
       font-weight: 700;
       font-size: calc(14.5px * var(--calc-font-scale));
       min-width: 74px;
-      color: var(--text-primary);
     }
-
-    .v-op-amt.neg {
-      color: #dc2626;
-    }
-
-    .v-sub-badge {
-      display: block;
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
+    .v-op-amt.neg { color: #dc2626; }
+    .v-sub-badge { display: block; font-size: 10.5px; color: var(--text-secondary); }
 
     .v-item-name {
       flex: 1;
@@ -393,7 +338,6 @@
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       font-size: 13.5px;
-      color: var(--text-primary);
     }
 
     .v-cam-btn {
@@ -409,12 +353,7 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-
-    .v-cam-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .v-cam-btn img { width: 100%; height: 100%; object-fit: cover; }
 
     .list-footer-total {
       display: flex;
@@ -429,7 +368,6 @@
       flex-shrink: 0;
     }
 
-    /* Scientific Panel */
     .sci-panel {
       display: none;
       grid-template-columns: repeat(5, 1fr);
@@ -437,23 +375,17 @@
       padding: 5px 8px 2px 8px;
       flex-shrink: 0;
     }
-
-    .sci-panel.show {
-      display: grid;
-    }
-
+    .sci-panel.show { display: grid; }
     .sci-btn {
       height: 34px;
       border-radius: 10px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-card);
-      color: var(--text-primary);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Big Oppo-Style Keypad */
     .keypad-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -461,10 +393,7 @@
       padding: 6px 8px 8px 8px;
       flex: 2;
     }
-
-    .keypad-grid.hidden {
-      display: none;
-    }
+    .keypad-grid.hidden { display: none; }
 
     .key-btn {
       border-radius: 16px;
@@ -479,41 +408,327 @@
       cursor: pointer;
       box-shadow: var(--shadow-sm);
       user-select: none;
-      transition: transform 0.07s ease;
+    }
+    .key-btn:active { transform: scale(0.93); background: #e9eef5; }
+    .key-btn.top-fn { background: var(--btn-top); color: var(--accent-blue); font-size: 21px; font-weight: 700; }
+    .key-btn.clear-btn { color: #dc2626; }
+    .key-btn.operator { background: var(--btn-op); color: var(--accent-orange); font-size: 27px; font-weight: 700; }
+    .key-btn.equals { background: var(--accent-orange); border-color: var(--accent-orange); color: #fff; font-size: 30px; font-weight: 700; }
+
+    /* ================= VISUAL POS & ORDER DASHBOARD ================= */
+    .pos-dashboard {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      background: var(--bg-main);
+    }
+    .pos-dashboard.show { display: flex; }
+
+    .pos-sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 6px 8px;
+      background: var(--bg-card);
+      border-bottom: 1.5px solid var(--border-color);
+      flex-shrink: 0;
     }
 
-    .key-btn:active {
-      transform: scale(0.93);
-      background: #e9eef5;
-    }
-
-    .key-btn.top-fn {
-      background: var(--btn-top);
-      color: var(--accent-blue);
-      font-size: 21px;
+    .pos-pill-btn {
+      height: 31px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
-
-    .key-btn.clear-btn {
+    .pos-pill-btn.primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+    .pos-pill-btn.scan-active {
+      background: #fee2e2;
+      border-color: #ef4444;
       color: #dc2626;
     }
 
-    .key-btn.operator {
-      background: var(--btn-op);
-      color: var(--accent-orange);
-      font-size: 27px;
-      font-weight: 700;
+    /* Quick Barcode / Search Input */
+    .pos-quick-scan-row {
+      display: flex;
+      gap: 5px;
+      padding: 5px 8px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    .pos-scan-input {
+      flex: 1;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      font-size: 13px;
+      outline: none;
+    }
+    .pos-scan-input:focus { border-color: var(--accent-blue); background: #fff; }
+
+    /* Camera Live Scanner Strip */
+    .camera-scan-box {
+      display: none;
+      position: relative;
+      height: 120px;
+      background: #000;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .camera-scan-box.show { display: block; }
+    .camera-scan-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .scan-laser {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 50%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
     }
 
-    .key-btn.equals {
+    /* Category Filter Strip */
+    .cat-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 5px 8px;
+      background: var(--bg-main);
+      flex-shrink: 0;
+    }
+    .cat-chip {
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-chip.active {
       background: var(--accent-orange);
       border-color: var(--accent-orange);
-      color: #ffffff;
-      font-size: 30px;
-      font-weight: 700;
+      color: #fff;
     }
 
-    /* Bottom Sheets / Modals */
+    /* Big Square Grid for Items */
+    .pos-items-grid {
+      flex: 1.4;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 6px 8px 10px 8px;
+      align-content: start;
+    }
+
+    .pos-square-card {
+      position: relative;
+      aspect-ratio: 1 / 1.05;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+    }
+    .pos-square-card:active {
+      transform: scale(0.95);
+      border-color: var(--accent-orange);
+    }
+
+    .card-top-actions {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+    .card-code-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-main);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .card-mini-btns {
+      display: flex;
+      gap: 3px;
+    }
+    .card-mini-btn {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: rgba(255,255,255,0.92);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .card-visual-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      overflow: hidden;
+    }
+    .card-big-emoji {
+      font-size: 38px;
+      line-height: 1;
+    }
+    .card-big-photo {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+    }
+
+    .card-bottom-info {
+      width: 100%;
+      text-align: center;
+    }
+    .card-item-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-item-price {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-orange);
+    }
+
+    /* Bottom Live Bill / Shopping Order To-Do Drawer */
+    .pos-bottom-drawer {
+      flex: 1;
+      min-height: 185px;
+      max-height: 46%;
+      background: var(--bg-card);
+      border-top: 2.5px solid var(--calc-border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--bg-main);
+      border-bottom: 1px solid var(--border-color);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mode-switch-group {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .mode-sw-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .mode-sw-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .drawer-list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bill-line-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      font-size: 13px;
+    }
+    .bill-line-row.checked-item {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drawer-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    /* Modals & Bottom Sheets */
     .modal-backdrop {
       position: absolute;
       inset: 0;
@@ -523,10 +738,7 @@
       justify-content: center;
       z-index: 60;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .bottom-sheet {
       width: 100%;
@@ -535,7 +747,7 @@
       border-top-right-radius: 24px;
       border-top: 2px solid var(--border-color);
       padding: 16px 16px 22px 16px;
-      max-height: 86%;
+      max-height: 88%;
       overflow-y: auto;
     }
 
@@ -547,12 +759,7 @@
       margin-bottom: 12px;
       border-bottom: 1.5px solid var(--border-color);
     }
-
-    .sheet-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
+    .sheet-title { font-size: 16px; font-weight: 700; }
     .close-btn {
       padding: 5px 12px;
       border-radius: 10px;
@@ -571,7 +778,6 @@
       margin-bottom: 4px;
       margin-top: 8px;
     }
-
     .field-input, .field-select {
       width: 100%;
       padding: 10px 12px;
@@ -581,6 +787,31 @@
       font-size: 14px;
       color: var(--text-primary);
       outline: none;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .emoji-quick-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .emoji-opt {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-main);
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
 
     .btn-primary {
@@ -595,7 +826,6 @@
       cursor: pointer;
       margin-top: 10px;
     }
-
     .btn-secondary {
       width: 100%;
       padding: 10px;
@@ -608,7 +838,6 @@
       cursor: pointer;
       margin-top: 8px;
     }
-
     .btn-danger {
       width: 100%;
       padding: 10px;
@@ -622,14 +851,7 @@
       margin-top: 10px;
     }
 
-    /* Grid Tools Pill Bar */
-    .grid-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
+    .grid-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .grid-pill {
       padding: 7px 11px;
       border-radius: 10px;
@@ -639,12 +861,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    .grid-pill.active {
-      background: var(--accent-blue);
-      color: #fff;
-      border-color: var(--accent-blue);
-    }
+    .grid-pill.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
 
     .result-card {
       margin-top: 10px;
@@ -656,7 +873,6 @@
       line-height: 1.6;
     }
 
-    /* Currency Counter Rows */
     .note-row {
       display: flex;
       align-items: center;
@@ -664,12 +880,7 @@
       gap: 8px;
       margin-bottom: 6px;
     }
-
-    .note-row span {
-      font-weight: 700;
-      min-width: 65px;
-    }
-
+    .note-row span { font-weight: 700; min-width: 65px; }
     .note-row input {
       width: 90px;
       padding: 6px 8px;
@@ -679,14 +890,12 @@
       font-size: 14px;
     }
 
-    /* Menu Options Grid */
     .menu-action-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
-
     .menu-tile {
       padding: 11px 10px;
       border-radius: 13px;
@@ -697,8 +906,13 @@
       text-align: left;
       cursor: pointer;
     }
+    .menu-tile.highlight-tile {
+      background: var(--accent-blue-soft);
+      border-color: #93c5fd;
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
 
-    /* Expandable Customer Group Card in History */
     .cust-group-card {
       border-radius: 14px;
       border: 1.5px solid var(--border-color);
@@ -706,7 +920,6 @@
       margin-bottom: 8px;
       overflow: hidden;
     }
-
     .cust-group-header {
       padding: 10px 12px;
       display: flex;
@@ -715,17 +928,13 @@
       cursor: pointer;
       background: var(--bg-card);
     }
-
     .cust-group-entries {
       display: none;
       padding: 8px 10px;
       border-top: 1px dashed var(--border-color);
       background: var(--bg-main);
     }
-
-    .cust-group-entries.open {
-      display: block;
-    }
+    .cust-group-entries.open { display: block; }
 
     .sub-entry-row {
       padding: 8px;
@@ -757,18 +966,9 @@
       font-size: 11px;
       font-weight: 700;
     }
+    .tag-cash { background: #dcfce7; color: #15803d; }
+    .tag-baaki { background: #fee2e2; color: #b91c1c; }
 
-    .tag-cash {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .tag-baaki {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    /* Thermal Receipt Preview */
     .receipt-preview {
       width: 235px;
       margin: 0 auto 12px auto;
@@ -789,8 +989,7 @@
   <!-- TOP HEADER -->
   <header class="top-bar">
     <div class="top-left">
-      <!-- Three Dot Menu -->
-      <button class="icon-btn" id="btnThreeDot" title="Menu & Settings">
+      <button class="icon-btn" id="btnThreeDot" title="Menu & Dashboards">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="12" cy="5" r="2.2"></circle>
           <circle cx="12" cy="12" r="2.2"></circle>
@@ -798,7 +997,6 @@
         </svg>
       </button>
 
-      <!-- Grid Icon (Extra Calculators) -->
       <button class="icon-btn" id="btnGridTools" title="Extra Calculators">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -808,7 +1006,6 @@
         </svg>
       </button>
 
-      <!-- Simple <-> Scientific Toggle -->
       <button class="icon-btn" id="btnSciMode" title="Simple / Scientific">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M4 19h16"></path>
@@ -820,7 +1017,6 @@
       </button>
     </div>
 
-    <!-- 2-Inch Thermal Bluetooth Print -->
     <button class="print-btn" id="btnOpenPrint">
       <span class="bt-dot" id="btDot"></span>
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -832,95 +1028,225 @@
     </button>
   </header>
 
-  <!-- BIG DISPLAY AREA (Zero Outer Gap + Colored Border) -->
-  <section class="display-card" id="displayCard">
-    <div class="display-micro-bar">
-      <!-- Toggle Line <-> Vertical List (+10, +20, 30*5) -->
-      <button class="micro-btn" id="btnToggleList" title="Vertical List View">≡ List</button>
-      <!-- Tax / Discount / Last Balance -->
-      <button class="micro-btn" id="btnAdjModal" title="Discount, Tax & Baaki">%±</button>
-      <!-- Voice Input -->
-      <button class="micro-btn" id="btnVoice" title="Voice Input">🎤</button>
-      <!-- Inline Customer Name Box with Auto-Suggest -->
-      <input type="text" class="inline-cust-input" id="topCustInput" placeholder="Customer..."
-        onfocus="showCustomerSuggestions(this.value, 'topCustInput')"
-        oninput="showCustomerSuggestions(this.value, 'topCustInput')"
-        onblur="setTimeout(() => hideCustomerSuggestions(), 180)" />
-      <!-- Save Bill -->
-      <button class="micro-btn" id="btnSaveModal" title="Save Record">💾</button>
-      <!-- Hide / Show Keypad -->
-      <button class="micro-btn" id="btnToggleKeypad" title="Hide/Show Keypad">⌄</button>
+  <!-- ==================== 1. CALCULATOR WORKSPACE ==================== -->
+  <div class="calc-workspace" id="calcWorkspace">
+    <section class="display-card" id="displayCard">
+      <div class="display-micro-bar">
+        <button class="micro-btn" id="btnToggleList" title="Vertical List View">≡ List</button>
+        <button class="micro-btn" id="btnAdjModal" title="Discount, Tax & Baaki">%±</button>
+        <button class="micro-btn" id="btnVoice" title="Voice Input">🎤</button>
+        <input type="text" class="inline-cust-input" id="topCustInput" placeholder="Customer..."
+          onfocus="showCustomerSuggestions(this.value, 'topCustInput')"
+          oninput="showCustomerSuggestions(this.value, 'topCustInput')"
+          onblur="setTimeout(() => hideCustomerSuggestions(), 180)" />
+        <button class="micro-btn" id="btnSaveModal" title="Save Record">💾</button>
+        <button class="micro-btn" id="btnToggleKeypad" title="Hide/Show Keypad">⌄</button>
+      </div>
+
+      <div class="cust-suggest-strip" id="custSuggestStrip"></div>
+
+      <div class="standard-view" id="standardView">
+        <div class="h-scroll-wrapper" id="expScrollWrap">
+          <div class="exp-line" id="expLine">0</div>
+        </div>
+        <div class="adj-summary-line" id="adjSummary"></div>
+        <div class="h-scroll-wrapper" id="resScrollWrap">
+          <div class="res-line" id="resLine"></div>
+        </div>
+      </div>
+
+      <div class="list-view" id="listView">
+        <div class="suggest-strip" id="suggestStrip"></div>
+        <div class="vertical-items-scroll" id="verticalItemsContainer"></div>
+        <div class="list-footer-total">
+          <span>Total:</span>
+          <span id="listTotalDisplay">₹0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sci-panel" id="sciPanel">
+      <button class="sci-btn" data-val="sin(">sin</button>
+      <button class="sci-btn" data-val="cos(">cos</button>
+      <button class="sci-btn" data-val="tan(">tan</button>
+      <button class="sci-btn" data-val="log(">log</button>
+      <button class="sci-btn" data-val="ln(">ln</button>
+      <button class="sci-btn" data-val="√(">√</button>
+      <button class="sci-btn" data-val="^2">x²</button>
+      <button class="sci-btn" data-val="^">xʸ</button>
+      <button class="sci-btn" data-val="(">(</button>
+      <button class="sci-btn" data-val=")">)</button>
+    </section>
+
+    <main class="keypad-grid" id="keypadGrid">
+      <button class="key-btn top-fn clear-btn" data-act="clear">C</button>
+      <button class="key-btn top-fn" data-act="back">⌫</button>
+      <button class="key-btn top-fn" data-val="%">%</button>
+      <button class="key-btn operator" data-val="÷">÷</button>
+
+      <button class="key-btn" data-val="7">7</button>
+      <button class="key-btn" data-val="8">8</button>
+      <button class="key-btn" data-val="9">9</button>
+      <button class="key-btn operator" data-val="×">×</button>
+
+      <button class="key-btn" data-val="4">4</button>
+      <button class="key-btn" data-val="5">5</button>
+      <button class="key-btn" data-val="6">6</button>
+      <button class="key-btn operator" data-val="-">−</button>
+
+      <button class="key-btn" data-val="1">1</button>
+      <button class="key-btn" data-val="2">2</button>
+      <button class="key-btn" data-val="3">3</button>
+      <button class="key-btn operator" data-val="+">+</button>
+
+      <button class="key-btn" data-val="00">00</button>
+      <button class="key-btn" data-val="0">0</button>
+      <button class="key-btn" data-val=".">.</button>
+      <button class="key-btn equals" data-act="equals">=</button>
+    </main>
+  </div>
+
+  <!-- ==================== 2. VISUAL POS & SHOPPING DASHBOARD ==================== -->
+  <div class="pos-dashboard" id="posDashboard">
+    <!-- Top Dashboard Control Strip -->
+    <div class="pos-sub-bar">
+      <button class="pos-pill-btn" onclick="switchWorkspace('calc')">← Calc</button>
+      <button class="pos-pill-btn" id="btnSwitchGridStyle" onclick="togglePosGridStyle()">📷 Photo View</button>
+      <button class="pos-pill-btn" id="btnToggleCamScan" onclick="toggleContinuousScanner()">📷 Scan</button>
+      <button class="pos-pill-btn primary" onclick="openItemFormModal()">+ Add Item</button>
     </div>
 
-    <!-- Customer Name Auto-Suggest Bar -->
-    <div class="cust-suggest-strip" id="custSuggestStrip"></div>
-
-    <!-- Mode A: Standard Single/Multi-line Expression with Proper Left-Right Scroll -->
-    <div class="standard-view" id="standardView">
-      <div class="h-scroll-wrapper" id="expScrollWrap">
-        <div class="exp-line" id="expLine">0</div>
-      </div>
-      <div class="adj-summary-line" id="adjSummary"></div>
-      <div class="h-scroll-wrapper" id="resScrollWrap">
-        <div class="res-line" id="resLine"></div>
-      </div>
+    <!-- Continuous Barcode Input & Filter -->
+    <div class="pos-quick-scan-row">
+      <input type="text" class="pos-scan-input" id="posCodeSearchInp" placeholder="Scan Barcode / Code / Search Item..."
+        oninput="renderPosGrid()"
+        onkeydown="handlePosBarcodeEnter(event)" />
     </div>
 
-    <!-- Mode B: Spacious Vertical List (+10, +20, 30*5) with Item Name, Photo & Auto-Suggest -->
-    <div class="list-view" id="listView">
-      <div class="suggest-strip" id="suggestStrip"></div>
-      <div class="vertical-items-scroll" id="verticalItemsContainer"></div>
-      <div class="list-footer-total">
-        <span>Total:</span>
-        <span id="listTotalDisplay">₹0</span>
+    <!-- Live Camera Continuous Barcode Scanner -->
+    <div class="camera-scan-box" id="cameraScanBox">
+      <video id="barcodeVideo" autoplay playsinline muted></video>
+      <div class="scan-laser"></div>
+    </div>
+
+    <!-- Category Filter Strip -->
+    <div class="cat-strip" id="posCatStrip"></div>
+
+    <!-- Big Square Grid Items -->
+    <div class="pos-items-grid" id="posItemsGrid"></div>
+
+    <!-- Bottom Live Invoice / Order To-Do Panel -->
+    <div class="pos-bottom-drawer">
+      <div class="drawer-mode-bar">
+        <div class="mode-switch-group">
+          <button class="mode-sw-btn active" id="btnModeBill" onclick="setDrawerMode('bill')">🧾 Bill</button>
+          <button class="mode-sw-btn" id="btnModeOrder" onclick="setDrawerMode('order')">☑️ Order List</button>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="pos-pill-btn" onclick="clearPosCart()">Clear</button>
+          <button class="pos-pill-btn primary" onclick="savePosOrderOrBill()">💾 Save</button>
+        </div>
+      </div>
+
+      <div class="drawer-list-scroll" id="posDrawerList"></div>
+
+      <div class="drawer-footer-bar" id="posDrawerFooter">
+        <span style="font-size:13px;font-weight:700;color:var(--text-secondary);" id="posItemCountLabel">0 Items</span>
+        <span style="font-size:18px;font-weight:800;color:var(--accent-orange);" id="posGrandTotalLabel">Total: ₹0</span>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- SCIENTIFIC PANEL -->
-  <section class="sci-panel" id="sciPanel">
-    <button class="sci-btn" data-val="sin(">sin</button>
-    <button class="sci-btn" data-val="cos(">cos</button>
-    <button class="sci-btn" data-val="tan(">tan</button>
-    <button class="sci-btn" data-val="log(">log</button>
-    <button class="sci-btn" data-val="ln(">ln</button>
-    <button class="sci-btn" data-val="√(">√</button>
-    <button class="sci-btn" data-val="^2">x²</button>
-    <button class="sci-btn" data-val="^">xʸ</button>
-    <button class="sci-btn" data-val="(">(</button>
-    <button class="sci-btn" data-val=")">)</button>
-  </section>
-
-  <!-- BIG OPPO-STYLE KEYPAD -->
-  <main class="keypad-grid" id="keypadGrid">
-    <button class="key-btn top-fn clear-btn" data-act="clear">C</button>
-    <button class="key-btn top-fn" data-act="back">⌫</button>
-    <button class="key-btn top-fn" data-val="%">%</button>
-    <button class="key-btn operator" data-val="÷">÷</button>
-
-    <button class="key-btn" data-val="7">7</button>
-    <button class="key-btn" data-val="8">8</button>
-    <button class="key-btn" data-val="9">9</button>
-    <button class="key-btn operator" data-val="×">×</button>
-
-    <button class="key-btn" data-val="4">4</button>
-    <button class="key-btn" data-val="5">5</button>
-    <button class="key-btn" data-val="6">6</button>
-    <button class="key-btn operator" data-val="-">−</button>
-
-    <button class="key-btn" data-val="1">1</button>
-    <button class="key-btn" data-val="2">2</button>
-    <button class="key-btn" data-val="3">3</button>
-    <button class="key-btn operator" data-val="+">+</button>
-
-    <button class="key-btn" data-val="00">00</button>
-    <button class="key-btn" data-val="0">0</button>
-    <button class="key-btn" data-val=".">.</button>
-    <button class="key-btn equals" data-act="equals">=</button>
-  </main>
-
-  <!-- Hidden File Input for Item Photo -->
+  <!-- Hidden File Pickers -->
   <input type="file" id="itemPhotoPicker" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="masterItemPhotoPicker" accept="image/*" capture="environment" style="display:none;" />
+
+  <!-- MODAL: ADD / EDIT MASTER ITEM (EMOJI + CAMERA + BARCODE) -->
+  <div class="modal-backdrop" id="itemFormModal">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <span class="sheet-title" id="itemFormTitle">Add New Grid Item</span>
+        <button class="close-btn" onclick="closeModal('itemFormModal')">Close</button>
+      </div>
+
+      <input type="hidden" id="editItemId" />
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">Code / Barcode (Auto if blank)</label>
+          <input type="text" class="field-input" id="fItemCode" placeholder="Auto (e.g. 101)" />
+        </div>
+        <div>
+          <label class="form-label">Category (Default: General)</label>
+          <input type="text" class="field-input" id="fItemCat" placeholder="General" list="catDatalist" />
+          <datalist id="catDatalist">
+            <option value="General"></option>
+            <option value="Grocery"></option>
+            <option value="Hardware"></option>
+            <option value="Snacks"></option>
+            <option value="Dairy"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <label class="form-label">Item Name *</label>
+      <input type="text" class="field-input" id="fItemName" placeholder="e.g. Sugar / Parle-G / Cement" />
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">Price (₹) *</label>
+          <input type="number" class="field-input" id="fItemPrice" placeholder="0" />
+        </div>
+        <div>
+          <label class="form-label">Unit (Default: pcs)</label>
+          <select class="field-select" id="fItemUnit">
+            <option value="pcs">pcs</option>
+            <option value="kg">kg</option>
+            <option value="gm">gm</option>
+            <option value="ltr">ltr</option>
+            <option value="pkt">pkt</option>
+            <option value="box">box</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">Emoji Icon</label>
+          <input type="text" class="field-input" id="fItemEmoji" value="📦" style="text-align:center;font-size:20px;" />
+        </div>
+        <div>
+          <label class="form-label">Camera Photo Icon</label>
+          <button type="button" class="btn-secondary" style="margin-top:0;height:42px;" onclick="document.getElementById('masterItemPhotoPicker').click()">
+            📷 Capture Photo
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Pre-Defined Emoji Picker -->
+      <div class="emoji-quick-grid" id="quickEmojiPicker">
+        <span class="emoji-opt" onclick="pickEmoji('🌾')">🌾</span>
+        <span class="emoji-opt" onclick="pickEmoji('🍚')">🍚</span>
+        <span class="emoji-opt" onclick="pickEmoji('🫖')">🫖</span>
+        <span class="emoji-opt" onclick="pickEmoji('🥛')">🥛</span>
+        <span class="emoji-opt" onclick="pickEmoji('🛢️')">🛢️</span>
+        <span class="emoji-opt" onclick="pickEmoji('🧼')">🧼</span>
+        <span class="emoji-opt" onclick="pickEmoji('🍪')">🍪</span>
+        <span class="emoji-opt" onclick="pickEmoji('🥤')">🥤</span>
+        <span class="emoji-opt" onclick="pickEmoji('🥦')">🥦</span>
+        <span class="emoji-opt" onclick="pickEmoji('🔩')">🔩</span>
+        <span class="emoji-opt" onclick="pickEmoji('🧱')">🧱</span>
+        <span class="emoji-opt" onclick="pickEmoji('📦')">📦</span>
+      </div>
+
+      <div id="fPhotoPreviewWrap" style="margin-top:8px;display:none;align-items:center;gap:10px;">
+        <img id="fPhotoPreviewImg" src="" style="width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid var(--border-color);" />
+        <button type="button" class="del-bill-btn" onclick="clearFormPhoto()">Remove Photo</button>
+      </div>
+
+      <button class="btn-primary" onclick="saveMasterItem()">Save Item to Grid</button>
+    </div>
+  </div>
 
   <!-- MODAL 1: DISCOUNT, TAX & LAST BALANCE -->
   <div class="modal-backdrop" id="adjModal">
@@ -989,7 +1315,6 @@
         <button class="grid-pill" onclick="showGridTool('pct', this)">Percentage</button>
       </div>
 
-      <!-- Tool 1: Currency & Coin Counter -->
       <div id="tool_notes" class="grid-tool-pane">
         <div class="note-row"><span>₹500 ×</span><input type="number" data-denom="500" oninput="calcNotes()" placeholder="0" /><b id="n500">₹0</b></div>
         <div class="note-row"><span>₹200 ×</span><input type="number" data-denom="200" oninput="calcNotes()" placeholder="0" /><b id="n200">₹0</b></div>
@@ -1001,14 +1326,12 @@
         <div class="result-card" id="notesResult">Total Cash: <b>₹0</b> (Notes: 0)</div>
       </div>
 
-      <!-- Tool 2: GST -->
       <div id="tool_gst" class="grid-tool-pane" style="display:none;">
         <input type="number" class="field-input" id="gAmt" placeholder="Amount (₹)" oninput="calcExtraGST()" />
         <input type="number" class="field-input" id="gRate" value="18" placeholder="GST %" style="margin-top:8px;" oninput="calcExtraGST()" />
         <div class="result-card" id="gstResBox">Amount aur GST % daalein.</div>
       </div>
 
-      <!-- Tool 3: EMI / Loan -->
       <div id="tool_emi" class="grid-tool-pane" style="display:none;">
         <input type="number" class="field-input" id="emiP" placeholder="Loan Amount (₹)" oninput="calcEMI()" />
         <input type="number" class="field-input" id="emiR" placeholder="Interest Rate (% yearly)" style="margin-top:8px;" oninput="calcEMI()" />
@@ -1016,7 +1339,6 @@
         <div class="result-card" id="emiResBox">Loan details daalein.</div>
       </div>
 
-      <!-- Tool 4: SIP -->
       <div id="tool_sip" class="grid-tool-pane" style="display:none;">
         <input type="number" class="field-input" id="sipM" placeholder="Monthly SIP (₹)" oninput="calcSIP()" />
         <input type="number" class="field-input" id="sipR" placeholder="Expected Return (% yearly)" style="margin-top:8px;" oninput="calcSIP()" />
@@ -1024,7 +1346,6 @@
         <div class="result-card" id="sipResBox">SIP details daalein.</div>
       </div>
 
-      <!-- Tool 5: Unit Converter -->
       <div id="tool_unit" class="grid-tool-pane" style="display:none;">
         <select class="field-select" id="unitType" onchange="calcUnit()">
           <option value="kg_g">Kilogram (kg) → Gram (g)</option>
@@ -1036,14 +1357,12 @@
         <div class="result-card" id="unitResBox">Result yahan dikhega.</div>
       </div>
 
-      <!-- Tool 6: Age Calculator -->
       <div id="tool_age" class="grid-tool-pane" style="display:none;">
         <label class="form-label">Date of Birth</label>
         <input type="date" class="field-input" id="dobInput" onchange="calcAge()" />
         <div class="result-card" id="ageResBox">Janam tarikh chunein.</div>
       </div>
 
-      <!-- Tool 7: Percentage -->
       <div id="tool_pct" class="grid-tool-pane" style="display:none;">
         <input type="number" class="field-input" id="pctBase" placeholder="Total Value" oninput="calcPctTool()" />
         <input type="number" class="field-input" id="pctPart" placeholder="Percentage % (ya Part)" style="margin-top:8px;" oninput="calcPctTool()" />
@@ -1052,15 +1371,18 @@
     </div>
   </div>
 
-  <!-- MODAL 4: THREE-DOT MENU (ALL SETTINGS, MERGED HISTORY, BACKUP, PWA, RESET) -->
+  <!-- MODAL 4: THREE-DOT MENU (DASHBOARDS, SETTINGS, HISTORY, BACKUP, PWA, RESET) -->
   <div class="modal-backdrop" id="menuModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
-        <span class="sheet-title">Menu & Settings</span>
+        <span class="sheet-title">Menu & Dashboards</span>
         <button class="close-btn" onclick="closeModal('menuModal')">Close</button>
       </div>
 
+      <!-- 2 Visual Grid Dashboard Entry Buttons -->
       <div class="menu-action-grid">
+        <button class="menu-tile highlight-tile" onclick="openPosDashboard('emoji')">😊 Emoji Items Grid</button>
+        <button class="menu-tile highlight-tile" onclick="openPosDashboard('photo')">📷 Photo Items Grid</button>
         <button class="menu-tile" onclick="undoLastAction()">↩️ Undo Step</button>
         <button class="menu-tile" onclick="shareWhatsApp()">📲 Share Bill</button>
         <button class="menu-tile" onclick="changeFontSize(-0.08)">🔡 Font Small (A-)</button>
@@ -1070,12 +1392,10 @@
       </div>
       <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
 
-      <!-- Install PWA Button -->
       <button class="btn-primary" id="btnInstallPWA" style="display:none; margin-bottom:10px;" onclick="installPWA()">
         📲 Install App on Home Screen
       </button>
 
-      <!-- Light Theme Switcher -->
       <label class="form-label">Soft Light Theme</label>
       <select class="field-select" id="themeSelect" onchange="setTheme(this.value)">
         <option value="default">Classic Oppo White</option>
@@ -1084,7 +1404,6 @@
         <option value="cream">Warm Cream Light</option>
       </select>
 
-      <!-- Shop Header & Print Setup -->
       <label class="form-label">Shop Header Name (Print ke liye)</label>
       <input type="text" class="field-input" id="shopNameInp" placeholder="e.g. Khan General Store" onchange="saveSettings()" />
 
@@ -1109,16 +1428,14 @@
         </div>
       </div>
 
-      <!-- Saved Records & Merged Customer History -->
       <label class="form-label" style="margin-top:14px;">Customer Khata & Saved History (Tap to Expand)</label>
       <input type="text" class="field-input" id="savedSearchInp" placeholder="Customer name ya Cash/Baaki search..." oninput="renderSavedBills()" />
       <div id="savedBillsList" style="margin-top:8px;"></div>
 
-      <!-- Trial Reset Button -->
       <button class="btn-danger" onclick="resetAllTrialData()">⚠️ Reset All Trial Data (Clear Storage)</button>
 
       <div class="result-card" style="margin-top:12px; font-size:12.5px;">
-        <b>Help & About:</b> Smart Calc 2" Thermal PWA v2.2 — Offline ready calculator with customer-grouped history, 30×5 line grouping, and Bluetooth thermal printing.
+        <b>Help & About:</b> Smart Calc & Visual POS PWA v3.0 — Calculator + Emoji/Photo Grid POS + Continuous Barcode + Shopping Order To-Do + 2" Bluetooth Print.
       </div>
     </div>
   </div>
@@ -1138,10 +1455,11 @@
 </div>
 
 <script>
-  // Core State
+  // ==================== CORE CALCULATOR STATE ====================
+  let currentWorkspace = "calc"; // "calc" | "pos"
   let rawExpression = "";
   let undoStack = [];
-  let itemMetaList = []; // [{ name: "", img: "" }] aligned by index with grouped terms
+  let itemMetaList = [];
   let isListMode = false;
   let isKeypadHidden = false;
   let isSciMode = false;
@@ -1149,9 +1467,28 @@
   let expandedCustomerKey = null;
   let btChar = null;
   let deferredPrompt = null;
-
-  // Adjustments State
   let adjustments = { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
+
+  // ==================== VISUAL POS & SHOPPING ORDER STATE ====================
+  const defaultMasterItems = [
+    { id: 1, code: "101", category: "Grocery", name: "Cheeni", emoji: "🌾", photo: "", price: 45, unit: "kg" },
+    { id: 2, code: "102", category: "Grocery", name: "Chai Patti", emoji: "🫖", photo: "", price: 120, unit: "pkt" },
+    { id: 3, code: "103", category: "Grocery", name: "Chawal", emoji: "🍚", photo: "", price: 55, unit: "kg" },
+    { id: 4, code: "104", category: "Dairy", name: "Doodh", emoji: "🥛", photo: "", price: 32, unit: "pkt" },
+    { id: 5, code: "105", category: "Grocery", name: "Cooking Oil", emoji: "🛢️", photo: "", price: 140, unit: "ltr" },
+    { id: 6, code: "106", category: "General", name: "Sabun", emoji: "🧼", photo: "", price: 30, unit: "pcs" }
+  ];
+
+  let masterItems = JSON.parse(localStorage.getItem("sc_master_items") || JSON.stringify(defaultMasterItems));
+  let posGridStyle = "emoji"; // "emoji" | "photo"
+  let posSelectedCategory = "All";
+  let posCart = []; // [{ itemId, code, name, price, unit, qty, checked }]
+  let posDrawerMode = "bill"; // "bill" | "order"
+  let tempFormPhoto = "";
+  let camStream = null;
+  let scanInterval = null;
+  let lastScannedCode = "";
+  let lastScanTime = 0;
 
   // Persistent Storage
   const defaultDict = { "Cheeni": 45, "Chai Patti": 120, "Chawal": 55, "Atta": 40, "Tel": 140, "Sabun": 30 };
@@ -1159,7 +1496,6 @@
   let savedBills = JSON.parse(localStorage.getItem("sc_saved_bills") || "[]");
   let itemDictionary = JSON.parse(localStorage.getItem("sc_item_dict") || JSON.stringify(defaultDict));
 
-  // Apply Initial Theme & Font
   setTheme(settings.theme, false);
   document.documentElement.style.setProperty("--calc-font-scale", settings.fontScale || 1);
   document.getElementById("shopNameInp").value = settings.shopName || "";
@@ -1167,7 +1503,446 @@
   document.getElementById("paperSizeSel").value = settings.paperCols || "32";
   document.getElementById("printFormatSel").value = settings.printFormat || "auto";
 
-  // Customised Term Parser: Groups 30*5 or 30/2 on ONE line, splitting on + and -
+  // ==================== WORKSPACE SWITCHING ====================
+  function switchWorkspace(target) {
+    currentWorkspace = target;
+    document.getElementById("calcWorkspace").style.display = target === "calc" ? "flex" : "none";
+    document.getElementById("posDashboard").classList.toggle("show", target === "pos");
+    if (target === "calc") stopContinuousScanner();
+  }
+
+  function openPosDashboard(styleMode) {
+    posGridStyle = styleMode;
+    updateGridStyleButton();
+    closeModal("menuModal");
+    switchWorkspace("pos");
+    renderPosCategories();
+    renderPosGrid();
+    renderPosDrawer();
+  }
+
+  function togglePosGridStyle() {
+    posGridStyle = posGridStyle === "emoji" ? "photo" : "emoji";
+    updateGridStyleButton();
+    renderPosGrid();
+  }
+
+  function updateGridStyleButton() {
+    document.getElementById("btnSwitchGridStyle").textContent = posGridStyle === "emoji" ? "📷 Photo View" : "😊 Emoji View";
+  }
+
+  // ==================== MASTER ITEM CRUD (ADD / EDIT / DELETE) ====================
+  function generateNextItemCode() {
+    let maxNum = 100;
+    masterItems.forEach(it => {
+      const n = parseInt(it.code);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    });
+    return String(maxNum + 1);
+  }
+
+  function openItemFormModal(itemId = null, prefillCode = "") {
+    document.getElementById("editItemId").value = itemId || "";
+    if (itemId) {
+      const it = masterItems.find(x => x.id === itemId);
+      if (!it) return;
+      document.getElementById("itemFormTitle").textContent = "Edit Grid Item";
+      document.getElementById("fItemCode").value = it.code;
+      document.getElementById("fItemCat").value = it.category || "General";
+      document.getElementById("fItemName").value = it.name;
+      document.getElementById("fItemPrice").value = it.price;
+      document.getElementById("fItemUnit").value = it.unit || "pcs";
+      document.getElementById("fItemEmoji").value = it.emoji || "📦";
+      tempFormPhoto = it.photo || "";
+    } else {
+      document.getElementById("itemFormTitle").textContent = "Add New Grid Item";
+      document.getElementById("fItemCode").value = prefillCode || "";
+      document.getElementById("fItemCat").value = "General";
+      document.getElementById("fItemName").value = "";
+      document.getElementById("fItemPrice").value = "";
+      document.getElementById("fItemUnit").value = "pcs";
+      document.getElementById("fItemEmoji").value = "📦";
+      tempFormPhoto = "";
+    }
+    updateFormPhotoPreview();
+    openModal("itemFormModal");
+  }
+
+  function pickEmoji(em) {
+    document.getElementById("fItemEmoji").value = em;
+  }
+
+  document.getElementById("masterItemPhotoPicker").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 120;
+        canvas.height = 120;
+        canvas.getContext("2d").drawImage(img, 0, 0, 120, 120);
+        tempFormPhoto = canvas.toDataURL("image/jpeg", 0.75);
+        updateFormPhotoPreview();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
+
+  function updateFormPhotoPreview() {
+    const wrap = document.getElementById("fPhotoPreviewWrap");
+    if (tempFormPhoto) {
+      wrap.style.display = "flex";
+      document.getElementById("fPhotoPreviewImg").src = tempFormPhoto;
+    } else {
+      wrap.style.display = "none";
+    }
+  }
+
+  function clearFormPhoto() {
+    tempFormPhoto = "";
+    updateFormPhotoPreview();
+  }
+
+  function saveMasterItem() {
+    const editId = document.getElementById("editItemId").value;
+    const code = document.getElementById("fItemCode").value.trim() || generateNextItemCode();
+    const category = document.getElementById("fItemCat").value.trim() || "General";
+    const name = document.getElementById("fItemName").value.trim();
+    const price = parseFloat(document.getElementById("fItemPrice").value) || 0;
+    const unit = document.getElementById("fItemUnit").value || "pcs";
+    const emoji = document.getElementById("fItemEmoji").value.trim() || "📦";
+
+    if (!name) return alert("Item Name likhna zaroori hai.");
+
+    if (editId) {
+      const idx = masterItems.findIndex(x => x.id === Number(editId));
+      if (idx !== -1) {
+        masterItems[idx] = { ...masterItems[idx], code, category, name, price, unit, emoji, photo: tempFormPhoto };
+      }
+    } else {
+      masterItems.unshift({
+        id: Date.now(),
+        code,
+        category,
+        name,
+        price,
+        unit,
+        emoji,
+        photo: tempFormPhoto
+      });
+    }
+
+    // Also sync to calculator auto-suggest dictionary
+    if (price > 0) {
+      itemDictionary[name] = price;
+      localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
+    }
+
+    localStorage.setItem("sc_master_items", JSON.stringify(masterItems));
+    closeModal("itemFormModal");
+    renderPosCategories();
+    renderPosGrid();
+  }
+
+  function deleteMasterItem(e, id) {
+    e.stopPropagation();
+    if (!confirm("Kya aap is item ko grid se delete karna chahte hain?")) return;
+    masterItems = masterItems.filter(x => x.id !== id);
+    localStorage.setItem("sc_master_items", JSON.stringify(masterItems));
+    renderPosCategories();
+    renderPosGrid();
+  }
+
+  function editMasterItemClick(e, id) {
+    e.stopPropagation();
+    openItemFormModal(id);
+  }
+
+  // ==================== RENDER POS CATEGORIES & SQUARE GRID ====================
+  function renderPosCategories() {
+    const cats = ["All", ...new Set(masterItems.map(i => i.category || "General"))];
+    const strip = document.getElementById("posCatStrip");
+    strip.innerHTML = cats.map(c => `
+      <span class="cat-chip ${posSelectedCategory === c ? 'active' : ''}" onclick="selectPosCat('${c.replace(/'/g, "\\'")}')">${c}</span>
+    `).join("");
+  }
+
+  function selectPosCat(cat) {
+    posSelectedCategory = cat;
+    renderPosCategories();
+    renderPosGrid();
+  }
+
+  function renderPosGrid() {
+    const grid = document.getElementById("posItemsGrid");
+    const q = (document.getElementById("posCodeSearchInp").value || "").trim().toLowerCase();
+
+    const filtered = masterItems.filter(it => {
+      const catMatch = posSelectedCategory === "All" || (it.category || "General") === posSelectedCategory;
+      const textMatch = !q || it.name.toLowerCase().includes(q) || (it.code || "").toLowerCase().includes(q);
+      return catMatch && textMatch;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">Koi item nahi mila. "+ Add Item" se naya item jodein.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(it => {
+      const visualHtml = (posGridStyle === "photo" && it.photo)
+        ? `<img class="card-big-photo" src="${it.photo}" alt="${it.name}" />`
+        : `<div class="card-big-emoji">${it.emoji || "📦"}</div>`;
+
+      return `
+        <div class="pos-square-card" onclick="addItemToPosCart(${it.id})">
+          <div class="card-top-actions">
+            <span class="card-code-tag">#${it.code}</span>
+            <div class="card-mini-btns">
+              <button class="card-mini-btn" onclick="editMasterItemClick(event, ${it.id})" title="Edit">✏️</button>
+              <button class="card-mini-btn" onclick="deleteMasterItem(event, ${it.id})" title="Delete">🗑️</button>
+            </div>
+          </div>
+          <div class="card-visual-center">${visualHtml}</div>
+          <div class="card-bottom-info">
+            <div class="card-item-title">${it.name}</div>
+            <div class="card-item-price">₹${it.price}/${it.unit}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ==================== CONTINUOUS BARCODE SCANNER (CAMERA + USB/GUN) ====================
+  function handlePosBarcodeEnter(e) {
+    if (e.key === "Enter" || e.keyCode === 13) {
+      e.preventDefault();
+      const code = e.target.value.trim();
+      if (!code) return;
+      processScannedBarcode(code);
+      e.target.value = "";
+      renderPosGrid();
+    }
+  }
+
+  function processScannedBarcode(code) {
+    const found = masterItems.find(it => (it.code || "").toLowerCase() === code.toLowerCase());
+    if (found) {
+      addItemToPosCart(found.id);
+      playBeep();
+    } else {
+      playBeep();
+      if (confirm(`Barcode "${code}" save nahi hai. Kya ise naye item ke roop mein add karein?`)) {
+        openItemFormModal(null, code);
+      }
+    }
+  }
+
+  async function toggleContinuousScanner() {
+    const box = document.getElementById("cameraScanBox");
+    const btn = document.getElementById("btnToggleCamScan");
+    if (camStream) {
+      stopContinuousScanner();
+      return;
+    }
+
+    if (!("BarcodeDetector" in window)) {
+      alert("Aapke browser mein live camera BarcodeDetector available nahi hai. Upar search/code box mein external barcode gun ya manual code use karein.");
+      document.getElementById("posCodeSearchInp").focus();
+      return;
+    }
+
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      const video = document.getElementById("barcodeVideo");
+      video.srcObject = camStream;
+      box.classList.add("show");
+      btn.classList.add("scan-active");
+      btn.textContent = "⏹ Stop";
+
+      const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128", "code_39", "qr_code", "upc_a"] });
+      scanInterval = setInterval(async () => {
+        if (!camStream || video.readyState < 2) return;
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length > 0) {
+            const rawVal = codes[0].rawValue;
+            const now = Date.now();
+            // 1.5s cooldown for same barcode so continuous scanning doesn't double-count accidentally
+            if (rawVal && (rawVal !== lastScannedCode || now - lastScanTime > 1600)) {
+              lastScannedCode = rawVal;
+              lastScanTime = now;
+              processScannedBarcode(rawVal);
+            }
+          }
+        } catch {}
+      }, 350);
+    } catch (err) {
+      alert("Camera permission error: " + err.message);
+    }
+  }
+
+  function stopContinuousScanner() {
+    if (scanInterval) clearInterval(scanInterval);
+    scanInterval = null;
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    document.getElementById("cameraScanBox").classList.remove("show");
+    const btn = document.getElementById("btnToggleCamScan");
+    btn.classList.remove("scan-active");
+    btn.textContent = "📷 Scan";
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.09);
+    } catch {}
+  }
+
+  // ==================== POS CART: BILL MODE vs SHOPPING ORDER TO-DO MODE ====================
+  function setDrawerMode(mode) {
+    posDrawerMode = mode;
+    document.getElementById("btnModeBill").classList.toggle("active", mode === "bill");
+    document.getElementById("btnModeOrder").classList.toggle("active", mode === "order");
+    renderPosDrawer();
+  }
+
+  function addItemToPosCart(itemId) {
+    const it = masterItems.find(x => x.id === itemId);
+    if (!it) return;
+    const existing = posCart.find(c => c.itemId === itemId);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      posCart.push({
+        itemId: it.id,
+        code: it.code,
+        name: it.name,
+        price: it.price,
+        unit: it.unit || "pcs",
+        qty: 1,
+        checked: false
+      });
+    }
+    renderPosDrawer();
+  }
+
+  function changeCartQty(idx, delta) {
+    posCart[idx].qty += delta;
+    if (posCart[idx].qty <= 0) posCart.splice(idx, 1);
+    renderPosDrawer();
+  }
+
+  function toggleOrderCheck(idx) {
+    posCart[idx].checked = !posCart[idx].checked;
+    // Move checked items to bottom like a real shopping to-do note
+    posCart.sort((a, b) => Number(a.checked) - Number(b.checked));
+    renderPosDrawer();
+  }
+
+  function clearPosCart() {
+    posCart = [];
+    renderPosDrawer();
+  }
+
+  function renderPosDrawer() {
+    const listEl = document.getElementById("posDrawerList");
+    const countLabel = document.getElementById("posItemCountLabel");
+    const totalLabel = document.getElementById("posGrandTotalLabel");
+
+    if (posCart.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:18px;font-size:12.5px;">Upar kisi bhi square item ko touch karein ${posDrawerMode === 'bill' ? 'bill banane' : 'order list tayyar karne'} ke liye.</div>`;
+      countLabel.textContent = "0 Items";
+      totalLabel.textContent = posDrawerMode === "bill" ? "Total: ₹0" : "To-Do List";
+      return;
+    }
+
+    let grandTotal = 0;
+    let totalQty = 0;
+
+    listEl.innerHTML = posCart.map((c, idx) => {
+      const sub = c.price * c.qty;
+      grandTotal += sub;
+      totalQty += c.qty;
+
+      if (posDrawerMode === "order") {
+        // Simple To-Do Order Note Style (Checkbox + Item Name + Qty only, NO price)
+        return `
+          <div class="bill-line-row ${c.checked ? 'checked-item' : ''}">
+            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
+              <input type="checkbox" ${c.checked ? "checked" : ""} onchange="toggleOrderCheck(${idx})" style="width:18px;height:18px;" />
+              <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</span>
+            </div>
+            <div class="qty-stepper">
+              <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
+              <span style="font-weight:700;min-width:44px;text-align:center;">${c.qty} ${c.unit}</span>
+              <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      } else {
+        // Invoice / Billing Style
+        return `
+          <div class="bill-line-row">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">₹${c.price} × ${c.qty} ${c.unit}</div>
+            </div>
+            <div class="qty-stepper">
+              <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
+              <span style="font-weight:700;min-width:20px;text-align:center;">${c.qty}</span>
+              <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
+            </div>
+            <div style="font-weight:700;color:var(--accent-orange);min-width:54px;text-align:right;">₹${sub}</div>
+          </div>
+        `;
+      }
+    }).join("");
+
+    countLabel.textContent = `${posCart.length} Items (${totalQty} Qty)`;
+    totalLabel.textContent = posDrawerMode === "bill" ? `Total: ₹${grandTotal.toFixed(2)}` : "Order Checklist";
+  }
+
+  function savePosOrderOrBill() {
+    if (posCart.length === 0) return alert("Pehle koi item select karein.");
+    if (posDrawerMode === "order") {
+      const cust = prompt("Order List ka naam likhein (e.g. Ghar Ration / Shop Order):", "Shop Order List");
+      if (!cust) return;
+      const expr = posCart.map(c => `${c.qty}${c.unit}`).join("+");
+      savedBills.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString("en-IN"),
+        custName: cust.trim(),
+        payTag: "Order",
+        rawExpression: posCart.map(c => `${c.name}(${c.qty}${c.unit})`).join(", "),
+        itemMetaList: [],
+        adjustments: { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 },
+        total: 0
+      });
+      localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
+      alert("Order Checklist save ho gayi!");
+    } else {
+      // Load POS Cart into main bill saver
+      rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
+      itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})`, img: "" }));
+      updateAllViews();
+      document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
+      openModal("saveModal");
+    }
+  }
+
+  // ==================== CALCULATOR LOGIC (FROM PREVIOUS STEP) ====================
   function parseTerms(exp) {
     if (!exp) return [];
     const tokens = exp.match(/[+\-]?[^+\-]+/g) || [];
@@ -1204,7 +1979,6 @@
     closeModal("menuModal");
   }
 
-  // Keypad Events
   document.querySelectorAll("[data-val]").forEach(btn => {
     btn.addEventListener("click", () => {
       pushUndo();
@@ -1303,7 +2077,6 @@
     resLine.textContent = totals.final !== null ? "= " + totals.final : "";
     document.getElementById("listTotalDisplay").textContent = "₹" + (totals.final !== null ? totals.final : 0);
 
-    // Auto-scroll horizontal display to latest input on the right, while allowing manual left scroll
     const expWrap = document.getElementById("expScrollWrap");
     expWrap.scrollLeft = expWrap.scrollWidth;
 
@@ -1317,13 +2090,11 @@
     document.getElementById("btnToggleKeypad").textContent = isKeypadHidden ? "⌨️" : "⌄";
   }
 
-  // Toggle Horizontal <-> Vertical List View
   document.getElementById("btnToggleList").addEventListener("click", () => {
     isListMode = !isListMode;
     document.getElementById("btnToggleList").classList.toggle("active", isListMode);
     document.getElementById("standardView").style.display = isListMode ? "none" : "flex";
     document.getElementById("listView").classList.toggle("show", isListMode);
-
     if (isListMode) {
       setKeypadVisibility(true);
       renderVerticalList();
@@ -1332,44 +2103,33 @@
     }
   });
 
-  // Manual Hide / Show Keypad
-  document.getElementById("btnToggleKeypad").addEventListener("click", () => {
-    setKeypadVisibility(!isKeypadHidden);
-  });
+  document.getElementById("btnToggleKeypad").addEventListener("click", () => setKeypadVisibility(!isKeypadHidden));
 
-  // Scientific Toggle
   document.getElementById("btnSciMode").addEventListener("click", () => {
     isSciMode = !isSciMode;
     document.getElementById("sciPanel").classList.toggle("show", isSciMode);
     document.getElementById("btnSciMode").classList.toggle("active", isSciMode);
   });
 
-  // Render Spacious Vertical List (+10, +20, 30*5 on one line)
   function renderVerticalList() {
     const container = document.getElementById("verticalItemsContainer");
     const terms = parseTerms(rawExpression);
-
     if (terms.length === 0) {
       container.innerHTML = "<div style='text-align:center;color:#647084;padding:24px;font-size:13px;'>⌨️ button se keypad khol kar numbers type karein ya 🎤 se bolein.</div>";
       return;
     }
-
     container.innerHTML = terms.map((t, idx) => {
       const isNeg = t.op === "-";
       const isLast = idx === terms.length - 1;
       const prefix = (idx === 0 && t.op === "+" && t.isCompound) ? "" : t.op;
       const subBadge = t.isCompound ? `<span class="v-sub-badge">= ₹${t.lineValue}</span>` : "";
-
       const imgTag = t.img
         ? `<img src="${t.img}" alt="item" />`
         : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`;
 
       return `
         <div class="v-item-row">
-          <div class="v-op-amt ${isNeg ? 'neg' : ''}">
-            ${prefix}${t.numStr}
-            ${subBadge}
-          </div>
+          <div class="v-op-amt ${isNeg ? 'neg' : ''}">${prefix}${t.numStr}${subBadge}</div>
           <input type="text" class="v-item-name" id="itemInp_${idx}" value="${t.name}" placeholder="Item name..."
             enterkeyhint="${isLast ? 'done' : 'next'}"
             onfocus="showSuggestions(this.value, ${idx})"
@@ -1381,8 +2141,7 @@
     }).join("");
   }
 
-  // Keyboard Next Arrow (-> / Enter) moves smoothly to next input box without closing keyboard
-  function handleItemKeyNav(e, idx, total) {
+  function handleItemKeyNav(e, idx) {
     if (e.key === "Enter" || e.keyCode === 13) {
       e.preventDefault();
       const nextInp = document.getElementById("itemInp_" + (idx + 1));
@@ -1400,7 +2159,6 @@
     if (!itemMetaList[idx]) itemMetaList[idx] = { name: "", img: "" };
     itemMetaList[idx].name = val;
     showSuggestions(val, idx);
-
     const terms = parseTerms(rawExpression);
     if (val.trim().length >= 2 && terms[idx]) {
       const priceVal = terms[idx].isCompound ? terms[idx].lineValue : parseFloat(terms[idx].numStr);
@@ -1419,7 +2177,6 @@
       return;
     }
     strip.classList.add("show");
-    // Use onmousedown with event.preventDefault() so input focus & mobile keyboard STAY OPEN
     strip.innerHTML = keys.map(k => `
       <span class="suggest-chip"
         onmousedown="event.preventDefault(); applySuggestion(${targetIdx}, '${k.replace(/'/g, "\\'")}', ${itemDictionary[k]})">
@@ -1431,15 +2188,12 @@
   function applySuggestion(idx, name, price) {
     if (!itemMetaList[idx]) itemMetaList[idx] = { name: "", img: "" };
     itemMetaList[idx].name = name;
-
     const terms = parseTerms(rawExpression);
     if (terms[idx] && (!terms[idx].numStr || terms[idx].numStr === "0")) {
       terms[idx].numStr = String(price);
       rawExpression = terms.map((t, i) => (i === 0 && t.op === "+" ? "" : t.op) + t.numStr).join("");
     }
     updateAllViews();
-
-    // Keep mobile keyboard open & focused on current or next box
     const currInp = document.getElementById("itemInp_" + idx);
     if (currInp) {
       currInp.focus();
@@ -1448,14 +2202,11 @@
     }
   }
 
-  // Customer Name Auto-Suggest (Top Bar & Save Modal)
   function getUniqueCustomerNames() {
     const map = new Map();
     savedBills.forEach(b => {
       const clean = (b.custName || "").trim();
-      if (clean && clean.toLowerCase() !== "walk-in customer") {
-        map.set(clean.toLowerCase(), clean);
-      }
+      if (clean && clean.toLowerCase() !== "walk-in customer") map.set(clean.toLowerCase(), clean);
     });
     return Array.from(map.values());
   }
@@ -1463,36 +2214,22 @@
   function showCustomerSuggestions(query, targetInputId) {
     const strip = document.getElementById("custSuggestStrip");
     const names = getUniqueCustomerNames().filter(n => n.toLowerCase().includes((query || "").toLowerCase())).slice(0, 8);
-    if (names.length === 0) {
-      strip.classList.remove("show");
-      return;
-    }
+    if (names.length === 0) { strip.classList.remove("show"); return; }
     strip.classList.add("show");
     strip.innerHTML = names.map(name => `
-      <span class="suggest-chip"
-        onmousedown="event.preventDefault(); selectCustomerName('${name.replace(/'/g, "\\'")}', '${targetInputId}')">
-        👤 ${name}
-      </span>
+      <span class="suggest-chip" onmousedown="event.preventDefault(); selectCustomerName('${name.replace(/'/g, "\\'")}', '${targetInputId}')">👤 ${name}</span>
     `).join("");
   }
 
-  function hideCustomerSuggestions() {
-    document.getElementById("custSuggestStrip").classList.remove("show");
-  }
+  function hideCustomerSuggestions() { document.getElementById("custSuggestStrip").classList.remove("show"); }
 
   function showModalCustSuggest(query) {
     const strip = document.getElementById("modalCustSuggestStrip");
     const names = getUniqueCustomerNames().filter(n => n.toLowerCase().includes((query || "").toLowerCase())).slice(0, 8);
-    if (names.length === 0) {
-      strip.classList.remove("show");
-      return;
-    }
+    if (names.length === 0) { strip.classList.remove("show"); return; }
     strip.classList.add("show");
     strip.innerHTML = names.map(name => `
-      <span class="suggest-chip"
-        onmousedown="event.preventDefault(); selectCustomerName('${name.replace(/'/g, "\\'")}', 'inpCustName')">
-        👤 ${name}
-      </span>
+      <span class="suggest-chip" onmousedown="event.preventDefault(); selectCustomerName('${name.replace(/'/g, "\\'")}', 'inpCustName')">👤 ${name}</span>
     `).join("");
   }
 
@@ -1503,7 +2240,6 @@
     document.getElementById("modalCustSuggestStrip").classList.remove("show");
   }
 
-  // Camera Thumbnail Capture
   function triggerItemPhoto(idx) {
     activePhotoIndex = idx;
     document.getElementById("itemPhotoPicker").click();
@@ -1530,7 +2266,6 @@
     e.target.value = "";
   });
 
-  // Voice Input (Web Speech API)
   document.getElementById("btnVoice").addEventListener("click", () => {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) return alert("Aapke browser mein Voice Input supported nahi hai.");
@@ -1546,17 +2281,12 @@
         .replace(/into|multiply|guna/g, "×")
         .replace(/divide|bhag/g, "÷")
         .replace(/[^0-9+\-×÷.]/g, "");
-      if (spoken) {
-        pushUndo();
-        rawExpression += spoken;
-        updateAllViews();
-      }
+      if (spoken) { pushUndo(); rawExpression += spoken; updateAllViews(); }
     };
     rec.onend = () => btn.classList.remove("mic-listening");
     rec.start();
   });
 
-  // Adjustments Modal
   document.getElementById("btnAdjModal").addEventListener("click", () => {
     document.getElementById("inpLastBal").value = adjustments.lastBal || "";
     document.getElementById("inpDiscVal").value = adjustments.discVal || "";
@@ -1576,13 +2306,9 @@
 
   function resetAdjustments(refresh = true) {
     adjustments = { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
-    if (refresh) {
-      updateAllViews();
-      closeModal("adjModal");
-    }
+    if (refresh) { updateAllViews(); closeModal("adjModal"); }
   }
 
-  // Save Record Modal (Merges into Existing Customer if Exact Match)
   document.getElementById("btnSaveModal").addEventListener("click", () => {
     if (!rawExpression) return alert("Pehle koi hisab type karein.");
     const topName = document.getElementById("topCustInput").value.trim();
@@ -1593,10 +2319,8 @@
 
   function saveCurrentBill() {
     const rawName = document.getElementById("inpCustName").value.trim() || "Walk-in Customer";
-    // Match exact existing customer casing if available
     const existingExact = getUniqueCustomerNames().find(n => n.toLowerCase() === rawName.toLowerCase());
     const custName = existingExact || rawName;
-
     document.getElementById("topCustInput").value = custName;
     const payTag = document.getElementById("inpPayTag").value;
     const totals = computeFinalTotal();
@@ -1618,7 +2342,6 @@
     alert(existingExact ? `Merged into existing customer: ${custName} (${payTag})` : `Saved new customer: ${custName} (${payTag})`);
   }
 
-  // Three-Dot Menu & Customer-Grouped Expandable History
   document.getElementById("btnThreeDot").addEventListener("click", () => {
     renderSavedBills();
     openModal("menuModal");
@@ -1632,19 +2355,11 @@
   function renderSavedBills() {
     const q = (document.getElementById("savedSearchInp").value || "").toLowerCase();
     const box = document.getElementById("savedBillsList");
-
-    // Group bills by exact customer name (case-insensitive)
     const groupsMap = new Map();
     savedBills.forEach(b => {
       const key = (b.custName || "Walk-in Customer").trim().toLowerCase();
       if (!groupsMap.has(key)) {
-        groupsMap.set(key, {
-          key,
-          displayName: b.custName || "Walk-in Customer",
-          entries: [],
-          totalSum: 0,
-          baakiSum: 0
-        });
+        groupsMap.set(key, { key, displayName: b.custName || "Walk-in Customer", entries: [], totalSum: 0, baakiSum: 0 });
       }
       const g = groupsMap.get(key);
       g.entries.push(b);
@@ -1653,8 +2368,7 @@
     });
 
     const groups = Array.from(groupsMap.values()).filter(g =>
-      g.displayName.toLowerCase().includes(q) ||
-      g.entries.some(e => e.payTag.toLowerCase().includes(q))
+      g.displayName.toLowerCase().includes(q) || g.entries.some(e => e.payTag.toLowerCase().includes(q))
     );
 
     if (groups.length === 0) {
@@ -1667,7 +2381,7 @@
       const safeKey = g.key.replace(/'/g, "\\'");
       const statusBadge = g.baakiSum > 0
         ? `<span class="tag-badge tag-baaki">Baaki: ₹${g.baakiSum.toFixed(2)}</span>`
-        : `<span class="tag-badge tag-cash">All Cash</span>`;
+        : `<span class="tag-badge tag-cash">Saved</span>`;
 
       const entriesHtml = g.entries.map(b => `
         <div class="sub-entry-row" onclick="loadSavedBill(${b.id})">
@@ -1684,7 +2398,7 @@
         <div class="cust-group-card">
           <div class="cust-group-header" onclick="toggleCustomerExpand('${safeKey}')">
             <div>
-              <b>👤 ${g.displayName}</b> <span style="font-size:12px;color:#647084;">(${g.entries.length} bills)</span>
+              <b>👤 ${g.displayName}</b> <span style="font-size:12px;color:#647084;">(${g.entries.length})</span>
               <div style="font-size:13.5px;font-weight:700;color:var(--accent-orange);margin-top:2px;">Total: ₹${g.totalSum.toFixed(2)}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
@@ -1692,9 +2406,7 @@
               <span style="font-size:13px;color:#647084;">${isOpen ? "▲" : "▼"}</span>
             </div>
           </div>
-          <div class="cust-group-entries ${isOpen ? 'open' : ''}">
-            ${entriesHtml}
-          </div>
+          <div class="cust-group-entries ${isOpen ? 'open' : ''}">${entriesHtml}</div>
         </div>
       `;
     }).join("");
@@ -1711,6 +2423,7 @@
   function loadSavedBill(id) {
     const bill = savedBills.find(b => b.id === id);
     if (!bill) return;
+    switchWorkspace("calc");
     rawExpression = bill.rawExpression;
     itemMetaList = bill.itemMetaList || [];
     adjustments = bill.adjustments || { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
@@ -1719,16 +2432,15 @@
     closeModal("menuModal");
   }
 
-  // Trial Reset Button
   function resetAllTrialData() {
-    if (!confirm("Warning: Isse saare saved bills, shop settings aur item suggestions delete ho jayenge. Kya aap reset karna chahte hain?")) return;
+    if (!confirm("Warning: Isse saare saved bills, grid items, shop settings aur item suggestions delete ho jayenge. Kya aap reset karna chahte hain?")) return;
     localStorage.removeItem("sc_settings");
     localStorage.removeItem("sc_saved_bills");
     localStorage.removeItem("sc_item_dict");
+    localStorage.removeItem("sc_master_items");
     location.reload();
   }
 
-  // Settings, Theme, Font, Backup, Share
   function saveSettings() {
     settings.shopName = document.getElementById("shopNameInp").value.trim();
     settings.shopSub = document.getElementById("shopSubInp").value.trim();
@@ -1740,10 +2452,7 @@
   function setTheme(themeName, save = true) {
     document.body.setAttribute("data-theme", themeName === "default" ? "" : themeName);
     document.getElementById("themeSelect").value = themeName;
-    if (save) {
-      settings.theme = themeName;
-      localStorage.setItem("sc_settings", JSON.stringify(settings));
-    }
+    if (save) { settings.theme = themeName; localStorage.setItem("sc_settings", JSON.stringify(settings)); }
   }
 
   function changeFontSize(delta) {
@@ -1753,11 +2462,11 @@
   }
 
   function exportBackup() {
-    const data = JSON.stringify({ settings, savedBills, itemDictionary }, null, 2);
+    const data = JSON.stringify({ settings, savedBills, itemDictionary, masterItems }, null, 2);
     const blob = new Blob([data], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `Calculator_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `SmartCalc_POS_Backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
   }
 
@@ -1770,9 +2479,11 @@
         const parsed = JSON.parse(reader.result);
         if (parsed.savedBills) savedBills = parsed.savedBills;
         if (parsed.itemDictionary) itemDictionary = parsed.itemDictionary;
+        if (parsed.masterItems) masterItems = parsed.masterItems;
         if (parsed.settings) settings = parsed.settings;
         localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
         localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
+        localStorage.setItem("sc_master_items", JSON.stringify(masterItems));
         localStorage.setItem("sc_settings", JSON.stringify(settings));
         renderSavedBills();
         alert("Backup successfully restore ho gaya!");
@@ -1804,8 +2515,7 @@
       const d = parseInt(inp.getAttribute("data-denom"));
       const q = parseInt(inp.value) || 0;
       const sub = d * q;
-      total += sub;
-      count += q;
+      total += sub; count += q;
       document.getElementById("n" + d).textContent = "₹" + sub;
     });
     const coins = parseFloat(document.getElementById("coinTotal").value) || 0;
@@ -1870,7 +2580,7 @@
     document.getElementById("pctResBox").innerHTML = `${p}% of ${b} = <b>${((b * p) / 100).toFixed(2)}</b>`;
   }
 
-  // 2-Inch Thermal Receipt Builder & Bluetooth ESC/POS Printer
+  // ==================== 2-INCH THERMAL RECEIPT BUILDER (WORKS FOR CALC + POS + ORDER LIST) ====================
   document.getElementById("btnOpenPrint").addEventListener("click", () => {
     document.getElementById("receiptBox").textContent = generateReceiptText();
     openModal("printModal");
@@ -1886,20 +2596,51 @@
     const line = "-".repeat(cols);
     const now = new Date();
     const dt = now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-    const totals = computeFinalTotal();
-    const terms = parseTerms(rawExpression);
-    const custName = document.getElementById("topCustInput").value.trim();
-
-    const mode = settings.printFormat || "auto";
-    const useItemized = mode === "itemized" || (mode === "auto" && isListMode);
 
     let out = [];
     out.push(line);
     if (settings.shopName) out.push(settings.shopName.toUpperCase());
     if (settings.shopSub) out.push(settings.shopSub);
-    if (!settings.shopName) out.push("ESTIMATE / CALCULATION SLIP");
+    if (!settings.shopName) out.push(currentWorkspace === "pos" && posDrawerMode === "order" ? "SHOPPING / ORDER LIST" : "ESTIMATE / CALCULATION SLIP");
     out.push(line);
     out.push("Date: " + dt);
+
+    // If printing from POS Grid Dashboard
+    if (currentWorkspace === "pos" && posCart.length > 0) {
+      out.push(line);
+      if (posDrawerMode === "order") {
+        posCart.forEach((c, i) => {
+          const mark = c.checked ? "[x]" : "[ ]";
+          const left = `${mark} ${c.name}`.slice(0, cols - 9);
+          const right = `${c.qty} ${c.unit}`;
+          out.push(padLine(left, right, cols));
+        });
+        out.push(line);
+        out.push(`Total Items: ${posCart.length}`);
+      } else {
+        let total = 0;
+        posCart.forEach((c, i) => {
+          const sub = c.price * c.qty;
+          total += sub;
+          const left = `${i + 1}.${c.name} (${c.qty}${c.unit})`.slice(0, cols - 9);
+          out.push(padLine(left, `${sub.toFixed(2)}`, cols));
+        });
+        out.push(line);
+        out.push(padLine("GRAND TOTAL:", `Rs.${total.toFixed(2)}`, cols));
+      }
+      out.push(line);
+      out.push("Thank You!");
+      out.push("\n\n");
+      return out.join("\n");
+    }
+
+    // Standard / List Calculator Print
+    const totals = computeFinalTotal();
+    const terms = parseTerms(rawExpression);
+    const custName = document.getElementById("topCustInput").value.trim();
+    const mode = settings.printFormat || "auto";
+    const useItemized = mode === "itemized" || (mode === "auto" && isListMode);
+
     if (custName) out.push(`Cust: ${custName}`);
     out.push(line);
 
@@ -1943,10 +2684,7 @@
         for (const s of services) {
           const chars = await s.getCharacteristics();
           for (const c of chars) {
-            if (c.properties.write || c.properties.writeWithoutResponse) {
-              btChar = c;
-              break;
-            }
+            if (c.properties.write || c.properties.writeWithoutResponse) { btChar = c; break; }
           }
           if (btChar) break;
         }
@@ -1979,13 +2717,12 @@
     w.print();
   }
 
-  // Modal Helpers
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  // Direct Mobile App Install (PWA Manifest + Offline Service Worker)
+  // PWA Setup
   const manifestObj = {
-    name: "Smart Calc & 2\" Print",
+    name: "Smart Calc & Visual POS",
     short_name: "SmartCalc",
     start_url: ".",
     display: "standalone",
@@ -2014,13 +2751,8 @@
   }
 
   if ("serviceWorker" in navigator) {
-    const swCode = `
-      self.addEventListener('fetch', e => {
-        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-      });
-    `;
-    const swBlob = new Blob([swCode], { type: "application/javascript" });
-    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    const swCode = `self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });`;
+    navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }))).catch(() => {});
   }
 </script>
 </body>
