@@ -279,7 +279,8 @@
     }
 
     .adj-summary-line {
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--text-secondary);
       text-align: right;
     }
@@ -415,7 +416,7 @@
     .key-btn.operator { background: var(--btn-op); color: var(--accent-orange); font-size: 27px; font-weight: 700; }
     .key-btn.equals { background: var(--accent-orange); border-color: var(--accent-orange); color: #fff; font-size: 30px; font-weight: 700; }
 
-    /* ================= VISUAL POS & ORDER DASHBOARD ================= */
+    /* ================= VISUAL POS & DIARY DASHBOARD ================= */
     .pos-dashboard {
       display: none;
       flex-direction: column;
@@ -434,6 +435,28 @@
       background: var(--bg-card);
       border-bottom: 1.5px solid var(--border-color);
       flex-shrink: 0;
+    }
+
+    .main-mode-tabs {
+      display: flex;
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .main-tab-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .main-tab-btn.active {
+      background: var(--accent-orange);
+      color: #fff;
     }
 
     .pos-pill-btn {
@@ -459,7 +482,14 @@
       color: #dc2626;
     }
 
-    /* Quick Barcode / Search Input */
+    /* Billing Section inside POS Dashboard */
+    .pos-billing-pane {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
     .pos-quick-scan-row {
       display: flex;
       gap: 5px;
@@ -478,23 +508,17 @@
       font-size: 13px;
       outline: none;
     }
-    .pos-scan-input:focus { border-color: var(--accent-blue); background: #fff; }
 
-    /* Camera Live Scanner Strip */
     .camera-scan-box {
       display: none;
       position: relative;
-      height: 120px;
+      height: 115px;
       background: #000;
       overflow: hidden;
       flex-shrink: 0;
     }
     .camera-scan-box.show { display: block; }
-    .camera-scan-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .camera-scan-box video { width: 100%; height: 100%; object-fit: cover; }
     .scan-laser {
       position: absolute;
       left: 10%;
@@ -505,7 +529,6 @@
       box-shadow: 0 0 8px #ef4444;
     }
 
-    /* Category Filter Strip */
     .cat-strip {
       display: flex;
       gap: 5px;
@@ -531,7 +554,6 @@
       color: #fff;
     }
 
-    /* Big Square Grid for Items */
     .pos-items-grid {
       flex: 1.4;
       overflow-y: auto;
@@ -558,10 +580,7 @@
       user-select: none;
       overflow: hidden;
     }
-    .pos-square-card:active {
-      transform: scale(0.95);
-      border-color: var(--accent-orange);
-    }
+    .pos-square-card:active { transform: scale(0.95); border-color: var(--accent-orange); }
 
     .card-top-actions {
       width: 100%;
@@ -578,10 +597,7 @@
       padding: 1px 5px;
       border-radius: 5px;
     }
-    .card-mini-btns {
-      display: flex;
-      gap: 3px;
-    }
+    .card-mini-btns { display: flex; gap: 3px; }
     .card-mini-btn {
       width: 21px;
       height: 21px;
@@ -603,10 +619,7 @@
       width: 100%;
       overflow: hidden;
     }
-    .card-big-emoji {
-      font-size: 38px;
-      line-height: 1;
-    }
+    .card-big-emoji { font-size: 38px; line-height: 1; }
     .card-big-photo {
       width: 58px;
       height: 58px;
@@ -615,10 +628,7 @@
       border: 1px solid var(--border-color);
     }
 
-    .card-bottom-info {
-      width: 100%;
-      text-align: center;
-    }
+    .card-bottom-info { width: 100%; text-align: center; }
     .card-item-title {
       font-size: 12px;
       font-weight: 700;
@@ -627,17 +637,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .card-item-price {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent-orange);
-    }
+    .card-item-price { font-size: 11.5px; font-weight: 700; color: var(--accent-orange); }
 
-    /* Bottom Live Bill / Shopping Order To-Do Drawer */
     .pos-bottom-drawer {
       flex: 1;
-      min-height: 185px;
-      max-height: 46%;
+      min-height: 175px;
+      max-height: 45%;
       background: var(--bg-card);
       border-top: 2.5px solid var(--calc-border);
       display: flex;
@@ -654,28 +659,6 @@
       border-bottom: 1px solid var(--border-color);
       gap: 6px;
       flex-shrink: 0;
-    }
-
-    .mode-switch-group {
-      display: flex;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 9px;
-      padding: 2px;
-    }
-    .mode-sw-btn {
-      padding: 4px 9px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .mode-sw-btn.active {
-      background: var(--accent-blue);
-      color: #fff;
     }
 
     .drawer-list-scroll {
@@ -698,16 +681,8 @@
       border: 1px solid var(--border-color);
       font-size: 13px;
     }
-    .bill-line-row.checked-item {
-      opacity: 0.55;
-      text-decoration: line-through;
-    }
 
-    .qty-stepper {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .qty-stepper { display: flex; align-items: center; gap: 5px; }
     .qty-btn {
       width: 24px;
       height: 24px;
@@ -726,6 +701,96 @@
       border-top: 1px solid var(--border-color);
       background: var(--bg-card);
       flex-shrink: 0;
+    }
+
+    /* ================= CREATE LIST (FULL-SCREEN DIARY / STICKY NOTES) ================= */
+    .diary-pane {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      padding: 8px;
+      gap: 8px;
+      background: var(--bg-main);
+    }
+    .diary-pane.show { display: flex; }
+
+    .diary-card {
+      flex: 1.4;
+      display: flex;
+      flex-direction: column;
+      background: #fffef7;
+      border: 2px solid #f59e0b;
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .diary-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px dashed #fcd34d;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .diary-title-inp {
+      flex: 1;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      font-size: 14px;
+      font-weight: 700;
+      color: #78350f;
+      outline: none;
+    }
+
+    .diary-textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        #fde68a 28px
+      );
+      line-height: 28px;
+      font-size: 15px;
+      color: #1f2937;
+      padding: 0 4px;
+    }
+
+    .diary-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #fde68a;
+      flex-shrink: 0;
+    }
+
+    .saved-notes-section {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sticky-note-card {
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      cursor: pointer;
     }
 
     /* Modals & Bottom Sheets */
@@ -969,8 +1034,10 @@
     .tag-cash { background: #dcfce7; color: #15803d; }
     .tag-baaki { background: #fee2e2; color: #b91c1c; }
 
+    /* Thermal Receipt Preview - Fixed Overflow & Word Wrapping */
     .receipt-preview {
-      width: 235px;
+      width: 245px;
+      max-width: 100%;
       margin: 0 auto 12px auto;
       background: #fffdf7;
       border: 1.5px dashed #94a3b8;
@@ -980,6 +1047,8 @@
       line-height: 1.38;
       color: #000;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -1033,7 +1102,7 @@
     <section class="display-card" id="displayCard">
       <div class="display-micro-bar">
         <button class="micro-btn" id="btnToggleList" title="Vertical List View">≡ List</button>
-        <button class="micro-btn" id="btnAdjModal" title="Discount, Tax & Baaki">%±</button>
+        <button class="micro-btn" id="btnAdjModal" title="Discount, Tax, Baaki & Jama">%±</button>
         <button class="micro-btn" id="btnVoice" title="Voice Input">🎤</button>
         <input type="text" class="inline-cust-input" id="topCustInput" placeholder="Customer..."
           onfocus="showCustomerSuggestions(this.value, 'topCustInput')"
@@ -1106,54 +1175,75 @@
     </main>
   </div>
 
-  <!-- ==================== 2. VISUAL POS & SHOPPING DASHBOARD ==================== -->
+  <!-- ==================== 2. VISUAL POS & DIARY LIST DASHBOARD ==================== -->
   <div class="pos-dashboard" id="posDashboard">
-    <!-- Top Dashboard Control Strip -->
+    <!-- Top Dashboard Navigation & Billing vs Create List Switch -->
     <div class="pos-sub-bar">
       <button class="pos-pill-btn" onclick="switchWorkspace('calc')">← Calc</button>
-      <button class="pos-pill-btn" id="btnSwitchGridStyle" onclick="togglePosGridStyle()">📷 Photo View</button>
-      <button class="pos-pill-btn" id="btnToggleCamScan" onclick="toggleContinuousScanner()">📷 Scan</button>
-      <button class="pos-pill-btn primary" onclick="openItemFormModal()">+ Add Item</button>
+
+      <div class="main-mode-tabs">
+        <button class="main-tab-btn active" id="tabPosBilling" onclick="switchPosMainTab('billing')">🧾 Billing</button>
+        <button class="main-tab-btn" id="tabPosDiary" onclick="switchPosMainTab('diary')">📝 Create List</button>
+      </div>
+
+      <button class="pos-pill-btn" id="btnSwitchGridStyle" onclick="togglePosGridStyle()">📷 Photo</button>
     </div>
 
-    <!-- Continuous Barcode Input & Filter -->
-    <div class="pos-quick-scan-row">
-      <input type="text" class="pos-scan-input" id="posCodeSearchInp" placeholder="Scan Barcode / Code / Search Item..."
-        oninput="renderPosGrid()"
-        onkeydown="handlePosBarcodeEnter(event)" />
-    </div>
+    <!-- SUB-VIEW A: BILLING (SQUARE GRID + LIVE CART) -->
+    <div class="pos-billing-pane" id="posBillingPane">
+      <div class="pos-quick-scan-row">
+        <input type="text" class="pos-scan-input" id="posCodeSearchInp" placeholder="Scan Barcode / Code / Search..."
+          oninput="renderPosGrid()"
+          onkeydown="handlePosBarcodeEnter(event)" />
+        <button class="pos-pill-btn" id="btnToggleCamScan" onclick="toggleContinuousScanner()">📷 Scan</button>
+        <button class="pos-pill-btn primary" onclick="openItemFormModal()">+ Item</button>
+      </div>
 
-    <!-- Live Camera Continuous Barcode Scanner -->
-    <div class="camera-scan-box" id="cameraScanBox">
-      <video id="barcodeVideo" autoplay playsinline muted></video>
-      <div class="scan-laser"></div>
-    </div>
+      <div class="camera-scan-box" id="cameraScanBox">
+        <video id="barcodeVideo" autoplay playsinline muted></video>
+        <div class="scan-laser"></div>
+      </div>
 
-    <!-- Category Filter Strip -->
-    <div class="cat-strip" id="posCatStrip"></div>
+      <div class="cat-strip" id="posCatStrip"></div>
+      <div class="pos-items-grid" id="posItemsGrid"></div>
 
-    <!-- Big Square Grid Items -->
-    <div class="pos-items-grid" id="posItemsGrid"></div>
-
-    <!-- Bottom Live Invoice / Order To-Do Panel -->
-    <div class="pos-bottom-drawer">
-      <div class="drawer-mode-bar">
-        <div class="mode-switch-group">
-          <button class="mode-sw-btn active" id="btnModeBill" onclick="setDrawerMode('bill')">🧾 Bill</button>
-          <button class="mode-sw-btn" id="btnModeOrder" onclick="setDrawerMode('order')">☑️ Order List</button>
+      <div class="pos-bottom-drawer">
+        <div class="drawer-mode-bar">
+          <span style="font-size:12px;font-weight:700;color:var(--text-primary);">🧾 Customer Bill</span>
+          <div style="display:flex; gap:5px;">
+            <button class="pos-pill-btn" onclick="clearPosCart()">Clear</button>
+            <button class="pos-pill-btn primary" onclick="savePosBill()">💾 Save Bill</button>
+          </div>
         </div>
-        <div style="display:flex; gap:5px;">
-          <button class="pos-pill-btn" onclick="clearPosCart()">Clear</button>
-          <button class="pos-pill-btn primary" onclick="savePosOrderOrBill()">💾 Save</button>
+        <div class="drawer-list-scroll" id="posDrawerList"></div>
+        <div class="drawer-footer-bar">
+          <span style="font-size:13px;font-weight:700;color:var(--text-secondary);" id="posItemCountLabel">0 Items</span>
+          <span style="font-size:18px;font-weight:800;color:var(--accent-orange);" id="posGrandTotalLabel">Total: ₹0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW B: CREATE LIST (BIG SCREEN DIARY / STICKY NOTES) -->
+    <div class="diary-pane" id="posDiaryPane">
+      <div class="diary-card">
+        <div class="diary-top-row">
+          <input type="text" class="diary-title-inp" id="diaryTitleInp" placeholder="List Title (e.g. Ghar Ration / Shop Order)..." />
+          <button class="pos-pill-btn" id="btnDiaryVoice" onclick="startDiaryVoice()">🎤 Voice</button>
+          <button class="pos-pill-btn" onclick="clearDiaryEditor()">New</button>
+        </div>
+
+        <textarea class="diary-textarea" id="diaryTextArea" placeholder="Yahan fatafat type karein, voice se bolein, ya WhatsApp list copy-paste karein...&#10;1. Cheeni 5 kg&#10;2. Chai Patti 2 pkt&#10;3. Cooking Oil 1 box"></textarea>
+
+        <div class="diary-actions-bar">
+          <button class="pos-pill-btn" onclick="copyDiaryText()">📋 Copy</button>
+          <button class="pos-pill-btn" onclick="shareDiaryWhatsApp()">📲 Share</button>
+          <button class="pos-pill-btn primary" onclick="saveDiaryNote()">💾 Save Note</button>
         </div>
       </div>
 
-      <div class="drawer-list-scroll" id="posDrawerList"></div>
-
-      <div class="drawer-footer-bar" id="posDrawerFooter">
-        <span style="font-size:13px;font-weight:700;color:var(--text-secondary);" id="posItemCountLabel">0 Items</span>
-        <span style="font-size:18px;font-weight:800;color:var(--accent-orange);" id="posGrandTotalLabel">Total: ₹0</span>
-      </div>
+      <!-- Saved Diary Notes List Right Below -->
+      <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">Saved Diary Lists (Tap to Open):</div>
+      <div class="saved-notes-section" id="savedDiaryList"></div>
     </div>
   </div>
 
@@ -1161,7 +1251,7 @@
   <input type="file" id="itemPhotoPicker" accept="image/*" capture="environment" style="display:none;" />
   <input type="file" id="masterItemPhotoPicker" accept="image/*" capture="environment" style="display:none;" />
 
-  <!-- MODAL: ADD / EDIT MASTER ITEM (EMOJI + CAMERA + BARCODE) -->
+  <!-- MODAL: ADD / EDIT MASTER ITEM -->
   <div class="modal-backdrop" id="itemFormModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
@@ -1223,8 +1313,7 @@
         </div>
       </div>
 
-      <!-- Quick Pre-Defined Emoji Picker -->
-      <div class="emoji-quick-grid" id="quickEmojiPicker">
+      <div class="emoji-quick-grid">
         <span class="emoji-opt" onclick="pickEmoji('🌾')">🌾</span>
         <span class="emoji-opt" onclick="pickEmoji('🍚')">🍚</span>
         <span class="emoji-opt" onclick="pickEmoji('🫖')">🫖</span>
@@ -1248,15 +1337,24 @@
     </div>
   </div>
 
-  <!-- MODAL 1: DISCOUNT, TAX & LAST BALANCE -->
+  <!-- MODAL 1: DISCOUNT, TAX, PURANA BAAKI & JAMA AMOUNT -->
   <div class="modal-backdrop" id="adjModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
-        <span class="sheet-title">Discount, Tax & Purana Baaki</span>
+        <span class="sheet-title">Discount, Tax, Baaki & Jama</span>
         <button class="close-btn" onclick="closeModal('adjModal')">Close</button>
       </div>
-      <label class="form-label">Last Balance / Purana Baaki (+ ₹)</label>
-      <input type="number" class="field-input" id="inpLastBal" placeholder="0" />
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">Purana Baaki (+ ₹)</label>
+          <input type="number" class="field-input" id="inpLastBal" placeholder="0" />
+        </div>
+        <div>
+          <label class="form-label">Jama Amount (- ₹)</label>
+          <input type="number" class="field-input" id="inpJamaAmt" placeholder="0" />
+        </div>
+      </div>
 
       <label class="form-label">Discount (% ya ₹)</label>
       <div style="display:flex; gap:8px;">
@@ -1275,7 +1373,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: SAVE RECORD (CUSTOMER NAME + MERGE + CASH/BAAKI TAG) -->
+  <!-- MODAL 2: SAVE RECORD -->
   <div class="modal-backdrop" id="saveModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
@@ -1371,7 +1469,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: THREE-DOT MENU (DASHBOARDS, SETTINGS, HISTORY, BACKUP, PWA, RESET) -->
+  <!-- MODAL 4: THREE-DOT MENU -->
   <div class="modal-backdrop" id="menuModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
@@ -1379,7 +1477,6 @@
         <button class="close-btn" onclick="closeModal('menuModal')">Close</button>
       </div>
 
-      <!-- 2 Visual Grid Dashboard Entry Buttons -->
       <div class="menu-action-grid">
         <button class="menu-tile highlight-tile" onclick="openPosDashboard('emoji')">😊 Emoji Items Grid</button>
         <button class="menu-tile highlight-tile" onclick="openPosDashboard('photo')">📷 Photo Items Grid</button>
@@ -1435,7 +1532,7 @@
       <button class="btn-danger" onclick="resetAllTrialData()">⚠️ Reset All Trial Data (Clear Storage)</button>
 
       <div class="result-card" style="margin-top:12px; font-size:12.5px;">
-        <b>Help & About:</b> Smart Calc & Visual POS PWA v3.0 — Calculator + Emoji/Photo Grid POS + Continuous Barcode + Shopping Order To-Do + 2" Bluetooth Print.
+        <b>Help & About:</b> Smart Calc & Visual POS PWA v3.1 — Calculator + Emoji/Photo Grid POS + Diary Sticky Notes + Jama/Baaki + 2" Bluetooth Print.
       </div>
     </div>
   </div>
@@ -1467,9 +1564,9 @@
   let expandedCustomerKey = null;
   let btChar = null;
   let deferredPrompt = null;
-  let adjustments = { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
+  let adjustments = { lastBal: 0, jamaAmt: 0, discVal: 0, discType: "pct", taxPct: 0 };
 
-  // ==================== VISUAL POS & SHOPPING ORDER STATE ====================
+  // ==================== VISUAL POS & DIARY STATE ====================
   const defaultMasterItems = [
     { id: 1, code: "101", category: "Grocery", name: "Cheeni", emoji: "🌾", photo: "", price: 45, unit: "kg" },
     { id: 2, code: "102", category: "Grocery", name: "Chai Patti", emoji: "🫖", photo: "", price: 120, unit: "pkt" },
@@ -1480,10 +1577,13 @@
   ];
 
   let masterItems = JSON.parse(localStorage.getItem("sc_master_items") || JSON.stringify(defaultMasterItems));
+  let posMainTab = "billing"; // "billing" | "diary"
   let posGridStyle = "emoji"; // "emoji" | "photo"
   let posSelectedCategory = "All";
-  let posCart = []; // [{ itemId, code, name, price, unit, qty, checked }]
-  let posDrawerMode = "bill"; // "bill" | "order"
+  let posCart = [];
+  let diaryNotes = JSON.parse(localStorage.getItem("sc_diary_notes") || "[]");
+  let activeDiaryNoteId = null;
+
   let tempFormPhoto = "";
   let camStream = null;
   let scanInterval = null;
@@ -1516,9 +1616,24 @@
     updateGridStyleButton();
     closeModal("menuModal");
     switchWorkspace("pos");
+    switchPosMainTab("billing");
     renderPosCategories();
     renderPosGrid();
     renderPosDrawer();
+  }
+
+  function switchPosMainTab(tab) {
+    posMainTab = tab;
+    document.getElementById("tabPosBilling").classList.toggle("active", tab === "billing");
+    document.getElementById("tabPosDiary").classList.toggle("active", tab === "diary");
+    document.getElementById("posBillingPane").style.display = tab === "billing" ? "flex" : "none";
+    document.getElementById("posDiaryPane").classList.toggle("show", tab === "diary");
+    document.getElementById("btnSwitchGridStyle").style.display = tab === "billing" ? "inline-block" : "none";
+
+    if (tab === "diary") {
+      stopContinuousScanner();
+      renderSavedDiaryNotes();
+    }
   }
 
   function togglePosGridStyle() {
@@ -1528,7 +1643,109 @@
   }
 
   function updateGridStyleButton() {
-    document.getElementById("btnSwitchGridStyle").textContent = posGridStyle === "emoji" ? "📷 Photo View" : "😊 Emoji View";
+    document.getElementById("btnSwitchGridStyle").textContent = posGridStyle === "emoji" ? "📷 Photo" : "😊 Emoji";
+  }
+
+  // ==================== DIARY / STICKY NOTES (CREATE LIST) ====================
+  function clearDiaryEditor() {
+    activeDiaryNoteId = null;
+    document.getElementById("diaryTitleInp").value = "";
+    document.getElementById("diaryTextArea").value = "";
+    document.getElementById("diaryTextArea").focus();
+  }
+
+  function saveDiaryNote() {
+    const title = document.getElementById("diaryTitleInp").value.trim() || ("List " + new Date().toLocaleDateString("en-IN"));
+    const content = document.getElementById("diaryTextArea").value.trim();
+    if (!content) return alert("List mein kuch likhein pehle.");
+
+    if (activeDiaryNoteId) {
+      const idx = diaryNotes.findIndex(n => n.id === activeDiaryNoteId);
+      if (idx !== -1) {
+        diaryNotes[idx] = { ...diaryNotes[idx], title, content, date: new Date().toLocaleString("en-IN") };
+      }
+    } else {
+      const newId = Date.now();
+      activeDiaryNoteId = newId;
+      diaryNotes.unshift({ id: newId, title, content, date: new Date().toLocaleString("en-IN") });
+    }
+    localStorage.setItem("sc_diary_notes", JSON.stringify(diaryNotes));
+    renderSavedDiaryNotes();
+    alert("Diary List Save ho gayi!");
+  }
+
+  function renderSavedDiaryNotes() {
+    const box = document.getElementById("savedDiaryList");
+    if (diaryNotes.length === 0) {
+      box.innerHTML = "<div style='color:var(--text-secondary);font-size:12.5px;text-align:center;padding:12px;'>Abhi koi saved diary list nahi hai.</div>";
+      return;
+    }
+    box.innerHTML = diaryNotes.map(n => `
+      <div class="sticky-note-card" onclick="loadDiaryNote(${n.id})">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>📝 ${n.title}</b>
+          <button class="del-bill-btn" onclick="deleteDiaryNote(event, ${n.id})">🗑️</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin:2px 0;">${n.date}</div>
+        <div style="font-size:12.5px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${n.content.replace(/\n/g, " | ")}</div>
+      </div>
+    `).join("");
+  }
+
+  function loadDiaryNote(id) {
+    const note = diaryNotes.find(n => n.id === id);
+    if (!note) return;
+    activeDiaryNoteId = note.id;
+    document.getElementById("diaryTitleInp").value = note.title;
+    document.getElementById("diaryTextArea").value = note.content;
+  }
+
+  function deleteDiaryNote(e, id) {
+    e.stopPropagation();
+    if (!confirm("Is diary note ko delete karein?")) return;
+    diaryNotes = diaryNotes.filter(n => n.id !== id);
+    if (activeDiaryNoteId === id) clearDiaryEditor();
+    localStorage.setItem("sc_diary_notes", JSON.stringify(diaryNotes));
+    renderSavedDiaryNotes();
+  }
+
+  function startDiaryVoice() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return alert("Aapke browser mein Voice Input supported nahi hai.");
+    const rec = new SpeechRec();
+    rec.lang = "hi-IN";
+    const btn = document.getElementById("btnDiaryVoice");
+    btn.classList.add("scan-active");
+    btn.textContent = "🎙️ Boliyen...";
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript.trim();
+      if (spoken) {
+        const area = document.getElementById("diaryTextArea");
+        area.value = (area.value ? area.value + "\n" : "") + spoken;
+      }
+    };
+    rec.onend = () => {
+      btn.classList.remove("scan-active");
+      btn.textContent = "🎤 Voice";
+    };
+    rec.start();
+  }
+
+  function copyDiaryText() {
+    const title = document.getElementById("diaryTitleInp").value.trim();
+    const content = document.getElementById("diaryTextArea").value.trim();
+    const full = (title ? title + "\n" : "") + content;
+    if (!full) return;
+    navigator.clipboard?.writeText(full);
+    alert("List Copy ho gayi!");
+  }
+
+  function shareDiaryWhatsApp() {
+    const title = document.getElementById("diaryTitleInp").value.trim();
+    const content = document.getElementById("diaryTextArea").value.trim();
+    const full = (title ? "*" + title + "*\n" : "") + content;
+    if (!full) return alert("Pehle list mein kuch likhein.");
+    window.open(`https://wa.me/?text=${encodeURIComponent(full)}`, "_blank");
   }
 
   // ==================== MASTER ITEM CRUD (ADD / EDIT / DELETE) ====================
@@ -1568,9 +1785,7 @@
     openModal("itemFormModal");
   }
 
-  function pickEmoji(em) {
-    document.getElementById("fItemEmoji").value = em;
-  }
+  function pickEmoji(em) { document.getElementById("fItemEmoji").value = em; }
 
   document.getElementById("masterItemPhotoPicker").addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -1602,10 +1817,7 @@
     }
   }
 
-  function clearFormPhoto() {
-    tempFormPhoto = "";
-    updateFormPhotoPreview();
-  }
+  function clearFormPhoto() { tempFormPhoto = ""; updateFormPhotoPreview(); }
 
   function saveMasterItem() {
     const editId = document.getElementById("editItemId").value;
@@ -1624,19 +1836,9 @@
         masterItems[idx] = { ...masterItems[idx], code, category, name, price, unit, emoji, photo: tempFormPhoto };
       }
     } else {
-      masterItems.unshift({
-        id: Date.now(),
-        code,
-        category,
-        name,
-        price,
-        unit,
-        emoji,
-        photo: tempFormPhoto
-      });
+      masterItems.unshift({ id: Date.now(), code, category, name, price, unit, emoji, photo: tempFormPhoto });
     }
 
-    // Also sync to calculator auto-suggest dictionary
     if (price > 0) {
       itemDictionary[name] = price;
       localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
@@ -1662,9 +1864,11 @@
     openItemFormModal(id);
   }
 
-  // ==================== RENDER POS CATEGORIES & SQUARE GRID ====================
+  // ==================== RENDER POS CATEGORIES & STRICT EMOJI vs PHOTO FILTER ====================
   function renderPosCategories() {
-    const cats = ["All", ...new Set(masterItems.map(i => i.category || "General"))];
+    const baseItems = posGridStyle === "photo" ? masterItems.filter(i => Boolean(i.photo)) : masterItems;
+    const cats = ["All", ...new Set(baseItems.map(i => i.category || "General"))];
+    if (!cats.includes(posSelectedCategory)) posSelectedCategory = "All";
     const strip = document.getElementById("posCatStrip");
     strip.innerHTML = cats.map(c => `
       <span class="cat-chip ${posSelectedCategory === c ? 'active' : ''}" onclick="selectPosCat('${c.replace(/'/g, "\\'")}')">${c}</span>
@@ -1682,18 +1886,23 @@
     const q = (document.getElementById("posCodeSearchInp").value || "").trim().toLowerCase();
 
     const filtered = masterItems.filter(it => {
+      // In Photo View, strictly show ONLY items that have a captured camera photo
+      if (posGridStyle === "photo" && !it.photo) return false;
       const catMatch = posSelectedCategory === "All" || (it.category || "General") === posSelectedCategory;
       const textMatch = !q || it.name.toLowerCase().includes(q) || (it.code || "").toLowerCase().includes(q);
       return catMatch && textMatch;
     });
 
     if (filtered.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">Koi item nahi mila. "+ Add Item" se naya item jodein.</div>`;
+      const msg = posGridStyle === "photo"
+        ? `Abhi koi Camera Photo wala item nahi hai. "+ Item" dabakar photo khinch kar item add karein.`
+        : `Koi item nahi mila. "+ Item" se naya item jodein.`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">${msg}</div>`;
       return;
     }
 
     grid.innerHTML = filtered.map(it => {
-      const visualHtml = (posGridStyle === "photo" && it.photo)
+      const visualHtml = posGridStyle === "photo"
         ? `<img class="card-big-photo" src="${it.photo}" alt="${it.name}" />`
         : `<div class="card-big-emoji">${it.emoji || "📦"}</div>`;
 
@@ -1716,7 +1925,7 @@
     }).join("");
   }
 
-  // ==================== CONTINUOUS BARCODE SCANNER (CAMERA + USB/GUN) ====================
+  // ==================== CONTINUOUS BARCODE SCANNER ====================
   function handlePosBarcodeEnter(e) {
     if (e.key === "Enter" || e.keyCode === 13) {
       e.preventDefault();
@@ -1744,10 +1953,7 @@
   async function toggleContinuousScanner() {
     const box = document.getElementById("cameraScanBox");
     const btn = document.getElementById("btnToggleCamScan");
-    if (camStream) {
-      stopContinuousScanner();
-      return;
-    }
+    if (camStream) { stopContinuousScanner(); return; }
 
     if (!("BarcodeDetector" in window)) {
       alert("Aapke browser mein live camera BarcodeDetector available nahi hai. Upar search/code box mein external barcode gun ya manual code use karein.");
@@ -1771,7 +1977,6 @@
           if (codes.length > 0) {
             const rawVal = codes[0].rawValue;
             const now = Date.now();
-            // 1.5s cooldown for same barcode so continuous scanning doesn't double-count accidentally
             if (rawVal && (rawVal !== lastScannedCode || now - lastScanTime > 1600)) {
               lastScannedCode = rawVal;
               lastScanTime = now;
@@ -1810,31 +2015,13 @@
     } catch {}
   }
 
-  // ==================== POS CART: BILL MODE vs SHOPPING ORDER TO-DO MODE ====================
-  function setDrawerMode(mode) {
-    posDrawerMode = mode;
-    document.getElementById("btnModeBill").classList.toggle("active", mode === "bill");
-    document.getElementById("btnModeOrder").classList.toggle("active", mode === "order");
-    renderPosDrawer();
-  }
-
+  // ==================== POS BILLING CART ====================
   function addItemToPosCart(itemId) {
     const it = masterItems.find(x => x.id === itemId);
     if (!it) return;
     const existing = posCart.find(c => c.itemId === itemId);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      posCart.push({
-        itemId: it.id,
-        code: it.code,
-        name: it.name,
-        price: it.price,
-        unit: it.unit || "pcs",
-        qty: 1,
-        checked: false
-      });
-    }
+    if (existing) existing.qty += 1;
+    else posCart.push({ itemId: it.id, code: it.code, name: it.name, price: it.price, unit: it.unit || "pcs", qty: 1 });
     renderPosDrawer();
   }
 
@@ -1844,17 +2031,7 @@
     renderPosDrawer();
   }
 
-  function toggleOrderCheck(idx) {
-    posCart[idx].checked = !posCart[idx].checked;
-    // Move checked items to bottom like a real shopping to-do note
-    posCart.sort((a, b) => Number(a.checked) - Number(b.checked));
-    renderPosDrawer();
-  }
-
-  function clearPosCart() {
-    posCart = [];
-    renderPosDrawer();
-  }
+  function clearPosCart() { posCart = []; renderPosDrawer(); }
 
   function renderPosDrawer() {
     const listEl = document.getElementById("posDrawerList");
@@ -1862,87 +2039,47 @@
     const totalLabel = document.getElementById("posGrandTotalLabel");
 
     if (posCart.length === 0) {
-      listEl.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:18px;font-size:12.5px;">Upar kisi bhi square item ko touch karein ${posDrawerMode === 'bill' ? 'bill banane' : 'order list tayyar karne'} ke liye.</div>`;
+      listEl.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:18px;font-size:12.5px;">Upar kisi bhi square item ko touch karein bill banane ke liye.</div>`;
       countLabel.textContent = "0 Items";
-      totalLabel.textContent = posDrawerMode === "bill" ? "Total: ₹0" : "To-Do List";
+      totalLabel.textContent = "Total: ₹0";
       return;
     }
 
-    let grandTotal = 0;
-    let totalQty = 0;
-
+    let grandTotal = 0, totalQty = 0;
     listEl.innerHTML = posCart.map((c, idx) => {
       const sub = c.price * c.qty;
       grandTotal += sub;
       totalQty += c.qty;
-
-      if (posDrawerMode === "order") {
-        // Simple To-Do Order Note Style (Checkbox + Item Name + Qty only, NO price)
-        return `
-          <div class="bill-line-row ${c.checked ? 'checked-item' : ''}">
-            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
-              <input type="checkbox" ${c.checked ? "checked" : ""} onchange="toggleOrderCheck(${idx})" style="width:18px;height:18px;" />
-              <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</span>
-            </div>
-            <div class="qty-stepper">
-              <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
-              <span style="font-weight:700;min-width:44px;text-align:center;">${c.qty} ${c.unit}</span>
-              <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
-            </div>
+      return `
+        <div class="bill-line-row">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+            <div style="font-size:11px;color:var(--text-secondary);">₹${c.price} × ${c.qty} ${c.unit}</div>
           </div>
-        `;
-      } else {
-        // Invoice / Billing Style
-        return `
-          <div class="bill-line-row">
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
-              <div style="font-size:11px;color:var(--text-secondary);">₹${c.price} × ${c.qty} ${c.unit}</div>
-            </div>
-            <div class="qty-stepper">
-              <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
-              <span style="font-weight:700;min-width:20px;text-align:center;">${c.qty}</span>
-              <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
-            </div>
-            <div style="font-weight:700;color:var(--accent-orange);min-width:54px;text-align:right;">₹${sub}</div>
+          <div class="qty-stepper">
+            <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
+            <span style="font-weight:700;min-width:20px;text-align:center;">${c.qty}</span>
+            <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
           </div>
-        `;
-      }
+          <div style="font-weight:700;color:var(--accent-orange);min-width:54px;text-align:right;">₹${sub}</div>
+        </div>
+      `;
     }).join("");
 
     countLabel.textContent = `${posCart.length} Items (${totalQty} Qty)`;
-    totalLabel.textContent = posDrawerMode === "bill" ? `Total: ₹${grandTotal.toFixed(2)}` : "Order Checklist";
+    totalLabel.textContent = `Total: ₹${grandTotal.toFixed(2)}`;
   }
 
-  function savePosOrderOrBill() {
+  function savePosBill() {
     if (posCart.length === 0) return alert("Pehle koi item select karein.");
-    if (posDrawerMode === "order") {
-      const cust = prompt("Order List ka naam likhein (e.g. Ghar Ration / Shop Order):", "Shop Order List");
-      if (!cust) return;
-      const expr = posCart.map(c => `${c.qty}${c.unit}`).join("+");
-      savedBills.unshift({
-        id: Date.now(),
-        date: new Date().toLocaleString("en-IN"),
-        custName: cust.trim(),
-        payTag: "Order",
-        rawExpression: posCart.map(c => `${c.name}(${c.qty}${c.unit})`).join(", "),
-        itemMetaList: [],
-        adjustments: { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 },
-        total: 0
-      });
-      localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
-      alert("Order Checklist save ho gayi!");
-    } else {
-      // Load POS Cart into main bill saver
-      rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
-      itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})`, img: "" }));
-      updateAllViews();
-      document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
-      openModal("saveModal");
-    }
+    rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
+    itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})`, img: "" }));
+    updateAllViews();
+    document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
+    openModal("saveModal");
   }
 
-  // ==================== CALCULATOR LOGIC (FROM PREVIOUS STEP) ====================
+  // ==================== CALCULATOR LOGIC ====================
   function parseTerms(exp) {
     if (!exp) return [];
     const tokens = exp.match(/[+\-]?[^+\-]+/g) || [];
@@ -2050,7 +2187,9 @@
 
   function computeFinalTotal() {
     const subTotal = evaluateBaseMath(rawExpression);
-    if (!rawExpression) return { subTotal: 0, discAmt: 0, taxAmt: 0, lastBal: adjustments.lastBal, final: null };
+    if (!rawExpression) {
+      return { subTotal: 0, discAmt: 0, taxAmt: 0, lastBal: adjustments.lastBal || 0, jamaAmt: adjustments.jamaAmt || 0, final: null };
+    }
 
     let discAmt = 0;
     if (adjustments.discVal > 0) {
@@ -2058,8 +2197,16 @@
     }
     const afterDisc = Math.max(0, subTotal - discAmt);
     const taxAmt = adjustments.taxPct > 0 ? (afterDisc * adjustments.taxPct) / 100 : 0;
-    const final = Number((afterDisc + taxAmt + (adjustments.lastBal || 0)).toFixed(2));
-    return { subTotal, discAmt, taxAmt, lastBal: adjustments.lastBal || 0, final };
+    const netTotal = afterDisc + taxAmt + (adjustments.lastBal || 0) - (adjustments.jamaAmt || 0);
+    const final = Number(netTotal.toFixed(2));
+    return {
+      subTotal,
+      discAmt,
+      taxAmt,
+      lastBal: adjustments.lastBal || 0,
+      jamaAmt: adjustments.jamaAmt || 0,
+      final
+    };
   }
 
   function updateAllViews() {
@@ -2072,6 +2219,7 @@
     if (totals.lastBal) adjParts.push(`Baaki: +₹${totals.lastBal}`);
     if (totals.discAmt) adjParts.push(`Disc: -₹${totals.discAmt.toFixed(2)}`);
     if (totals.taxAmt) adjParts.push(`Tax: +₹${totals.taxAmt.toFixed(2)}`);
+    if (totals.jamaAmt) adjParts.push(`Jama: -₹${totals.jamaAmt}`);
     adjSummary.textContent = adjParts.join(" | ");
 
     resLine.textContent = totals.final !== null ? "= " + totals.final : "";
@@ -2095,12 +2243,8 @@
     document.getElementById("btnToggleList").classList.toggle("active", isListMode);
     document.getElementById("standardView").style.display = isListMode ? "none" : "flex";
     document.getElementById("listView").classList.toggle("show", isListMode);
-    if (isListMode) {
-      setKeypadVisibility(true);
-      renderVerticalList();
-    } else {
-      setKeypadVisibility(false);
-    }
+    if (isListMode) { setKeypadVisibility(true); renderVerticalList(); }
+    else setKeypadVisibility(false);
   });
 
   document.getElementById("btnToggleKeypad").addEventListener("click", () => setKeypadVisibility(!isKeypadHidden));
@@ -2134,7 +2278,7 @@
             enterkeyhint="${isLast ? 'done' : 'next'}"
             onfocus="showSuggestions(this.value, ${idx})"
             oninput="onItemNameChange(${idx}, this.value)"
-            onkeydown="handleItemKeyNav(event, ${idx}, ${terms.length})" />
+            onkeydown="handleItemKeyNav(event, ${idx})" />
           <button class="v-cam-btn" onclick="triggerItemPhoto(${idx})" title="Photo Icon">${imgTag}</button>
         </div>
       `;
@@ -2145,13 +2289,8 @@
     if (e.key === "Enter" || e.keyCode === 13) {
       e.preventDefault();
       const nextInp = document.getElementById("itemInp_" + (idx + 1));
-      if (nextInp) {
-        nextInp.focus();
-        nextInp.select();
-      } else {
-        document.getElementById("suggestStrip").classList.remove("show");
-        e.target.blur();
-      }
+      if (nextInp) { nextInp.focus(); nextInp.select(); }
+      else { document.getElementById("suggestStrip").classList.remove("show"); e.target.blur(); }
     }
   }
 
@@ -2172,10 +2311,7 @@
   function showSuggestions(query, targetIdx) {
     const strip = document.getElementById("suggestStrip");
     const keys = Object.keys(itemDictionary).filter(k => k.toLowerCase().includes((query || "").toLowerCase())).slice(0, 8);
-    if (keys.length === 0) {
-      strip.classList.remove("show");
-      return;
-    }
+    if (keys.length === 0) { strip.classList.remove("show"); return; }
     strip.classList.add("show");
     strip.innerHTML = keys.map(k => `
       <span class="suggest-chip"
@@ -2195,11 +2331,7 @@
     }
     updateAllViews();
     const currInp = document.getElementById("itemInp_" + idx);
-    if (currInp) {
-      currInp.focus();
-      const len = currInp.value.length;
-      currInp.setSelectionRange(len, len);
-    }
+    if (currInp) { currInp.focus(); const len = currInp.value.length; currInp.setSelectionRange(len, len); }
   }
 
   function getUniqueCustomerNames() {
@@ -2287,8 +2419,10 @@
     rec.start();
   });
 
+  // Adjustments Modal (With Jama Amount)
   document.getElementById("btnAdjModal").addEventListener("click", () => {
     document.getElementById("inpLastBal").value = adjustments.lastBal || "";
+    document.getElementById("inpJamaAmt").value = adjustments.jamaAmt || "";
     document.getElementById("inpDiscVal").value = adjustments.discVal || "";
     document.getElementById("inpDiscType").value = adjustments.discType || "pct";
     document.getElementById("inpTaxPct").value = adjustments.taxPct || "";
@@ -2297,6 +2431,7 @@
 
   function applyAdjustments() {
     adjustments.lastBal = parseFloat(document.getElementById("inpLastBal").value) || 0;
+    adjustments.jamaAmt = parseFloat(document.getElementById("inpJamaAmt").value) || 0;
     adjustments.discVal = parseFloat(document.getElementById("inpDiscVal").value) || 0;
     adjustments.discType = document.getElementById("inpDiscType").value;
     adjustments.taxPct = parseFloat(document.getElementById("inpTaxPct").value) || 0;
@@ -2305,7 +2440,7 @@
   }
 
   function resetAdjustments(refresh = true) {
-    adjustments = { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
+    adjustments = { lastBal: 0, jamaAmt: 0, discVal: 0, discType: "pct", taxPct: 0 };
     if (refresh) { updateAllViews(); closeModal("adjModal"); }
   }
 
@@ -2426,18 +2561,19 @@
     switchWorkspace("calc");
     rawExpression = bill.rawExpression;
     itemMetaList = bill.itemMetaList || [];
-    adjustments = bill.adjustments || { lastBal: 0, discVal: 0, discType: "pct", taxPct: 0 };
+    adjustments = bill.adjustments || { lastBal: 0, jamaAmt: 0, discVal: 0, discType: "pct", taxPct: 0 };
     document.getElementById("topCustInput").value = bill.custName || "";
     updateAllViews();
     closeModal("menuModal");
   }
 
   function resetAllTrialData() {
-    if (!confirm("Warning: Isse saare saved bills, grid items, shop settings aur item suggestions delete ho jayenge. Kya aap reset karna chahte hain?")) return;
+    if (!confirm("Warning: Isse saare saved bills, grid items, diary notes aur settings delete ho jayenge. Kya aap reset karna chahte hain?")) return;
     localStorage.removeItem("sc_settings");
     localStorage.removeItem("sc_saved_bills");
     localStorage.removeItem("sc_item_dict");
     localStorage.removeItem("sc_master_items");
+    localStorage.removeItem("sc_diary_notes");
     location.reload();
   }
 
@@ -2462,7 +2598,7 @@
   }
 
   function exportBackup() {
-    const data = JSON.stringify({ settings, savedBills, itemDictionary, masterItems }, null, 2);
+    const data = JSON.stringify({ settings, savedBills, itemDictionary, masterItems, diaryNotes }, null, 2);
     const blob = new Blob([data], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -2480,10 +2616,12 @@
         if (parsed.savedBills) savedBills = parsed.savedBills;
         if (parsed.itemDictionary) itemDictionary = parsed.itemDictionary;
         if (parsed.masterItems) masterItems = parsed.masterItems;
+        if (parsed.diaryNotes) diaryNotes = parsed.diaryNotes;
         if (parsed.settings) settings = parsed.settings;
         localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
         localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
         localStorage.setItem("sc_master_items", JSON.stringify(masterItems));
+        localStorage.setItem("sc_diary_notes", JSON.stringify(diaryNotes));
         localStorage.setItem("sc_settings", JSON.stringify(settings));
         renderSavedBills();
         alert("Backup successfully restore ho gaya!");
@@ -2580,15 +2718,27 @@
     document.getElementById("pctResBox").innerHTML = `${p}% of ${b} = <b>${((b * p) / 100).toFixed(2)}</b>`;
   }
 
-  // ==================== 2-INCH THERMAL RECEIPT BUILDER (WORKS FOR CALC + POS + ORDER LIST) ====================
+  // ==================== 2-INCH THERMAL RECEIPT BUILDER (FIXED LINE-WRAP & 32-COL ALIGNMENT) ====================
   document.getElementById("btnOpenPrint").addEventListener("click", () => {
     document.getElementById("receiptBox").textContent = generateReceiptText();
     openModal("printModal");
   });
 
+  // Guarantees left + space + right NEVER exceeds cols (fixes 18000 splitting into 180 and 00)
   function padLine(left, right, cols) {
-    const space = Math.max(1, cols - left.length - right.length);
-    return left + " ".repeat(space) + right;
+    const r = String(right);
+    const maxLeft = Math.max(4, cols - r.length - 1);
+    const l = String(left).slice(0, maxLeft);
+    const space = Math.max(1, cols - l.length - r.length);
+    return l + " ".repeat(space) + r;
+  }
+
+  function wrapFixedCols(str, cols) {
+    const lines = [];
+    for (let i = 0; i < str.length; i += cols) {
+      lines.push(str.slice(i, i + cols));
+    }
+    return lines.length ? lines : ["0"];
   }
 
   function generateReceiptText() {
@@ -2601,40 +2751,47 @@
     out.push(line);
     if (settings.shopName) out.push(settings.shopName.toUpperCase());
     if (settings.shopSub) out.push(settings.shopSub);
-    if (!settings.shopName) out.push(currentWorkspace === "pos" && posDrawerMode === "order" ? "SHOPPING / ORDER LIST" : "ESTIMATE / CALCULATION SLIP");
+    if (!settings.shopName) {
+      out.push(currentWorkspace === "pos" && posMainTab === "diary" ? "ORDER / SHOPPING LIST" : "ESTIMATE / CALCULATION SLIP");
+    }
     out.push(line);
     out.push("Date: " + dt);
 
-    // If printing from POS Grid Dashboard
-    if (currentWorkspace === "pos" && posCart.length > 0) {
+    // 1. Diary Note Print (Create List mode)
+    if (currentWorkspace === "pos" && posMainTab === "diary") {
+      const title = document.getElementById("diaryTitleInp").value.trim();
+      const content = document.getElementById("diaryTextArea").value.trim() || "(Empty List)";
+      if (title) out.push("List: " + title);
       out.push(line);
-      if (posDrawerMode === "order") {
-        posCart.forEach((c, i) => {
-          const mark = c.checked ? "[x]" : "[ ]";
-          const left = `${mark} ${c.name}`.slice(0, cols - 9);
-          const right = `${c.qty} ${c.unit}`;
-          out.push(padLine(left, right, cols));
-        });
-        out.push(line);
-        out.push(`Total Items: ${posCart.length}`);
-      } else {
-        let total = 0;
-        posCart.forEach((c, i) => {
-          const sub = c.price * c.qty;
-          total += sub;
-          const left = `${i + 1}.${c.name} (${c.qty}${c.unit})`.slice(0, cols - 9);
-          out.push(padLine(left, `${sub.toFixed(2)}`, cols));
-        });
-        out.push(line);
-        out.push(padLine("GRAND TOTAL:", `Rs.${total.toFixed(2)}`, cols));
-      }
+      content.split("\n").forEach(rawLine => {
+        wrapFixedCols(rawLine, cols).forEach(wl => out.push(wl));
+      });
       out.push(line);
       out.push("Thank You!");
       out.push("\n\n");
       return out.join("\n");
     }
 
-    // Standard / List Calculator Print
+    // 2. POS Billing Grid Print
+    if (currentWorkspace === "pos" && posCart.length > 0) {
+      out.push(line);
+      let total = 0;
+      posCart.forEach((c, i) => {
+        const sub = c.price * c.qty;
+        total += sub;
+        const amtStr = sub.toFixed(2);
+        const label = `${i + 1}.${c.name} (${c.qty}${c.unit})`;
+        out.push(padLine(label, amtStr, cols));
+      });
+      out.push(line);
+      out.push(padLine("GRAND TOTAL:", `Rs.${total.toFixed(2)}`, cols));
+      out.push(line);
+      out.push("Thank You!");
+      out.push("\n\n");
+      return out.join("\n");
+    }
+
+    // 3. Calculator (Standard or List View) Print
     const totals = computeFinalTotal();
     const terms = parseTerms(rawExpression);
     const custName = document.getElementById("topCustInput").value.trim();
@@ -2647,18 +2804,19 @@
     if (useItemized && terms.length > 0) {
       terms.forEach((t, i) => {
         const baseName = t.name ? `${i + 1}.${t.name}` : `${i + 1}.Item ${i + 1}`;
-        const label = (t.isCompound ? `${baseName}(${t.numStr})` : baseName).slice(0, cols - 10);
+        const label = t.isCompound ? `${baseName}(${t.numStr})` : baseName;
         const amt = t.isCompound ? `${t.op}${t.lineValue}` : `${t.op}${t.numStr}`;
         out.push(padLine(label, amt, cols));
       });
     } else {
-      out.push(rawExpression || "0");
+      wrapFixedCols(rawExpression || "0", cols).forEach(wl => out.push(wl));
     }
 
     out.push(line);
     if (totals.lastBal) out.push(padLine("Purana Baaki:", `+${totals.lastBal.toFixed(2)}`, cols));
     if (totals.discAmt) out.push(padLine("Discount:", `-${totals.discAmt.toFixed(2)}`, cols));
     if (totals.taxAmt) out.push(padLine("Tax/GST:", `+${totals.taxAmt.toFixed(2)}`, cols));
+    if (totals.jamaAmt) out.push(padLine("Jama Amount:", `-${totals.jamaAmt.toFixed(2)}`, cols));
     out.push(padLine("GRAND TOTAL:", `Rs.${(totals.final !== null ? totals.final : 0).toFixed(2)}`, cols));
     out.push(line);
     out.push("Thank You! Visit Again");
