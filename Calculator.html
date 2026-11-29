@@ -189,7 +189,7 @@
       flex: 10;
     }
 
-    /* Compact Micro Toolbar Inside Display Top (with Inline Customer Box) */
+    /* Compact Micro Toolbar Inside Display Top */
     .display-micro-bar {
       display: flex;
       align-items: center;
@@ -248,18 +248,42 @@
       background: #fff;
     }
 
-    /* Standard Horizontal Display */
+    /* Customer Auto-Suggest Strip */
+    .cust-suggest-strip {
+      display: none;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .cust-suggest-strip.show {
+      display: flex;
+    }
+
+    /* Standard Horizontal Display - Fixed Left-Right Scroll */
     .standard-view {
       flex: 1;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
       justify-content: flex-end;
-      overflow-x: auto;
+      overflow: hidden;
       padding-top: 6px;
     }
 
+    .h-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      text-align: right;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
     .exp-line {
+      display: inline-block;
       font-size: calc(29px * var(--calc-font-scale));
       font-weight: 500;
       color: var(--text-primary);
@@ -270,10 +294,12 @@
     .adj-summary-line {
       font-size: 12px;
       color: var(--text-secondary);
+      text-align: right;
       margin-top: 2px;
     }
 
     .res-line {
+      display: inline-block;
       font-size: calc(40px * var(--calc-font-scale));
       font-weight: 700;
       color: var(--accent-orange);
@@ -281,7 +307,7 @@
       min-height: 46px;
     }
 
-    /* Spacious Vertical List View (+10, +20, Item Name, Photo) */
+    /* Spacious Vertical List View (+10, +20, 30*5, Item Name, Photo) */
     .list-view {
       display: none;
       flex: 1;
@@ -308,7 +334,7 @@
     }
 
     .suggest-chip {
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 99px;
       background: var(--accent-blue-soft);
       border: 1px solid #bfdbfe;
@@ -317,6 +343,7 @@
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      user-select: none;
     }
 
     .vertical-items-scroll {
@@ -341,13 +368,20 @@
     .v-op-amt {
       font-family: "Courier New", monospace;
       font-weight: 700;
-      font-size: calc(15px * var(--calc-font-scale));
-      min-width: 68px;
+      font-size: calc(14.5px * var(--calc-font-scale));
+      min-width: 74px;
       color: var(--text-primary);
     }
 
     .v-op-amt.neg {
       color: #dc2626;
+    }
+
+    .v-sub-badge {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
     }
 
     .v-item-name {
@@ -419,7 +453,7 @@
       cursor: pointer;
     }
 
-    /* Big Oppo-Style Keypad - Tight Top/Bottom Padding */
+    /* Big Oppo-Style Keypad */
     .keypad-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -664,22 +698,54 @@
       cursor: pointer;
     }
 
-    .saved-bill-card {
-      padding: 10px 12px;
-      border-radius: 13px;
+    /* Expandable Customer Group Card in History */
+    .cust-group-card {
+      border-radius: 14px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-main);
       margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .cust-group-header {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       cursor: pointer;
+      background: var(--bg-card);
+    }
+
+    .cust-group-entries {
+      display: none;
+      padding: 8px 10px;
+      border-top: 1px dashed var(--border-color);
+      background: var(--bg-main);
+    }
+
+    .cust-group-entries.open {
+      display: block;
+    }
+
+    .sub-entry-row {
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
     }
 
     .del-bill-btn {
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 7px;
       border: 1px solid #fecaca;
       background: #fee2e2;
       color: #dc2626;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -769,28 +835,38 @@
   <!-- BIG DISPLAY AREA (Zero Outer Gap + Colored Border) -->
   <section class="display-card" id="displayCard">
     <div class="display-micro-bar">
-      <!-- Toggle Line <-> Vertical List (+10, +20) -->
+      <!-- Toggle Line <-> Vertical List (+10, +20, 30*5) -->
       <button class="micro-btn" id="btnToggleList" title="Vertical List View">≡ List</button>
       <!-- Tax / Discount / Last Balance -->
       <button class="micro-btn" id="btnAdjModal" title="Discount, Tax & Baaki">%±</button>
       <!-- Voice Input -->
       <button class="micro-btn" id="btnVoice" title="Voice Input">🎤</button>
-      <!-- Inline Customer Name Box (Between Mic & Save) -->
-      <input type="text" class="inline-cust-input" id="topCustInput" placeholder="Customer..." />
+      <!-- Inline Customer Name Box with Auto-Suggest -->
+      <input type="text" class="inline-cust-input" id="topCustInput" placeholder="Customer..."
+        onfocus="showCustomerSuggestions(this.value, 'topCustInput')"
+        oninput="showCustomerSuggestions(this.value, 'topCustInput')"
+        onblur="setTimeout(() => hideCustomerSuggestions(), 180)" />
       <!-- Save Bill -->
       <button class="micro-btn" id="btnSaveModal" title="Save Record">💾</button>
       <!-- Hide / Show Keypad -->
       <button class="micro-btn" id="btnToggleKeypad" title="Hide/Show Keypad">⌄</button>
     </div>
 
-    <!-- Mode A: Standard Single/Multi-line Expression -->
+    <!-- Customer Name Auto-Suggest Bar -->
+    <div class="cust-suggest-strip" id="custSuggestStrip"></div>
+
+    <!-- Mode A: Standard Single/Multi-line Expression with Proper Left-Right Scroll -->
     <div class="standard-view" id="standardView">
-      <div class="exp-line" id="expLine">0</div>
+      <div class="h-scroll-wrapper" id="expScrollWrap">
+        <div class="exp-line" id="expLine">0</div>
+      </div>
       <div class="adj-summary-line" id="adjSummary"></div>
-      <div class="res-line" id="resLine"></div>
+      <div class="h-scroll-wrapper" id="resScrollWrap">
+        <div class="res-line" id="resLine"></div>
+      </div>
     </div>
 
-    <!-- Mode B: Spacious Vertical List (+10, +20) with Item Name, Photo & Auto-Suggest -->
+    <!-- Mode B: Spacious Vertical List (+10, +20, 30*5) with Item Name, Photo & Auto-Suggest -->
     <div class="list-view" id="listView">
       <div class="suggest-strip" id="suggestStrip"></div>
       <div class="vertical-items-scroll" id="verticalItemsContainer"></div>
@@ -873,15 +949,17 @@
     </div>
   </div>
 
-  <!-- MODAL 2: SAVE RECORD (CUSTOMER NAME + CASH/BAAKI TAG) -->
+  <!-- MODAL 2: SAVE RECORD (CUSTOMER NAME + MERGE + CASH/BAAKI TAG) -->
   <div class="modal-backdrop" id="saveModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
         <span class="sheet-title">Save Hisab / Customer Bill</span>
         <button class="close-btn" onclick="closeModal('saveModal')">Close</button>
       </div>
-      <label class="form-label">Customer Name</label>
-      <input type="text" class="field-input" id="inpCustName" placeholder="Customer ka naam likhein..." />
+      <label class="form-label">Customer Name (Exact match hone par usi me merge hoga)</label>
+      <input type="text" class="field-input" id="inpCustName" placeholder="Customer ka naam likhein..."
+        oninput="showModalCustSuggest(this.value)" />
+      <div class="cust-suggest-strip" id="modalCustSuggestStrip" style="margin-top:6px;"></div>
 
       <label class="form-label">Payment Status Tag</label>
       <select class="field-select" id="inpPayTag">
@@ -889,7 +967,7 @@
         <option value="Baaki">Baaki (Udhaar)</option>
       </select>
 
-      <button class="btn-primary" onclick="saveCurrentBill()">Save Record</button>
+      <button class="btn-primary" onclick="saveCurrentBill()">Save / Merge Record</button>
     </div>
   </div>
 
@@ -974,7 +1052,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: THREE-DOT MENU (ALL SETTINGS, HISTORY, BACKUP, PWA, RESET) -->
+  <!-- MODAL 4: THREE-DOT MENU (ALL SETTINGS, MERGED HISTORY, BACKUP, PWA, RESET) -->
   <div class="modal-backdrop" id="menuModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
@@ -1031,8 +1109,8 @@
         </div>
       </div>
 
-      <!-- Saved Records & History -->
-      <label class="form-label" style="margin-top:14px;">Saved Bills & History (Search)</label>
+      <!-- Saved Records & Merged Customer History -->
+      <label class="form-label" style="margin-top:14px;">Customer Khata & Saved History (Tap to Expand)</label>
       <input type="text" class="field-input" id="savedSearchInp" placeholder="Customer name ya Cash/Baaki search..." oninput="renderSavedBills()" />
       <div id="savedBillsList" style="margin-top:8px;"></div>
 
@@ -1040,7 +1118,7 @@
       <button class="btn-danger" onclick="resetAllTrialData()">⚠️ Reset All Trial Data (Clear Storage)</button>
 
       <div class="result-card" style="margin-top:12px; font-size:12.5px;">
-        <b>Help & About:</b> Smart Calc 2" Thermal PWA v2.1 — Offline ready calculator with auto-sync receipt printing, customer khata tags, and Bluetooth thermal support.
+        <b>Help & About:</b> Smart Calc 2" Thermal PWA v2.2 — Offline ready calculator with customer-grouped history, 30×5 line grouping, and Bluetooth thermal printing.
       </div>
     </div>
   </div>
@@ -1063,11 +1141,12 @@
   // Core State
   let rawExpression = "";
   let undoStack = [];
-  let itemMetaList = []; // [{ name: "", img: "" }] aligned by index with parsed terms
+  let itemMetaList = []; // [{ name: "", img: "" }] aligned by index with grouped terms
   let isListMode = false;
   let isKeypadHidden = false;
   let isSciMode = false;
   let activePhotoIndex = null;
+  let expandedCustomerKey = null;
   let btChar = null;
   let deferredPrompt = null;
 
@@ -1088,19 +1167,21 @@
   document.getElementById("paperSizeSel").value = settings.paperCols || "32";
   document.getElementById("printFormatSel").value = settings.printFormat || "auto";
 
-  // Parse Expression into Structured Terms (+10, -20, *30)
+  // Customised Term Parser: Groups 30*5 or 30/2 on ONE line, splitting on + and -
   function parseTerms(exp) {
     if (!exp) return [];
-    const tokens = exp.match(/[+\-×÷]?[^+\-×÷]+/g) || [];
+    const tokens = exp.match(/[+\-]?[^+\-]+/g) || [];
     return tokens.map((tok, idx) => {
       let op = "+";
       let numStr = tok;
-      if (["+", "-", "×", "÷"].includes(tok[0])) {
+      if (tok[0] === "+" || tok[0] === "-") {
         op = tok[0];
         numStr = tok.slice(1);
       }
       const meta = itemMetaList[idx] || { name: "", img: "" };
-      return { op, numStr, name: meta.name, img: meta.img };
+      const isCompound = numStr.includes("×") || numStr.includes("÷");
+      const lineValue = isCompound ? evaluateBaseMath(numStr) : null;
+      return { op, numStr, isCompound, lineValue, name: meta.name, img: meta.img };
     });
   }
 
@@ -1222,6 +1303,10 @@
     resLine.textContent = totals.final !== null ? "= " + totals.final : "";
     document.getElementById("listTotalDisplay").textContent = "₹" + (totals.final !== null ? totals.final : 0);
 
+    // Auto-scroll horizontal display to latest input on the right, while allowing manual left scroll
+    const expWrap = document.getElementById("expScrollWrap");
+    expWrap.scrollLeft = expWrap.scrollWidth;
+
     if (isListMode) renderVerticalList();
   }
 
@@ -1232,7 +1317,7 @@
     document.getElementById("btnToggleKeypad").textContent = isKeypadHidden ? "⌨️" : "⌄";
   }
 
-  // Toggle Horizontal <-> Vertical List View (Auto-hides keypad for roomy text entry)
+  // Toggle Horizontal <-> Vertical List View
   document.getElementById("btnToggleList").addEventListener("click", () => {
     isListMode = !isListMode;
     document.getElementById("btnToggleList").classList.toggle("active", isListMode);
@@ -1259,7 +1344,7 @@
     document.getElementById("btnSciMode").classList.toggle("active", isSciMode);
   });
 
-  // Render Spacious Vertical List (+10, +20, Item Name, Photo Icon, Auto-Suggest)
+  // Render Spacious Vertical List (+10, +20, 30*5 on one line)
   function renderVerticalList() {
     const container = document.getElementById("verticalItemsContainer");
     const terms = parseTerms(rawExpression);
@@ -1271,20 +1356,44 @@
 
     container.innerHTML = terms.map((t, idx) => {
       const isNeg = t.op === "-";
+      const isLast = idx === terms.length - 1;
+      const prefix = (idx === 0 && t.op === "+" && t.isCompound) ? "" : t.op;
+      const subBadge = t.isCompound ? `<span class="v-sub-badge">= ₹${t.lineValue}</span>` : "";
+
       const imgTag = t.img
         ? `<img src="${t.img}" alt="item" />`
         : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`;
 
       return `
         <div class="v-item-row">
-          <div class="v-op-amt ${isNeg ? 'neg' : ''}">${t.op}${t.numStr}</div>
-          <input type="text" class="v-item-name" value="${t.name}" placeholder="Item name..."
-            onfocus="showSuggestions('', ${idx})"
-            oninput="onItemNameChange(${idx}, this.value)" />
+          <div class="v-op-amt ${isNeg ? 'neg' : ''}">
+            ${prefix}${t.numStr}
+            ${subBadge}
+          </div>
+          <input type="text" class="v-item-name" id="itemInp_${idx}" value="${t.name}" placeholder="Item name..."
+            enterkeyhint="${isLast ? 'done' : 'next'}"
+            onfocus="showSuggestions(this.value, ${idx})"
+            oninput="onItemNameChange(${idx}, this.value)"
+            onkeydown="handleItemKeyNav(event, ${idx}, ${terms.length})" />
           <button class="v-cam-btn" onclick="triggerItemPhoto(${idx})" title="Photo Icon">${imgTag}</button>
         </div>
       `;
     }).join("");
+  }
+
+  // Keyboard Next Arrow (-> / Enter) moves smoothly to next input box without closing keyboard
+  function handleItemKeyNav(e, idx, total) {
+    if (e.key === "Enter" || e.keyCode === 13) {
+      e.preventDefault();
+      const nextInp = document.getElementById("itemInp_" + (idx + 1));
+      if (nextInp) {
+        nextInp.focus();
+        nextInp.select();
+      } else {
+        document.getElementById("suggestStrip").classList.remove("show");
+        e.target.blur();
+      }
+    }
   }
 
   function onItemNameChange(idx, val) {
@@ -1292,24 +1401,28 @@
     itemMetaList[idx].name = val;
     showSuggestions(val, idx);
 
-    // Save item price into dictionary if numeric
     const terms = parseTerms(rawExpression);
-    if (val.trim().length >= 2 && terms[idx] && !isNaN(parseFloat(terms[idx].numStr))) {
-      itemDictionary[val.trim()] = parseFloat(terms[idx].numStr);
-      localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
+    if (val.trim().length >= 2 && terms[idx]) {
+      const priceVal = terms[idx].isCompound ? terms[idx].lineValue : parseFloat(terms[idx].numStr);
+      if (!isNaN(priceVal) && priceVal > 0) {
+        itemDictionary[val.trim()] = priceVal;
+        localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
+      }
     }
   }
 
   function showSuggestions(query, targetIdx) {
     const strip = document.getElementById("suggestStrip");
-    const keys = Object.keys(itemDictionary).filter(k => k.toLowerCase().includes(query.toLowerCase())).slice(0, 8);
+    const keys = Object.keys(itemDictionary).filter(k => k.toLowerCase().includes((query || "").toLowerCase())).slice(0, 8);
     if (keys.length === 0) {
       strip.classList.remove("show");
       return;
     }
     strip.classList.add("show");
+    // Use onmousedown with event.preventDefault() so input focus & mobile keyboard STAY OPEN
     strip.innerHTML = keys.map(k => `
-      <span class="suggest-chip" onclick="applySuggestion(${targetIdx}, '${k.replace(/'/g, "\\'")}', ${itemDictionary[k]})">
+      <span class="suggest-chip"
+        onmousedown="event.preventDefault(); applySuggestion(${targetIdx}, '${k.replace(/'/g, "\\'")}', ${itemDictionary[k]})">
         ${k} (₹${itemDictionary[k]})
       </span>
     `).join("");
@@ -1324,8 +1437,70 @@
       terms[idx].numStr = String(price);
       rawExpression = terms.map((t, i) => (i === 0 && t.op === "+" ? "" : t.op) + t.numStr).join("");
     }
-    document.getElementById("suggestStrip").classList.remove("show");
     updateAllViews();
+
+    // Keep mobile keyboard open & focused on current or next box
+    const currInp = document.getElementById("itemInp_" + idx);
+    if (currInp) {
+      currInp.focus();
+      const len = currInp.value.length;
+      currInp.setSelectionRange(len, len);
+    }
+  }
+
+  // Customer Name Auto-Suggest (Top Bar & Save Modal)
+  function getUniqueCustomerNames() {
+    const map = new Map();
+    savedBills.forEach(b => {
+      const clean = (b.custName || "").trim();
+      if (clean && clean.toLowerCase() !== "walk-in customer") {
+        map.set(clean.toLowerCase(), clean);
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  function showCustomerSuggestions(query, targetInputId) {
+    const strip = document.getElementById("custSuggestStrip");
+    const names = getUniqueCustomerNames().filter(n => n.toLowerCase().includes((query || "").toLowerCase())).slice(0, 8);
+    if (names.length === 0) {
+      strip.classList.remove("show");
+      return;
+    }
+    strip.classList.add("show");
+    strip.innerHTML = names.map(name => `
+      <span class="suggest-chip"
+        onmousedown="event.preventDefault(); selectCustomerName('${name.replace(/'/g, "\\'")}', '${targetInputId}')">
+        👤 ${name}
+      </span>
+    `).join("");
+  }
+
+  function hideCustomerSuggestions() {
+    document.getElementById("custSuggestStrip").classList.remove("show");
+  }
+
+  function showModalCustSuggest(query) {
+    const strip = document.getElementById("modalCustSuggestStrip");
+    const names = getUniqueCustomerNames().filter(n => n.toLowerCase().includes((query || "").toLowerCase())).slice(0, 8);
+    if (names.length === 0) {
+      strip.classList.remove("show");
+      return;
+    }
+    strip.classList.add("show");
+    strip.innerHTML = names.map(name => `
+      <span class="suggest-chip"
+        onmousedown="event.preventDefault(); selectCustomerName('${name.replace(/'/g, "\\'")}', 'inpCustName')">
+        👤 ${name}
+      </span>
+    `).join("");
+  }
+
+  function selectCustomerName(name, inputId) {
+    document.getElementById(inputId).value = name;
+    document.getElementById("topCustInput").value = name;
+    document.getElementById("custSuggestStrip").classList.remove("show");
+    document.getElementById("modalCustSuggestStrip").classList.remove("show");
   }
 
   // Camera Thumbnail Capture
@@ -1407,15 +1582,21 @@
     }
   }
 
-  // Save Record Modal (Syncs with Top Customer Box)
+  // Save Record Modal (Merges into Existing Customer if Exact Match)
   document.getElementById("btnSaveModal").addEventListener("click", () => {
     if (!rawExpression) return alert("Pehle koi hisab type karein.");
-    document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
+    const topName = document.getElementById("topCustInput").value.trim();
+    document.getElementById("inpCustName").value = topName;
+    showModalCustSuggest(topName);
     openModal("saveModal");
   });
 
   function saveCurrentBill() {
-    const custName = document.getElementById("inpCustName").value.trim() || "Walk-in Customer";
+    const rawName = document.getElementById("inpCustName").value.trim() || "Walk-in Customer";
+    // Match exact existing customer casing if available
+    const existingExact = getUniqueCustomerNames().find(n => n.toLowerCase() === rawName.toLowerCase());
+    const custName = existingExact || rawName;
+
     document.getElementById("topCustInput").value = custName;
     const payTag = document.getElementById("inpPayTag").value;
     const totals = computeFinalTotal();
@@ -1434,43 +1615,94 @@
     });
     localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
     closeModal("saveModal");
-    alert(`Saved: ${custName} (${payTag})`);
+    alert(existingExact ? `Merged into existing customer: ${custName} (${payTag})` : `Saved new customer: ${custName} (${payTag})`);
   }
 
-  // Three-Dot Menu & Saved Bills (with Individual Delete)
+  // Three-Dot Menu & Customer-Grouped Expandable History
   document.getElementById("btnThreeDot").addEventListener("click", () => {
     renderSavedBills();
     openModal("menuModal");
   });
 
+  function toggleCustomerExpand(key) {
+    expandedCustomerKey = expandedCustomerKey === key ? null : key;
+    renderSavedBills();
+  }
+
   function renderSavedBills() {
     const q = (document.getElementById("savedSearchInp").value || "").toLowerCase();
     const box = document.getElementById("savedBillsList");
-    const filtered = savedBills.filter(b =>
-      b.custName.toLowerCase().includes(q) || b.payTag.toLowerCase().includes(q)
+
+    // Group bills by exact customer name (case-insensitive)
+    const groupsMap = new Map();
+    savedBills.forEach(b => {
+      const key = (b.custName || "Walk-in Customer").trim().toLowerCase();
+      if (!groupsMap.has(key)) {
+        groupsMap.set(key, {
+          key,
+          displayName: b.custName || "Walk-in Customer",
+          entries: [],
+          totalSum: 0,
+          baakiSum: 0
+        });
+      }
+      const g = groupsMap.get(key);
+      g.entries.push(b);
+      g.totalSum += Number(b.total || 0);
+      if (b.payTag === "Baaki") g.baakiSum += Number(b.total || 0);
+    });
+
+    const groups = Array.from(groupsMap.values()).filter(g =>
+      g.displayName.toLowerCase().includes(q) ||
+      g.entries.some(e => e.payTag.toLowerCase().includes(q))
     );
-    if (filtered.length === 0) {
+
+    if (groups.length === 0) {
       box.innerHTML = "<div style='color:#647084;font-size:13px;padding:8px;'>Koi saved record nahi mila.</div>";
       return;
     }
-    box.innerHTML = filtered.slice(0, 30).map(b => `
-      <div class="saved-bill-card" onclick="loadSavedBill(${b.id})">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <b>${b.custName}</b>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="tag-badge ${b.payTag === 'Cash' ? 'tag-cash' : 'tag-baaki'}">${b.payTag}</span>
-            <button class="del-bill-btn" onclick="deleteSavedBill(event, ${b.id})" title="Delete Bill">🗑️ Delete</button>
+
+    box.innerHTML = groups.map(g => {
+      const isOpen = expandedCustomerKey === g.key;
+      const safeKey = g.key.replace(/'/g, "\\'");
+      const statusBadge = g.baakiSum > 0
+        ? `<span class="tag-badge tag-baaki">Baaki: ₹${g.baakiSum.toFixed(2)}</span>`
+        : `<span class="tag-badge tag-cash">All Cash</span>`;
+
+      const entriesHtml = g.entries.map(b => `
+        <div class="sub-entry-row" onclick="loadSavedBill(${b.id})">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:11.5px;color:#647084;">${b.date} • <b>${b.payTag}</b></div>
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.rawExpression}</div>
+          </div>
+          <div style="font-weight:700;color:var(--accent-orange);font-size:14px;">₹${b.total}</div>
+          <button class="del-bill-btn" onclick="deleteSavedBill(event, ${b.id})" title="Delete Entry">🗑️</button>
+        </div>
+      `).join("");
+
+      return `
+        <div class="cust-group-card">
+          <div class="cust-group-header" onclick="toggleCustomerExpand('${safeKey}')">
+            <div>
+              <b>👤 ${g.displayName}</b> <span style="font-size:12px;color:#647084;">(${g.entries.length} bills)</span>
+              <div style="font-size:13.5px;font-weight:700;color:var(--accent-orange);margin-top:2px;">Total: ₹${g.totalSum.toFixed(2)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${statusBadge}
+              <span style="font-size:13px;color:#647084;">${isOpen ? "▲" : "▼"}</span>
+            </div>
+          </div>
+          <div class="cust-group-entries ${isOpen ? 'open' : ''}">
+            ${entriesHtml}
           </div>
         </div>
-        <div style="font-size:12px;color:#647084;margin-top:3px;">${b.date}</div>
-        <div style="font-size:16px;font-weight:700;color:var(--accent-orange);margin-top:3px;">Total: ₹${b.total}</div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   function deleteSavedBill(e, id) {
     e.stopPropagation();
-    if (!confirm("Kya aap is bill ko history se delete karna chahte hain?")) return;
+    if (!confirm("Kya aap is entry ko delete karna chahte hain?")) return;
     savedBills = savedBills.filter(b => b.id !== id);
     localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
     renderSavedBills();
@@ -1487,7 +1719,7 @@
     closeModal("menuModal");
   }
 
-  // Trial Reset Button (Clears LocalStorage)
+  // Trial Reset Button
   function resetAllTrialData() {
     if (!confirm("Warning: Isse saare saved bills, shop settings aur item suggestions delete ho jayenge. Kya aap reset karna chahte hain?")) return;
     localStorage.removeItem("sc_settings");
@@ -1658,7 +1890,6 @@
     const terms = parseTerms(rawExpression);
     const custName = document.getElementById("topCustInput").value.trim();
 
-    // Auto mode syncs directly with whether List Mode is active or not
     const mode = settings.printFormat || "auto";
     const useItemized = mode === "itemized" || (mode === "auto" && isListMode);
 
@@ -1674,8 +1905,9 @@
 
     if (useItemized && terms.length > 0) {
       terms.forEach((t, i) => {
-        const label = (t.name ? `${i + 1}.${t.name}` : `${i + 1}.Item ${i + 1}`).slice(0, cols - 11);
-        const amt = `${t.op}${t.numStr}`;
+        const baseName = t.name ? `${i + 1}.${t.name}` : `${i + 1}.Item ${i + 1}`;
+        const label = (t.isCompound ? `${baseName}(${t.numStr})` : baseName).slice(0, cols - 10);
+        const amt = t.isCompound ? `${t.op}${t.lineValue}` : `${t.op}${t.numStr}`;
         out.push(padLine(label, amt, cols));
       });
     } else {
