@@ -1551,6 +1551,7 @@
         <button class="menu-tile" onclick="changeFontSize(0.08)">🔠 Font Big (A+)</button>
         <button class="menu-tile" onclick="exportBackup()">📤 Export Backup</button>
         <button class="menu-tile" onclick="document.getElementById('importFile').click()">📥 Import Backup</button>
+        <button class="menu-tile highlight-tile" onclick="openAppInstallQrModal()">📲 Share App / QR Install</button>
       </div>
       <input type="file" id="importFile" accept=".json,.csv" style="display:none;" onchange="importBackup(event)" />
       <button class="btn-primary" id="btnInstallPWA" style="display:none; margin-bottom:10px;" onclick="installPWA()">
@@ -3092,6 +3093,26 @@
       });
     } else {
       box.innerHTML = "<div style='padding:12px;font-size:12px;'>QR Library load nahi hui (Internet check karein).</div>";
+    }
+    openModal("qrShareModal");
+  }
+  // Share App Link & Show QR Code for Direct PWA Install on Another Phone
+  function openAppInstallQrModal() {
+    closeModal("menuModal");
+    const appUrl = window.location.href.split("#")[0];
+    latestShareableText = `Smart Calc & 2" Print POS App install karne ke liye link open karein:\n${appUrl}`;
+
+    const box = document.getElementById("qrCanvasBox");
+    box.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(box, {
+        text: appUrl,
+        width: 210,
+        height: 210,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      box.innerHTML = "<div style='padding:12px;font-size:12px;'>QR Library load nahi hui.</div>";
     }
     openModal("qrShareModal");
   }
