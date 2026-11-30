@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f4f6fa" />
   <title>Smart Calc & Visual POS PWA</title>
   <link id="pwaManifest" rel="manifest" href="" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg-outer: #e2e7f0;
@@ -1301,6 +1302,7 @@
           <button class="pos-pill-btn" onclick="copyDiaryText()">📋 Copy</button>
           <button class="pos-pill-btn" onclick="saveDiaryNote()">💾 Save</button>
           <button class="pos-pill-btn orange" onclick="convertDiaryToBilling()">🧾 To Billing</button>
+          <button class="pos-pill-btn" onclick="openQrShareModal(true)">📱 QR/Send</button>
         </div>
       </div>
 
@@ -1550,8 +1552,7 @@
         <button class="menu-tile" onclick="exportBackup()">📤 Export Backup</button>
         <button class="menu-tile" onclick="document.getElementById('importFile').click()">📥 Import Backup</button>
       </div>
-      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
-
+      <input type="file" id="importFile" accept=".json,.csv" style="display:none;" onchange="importBackup(event)" />
       <button class="btn-primary" id="btnInstallPWA" style="display:none; margin-bottom:10px;" onclick="installPWA()">
         📲 Install App on Home Screen
       </button>
@@ -1630,9 +1631,24 @@
       <div class="receipt-preview" id="receiptBox"></div>
       <button class="btn-primary" onclick="printBluetoothThermal()">Print via Bluetooth Printer (2")</button>
       <button class="btn-secondary" onclick="printSystemFallback()">Desktop / System Print & PDF</button>
+      <button class="btn-secondary" style="background:#eff6ff;color:#2563eb;border-color:#93c5fd;" onclick="openQrShareModal()">📱 Show QR Code / Send to Mobile</button>
     </div>
   </div>
 </div>
+  <!-- MODAL 6: QR CODE & BLUETOOTH/DOCS MOBILE SHARE -->
+  <div class="modal-backdrop" id="qrShareModal">
+    <div class="bottom-sheet" style="text-align:center;">
+      <div class="sheet-header">
+        <span class="sheet-title">Scan QR or Send to Mobile</span>
+        <button class="close-btn" onclick="closeModal('qrShareModal')">Close</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+        Customer apne mobile camera / QR scanner se scan karke Notes ya Google Docs mein open kar sakta hai:
+      </p>
+      <div id="qrCanvasBox" style="display:inline-block;padding:12px;background:#fff;border:2px solid var(--border-color);border-radius:16px;margin-bottom:10px;"></div>
+      <button class="btn-primary" onclick="shareViaMobileBluetoothOrDocs()">📤 Send via Bluetooth / Docs / Apps</button>
+    </div>
+  </div>
 
 <script>
   // ==================== XSS SANITIZATION & SECURITY HELPERS ====================
@@ -2305,12 +2321,15 @@
   }
 
   // ==================== POS BILLING CART ====================
+    let lastTouchedCartItemId = null;
+
   function addItemToPosCart(itemId) {
     const it = masterItems.find(x => x.id === itemId);
     if (!it) return;
     const existing = posCart.find(c => c.itemId === itemId);
     if (existing) existing.qty += 1;
     else posCart.push({ itemId: it.id, code: it.code, name: it.name, price: it.price, unit: it.unit || "pcs", qty: 1 });
+    lastTouchedCartItemId = itemId;
     renderPosDrawer();
     persistLiveSession();
   }
@@ -2353,8 +2372,8 @@
       totalQty += Number(c.qty);
       const isZero = !c.price || c.price <= 0;
 
-      return `
-        <div class="bill-line-row">
+            return `
+        <div class="bill-line-row" data-cart-item-id="${Number(c.itemId)}">
           <div style="flex:1;min-width:0;">
             <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(c.name)}</div>
             <div style="font-size:11px;color:var(--text-secondary);">₹${Number(c.price)} × ${Number(c.qty)} ${escapeHTML(c.unit)}</div>
@@ -2374,7 +2393,18 @@
 
     countLabel.textContent = `${posCart.length} Items (${totalQty} Qty)`;
     totalLabel.textContent = `Total: ₹${grandTotal.toFixed(2)}`;
+
+    if (lastTouchedCartItemId !== null) {
+      const activeRow = listEl.querySelector(`[data-cart-item-id="${lastTouchedCartItemId}"]`);
+      if (activeRow) {
+        activeRow.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        activeRow.style.background = "#fef3c7";
+        setTimeout(() => { activeRow.style.background = ""; }, 650);
+      }
+      lastTouchedCartItemId = null;
+    }
   }
+
 
   function savePosBill() {
     if (posCart.length === 0) return alert("Pehle koi item select karein.");
@@ -2954,52 +2984,133 @@
     a.click();
   }
 
+    // Upgraded Import: Supports both Full .JSON Backup AND Google Sheet .CSV Items
   function importBackup(e) {
     const file = e.target.files[0];
     if (!file) return;
+    const isCsv = file.name.toLowerCase().endsWith(".csv");
     const reader = new FileReader();
+
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result);
-        if (Array.isArray(parsed.savedBills)) {
-          savedBills = parsed.savedBills.map(b => ({
-            ...b,
-            custName: sanitizePlainText(b.custName, 50),
-            rawExpression: sanitizePlainText(b.rawExpression, 500)
-          }));
-        }
-        if (parsed.itemDictionary && typeof parsed.itemDictionary === "object") itemDictionary = parsed.itemDictionary;
-        if (Array.isArray(parsed.masterItems)) {
-          masterItems = parsed.masterItems.map(m => ({
-            ...m,
-            name: sanitizePlainText(m.name, 50),
-            category: sanitizePlainText(m.category, 30),
-            code: sanitizePlainText(m.code, 30),
-            photo: isSafeDataImage(m.photo) ? m.photo : ""
-          }));
-        }
-        if (Array.isArray(parsed.diaryNotes)) {
-          diaryNotes = parsed.diaryNotes.map(n => ({
-            ...n,
-            title: sanitizePlainText(n.title, 60),
-            content: sanitizePlainText(n.content, 4000)
-          }));
-        }
-        if (parsed.settings && typeof parsed.settings === "object") settings = parsed.settings;
+        if (isCsv) {
+          const lines = reader.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (lines.length < 2) return alert("CSV file khali hai.");
+          const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+          let addedCount = 0;
 
-        localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
-        localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
-        localStorage.setItem("sc_master_items", JSON.stringify(masterItems));
-        localStorage.setItem("sc_diary_notes", JSON.stringify(diaryNotes));
-        localStorage.setItem("sc_settings", JSON.stringify(settings));
-        renderSavedBills();
-        alert("Backup safely restore ho gaya!");
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(",").map(c => c.trim());
+            const getCol = (colName) => {
+              const idx = headers.indexOf(colName);
+              return idx !== -1 && cols[idx] ? cols[idx] : "";
+            };
+
+            const name = sanitizePlainText(getCol("name"), 50);
+            if (!name) continue;
+            const code = sanitizePlainText(getCol("code"), 30) || generateNextItemCode();
+            const category = sanitizePlainText(getCol("category"), 30) || "General";
+            const emoji = sanitizePlainText(getCol("emoji"), 8) || "📦";
+            const price = parseFloat(getCol("price")) || 0;
+            const unit = sanitizePlainText(getCol("unit"), 10) || "pcs";
+
+            masterItems.unshift({ id: Date.now() + i, code, category, name, emoji, photo: "", price, unit });
+            if (price > 0) itemDictionary[name] = price;
+            addedCount++;
+          }
+
+          localStorage.setItem("sc_master_items", JSON.stringify(masterItems));
+          localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
+          renderPosCategories();
+          renderPosGrid();
+          alert(`Google Sheet CSV se ${addedCount} items successfully add ho gaye!`);
+        } else {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.savedBills)) {
+            savedBills = parsed.savedBills.map(b => ({
+              ...b,
+              custName: sanitizePlainText(b.custName, 50),
+              rawExpression: sanitizePlainText(b.rawExpression, 500)
+            }));
+          }
+          if (parsed.itemDictionary && typeof parsed.itemDictionary === "object") itemDictionary = parsed.itemDictionary;
+          if (Array.isArray(parsed.masterItems)) {
+            masterItems = parsed.masterItems.map(m => ({
+              ...m,
+              name: sanitizePlainText(m.name, 50),
+              category: sanitizePlainText(m.category, 30),
+              code: sanitizePlainText(m.code, 30),
+              photo: isSafeDataImage(m.photo) ? m.photo : ""
+            }));
+          }
+          if (Array.isArray(parsed.diaryNotes)) {
+            diaryNotes = parsed.diaryNotes.map(n => ({
+              ...n,
+              title: sanitizePlainText(n.title, 60),
+              content: sanitizePlainText(n.content, 4000)
+            }));
+          }
+          if (parsed.settings && typeof parsed.settings === "object") settings = parsed.settings;
+
+          localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
+          localStorage.setItem("sc_item_dict", JSON.stringify(itemDictionary));
+          localStorage.setItem("sc_master_items", JSON.stringify(masterItems));
+          localStorage.setItem("sc_diary_notes", JSON.stringify(diaryNotes));
+          localStorage.setItem("sc_settings", JSON.stringify(settings));
+          renderSavedBills();
+          alert("Backup safely restore ho gaya!");
+        }
       } catch {
-        alert("Invalid backup file.");
+        alert("Invalid file format. Kripya sahi JSON ya CSV file chunein.");
       }
     };
     reader.readAsText(file);
+    e.target.value = "";
   }
+
+  // QR Code Generator & Native Bluetooth / Google Docs Share
+  let latestShareableText = "";
+
+  function openQrShareModal(fromDiary = false) {
+    closeModal("printModal");
+    if (fromDiary) {
+      const title = document.getElementById("diaryTitleInp").value.trim();
+      const content = document.getElementById("diaryTextArea").value.trim();
+      latestShareableText = (title ? title + "\n" : "") + (content || "Empty List");
+    } else {
+      latestShareableText = generateReceiptText(false).trim();
+    }
+
+    const box = document.getElementById("qrCanvasBox");
+    box.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(box, {
+        text: latestShareableText.slice(0, 900), // Safe QR data capacity
+        width: 210,
+        height: 210,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      box.innerHTML = "<div style='padding:12px;font-size:12px;'>QR Library load nahi hui (Internet check karein).</div>";
+    }
+    openModal("qrShareModal");
+  }
+
+  async function shareViaMobileBluetoothOrDocs() {
+    if (!latestShareableText) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Bill / Order List",
+          text: latestShareableText
+        });
+      } catch {}
+    } else {
+      navigator.clipboard?.writeText(latestShareableText);
+      alert("Text copy ho gaya! Ab aap ise Bluetooth, Google Docs ya Notes mein paste kar sakte hain.");
+    }
+  }
+
 
   function shareWhatsApp() {
     const text = encodeURIComponent(generateReceiptText(false));
