@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" />
+
+  <!-- Primary SEO Meta Tags -->
+  <title>QuickHisab POS – Smart Calculator, Visual Billing &amp; 2" Thermal Printer</title>
+  <meta name="title" content="QuickHisab POS – Smart Calculator, Visual Billing & 2-Inch Thermal Printer" />
+  <meta name="description" content="Download QuickHisab POS – Free Oppo-style Smart Calculator, Emoji & Photo Grid Billing, Voice Shopping Diary, Customer Khata & 2-inch (58mm) Bluetooth Thermal Printer App." />
+  <meta name="keywords" content="QuickHisab POS, smart calculator app, 2 inch bluetooth thermal printer, 58mm receipt printer India, kirana store billing app, offline POS calculator, voice shopping list" />
+  <meta name="author" content="Star Digital" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://quickhisab.netlify.app/" />
+
+  <!-- Open Graph / WhatsApp / Facebook Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://quickhisab.netlify.app/" />
+  <meta property="og:title" content="QuickHisab POS – Smart Calculator & 2-Inch Thermal Bill App" />
+  <meta property="og:description" content="Simple & Scientific Calculator, Visual POS Grid, Voice Diary & 58mm Bluetooth Thermal Receipt Printing. Order 2-inch Pocket Thermal Printer at Best Deals." />
+  <meta property="og:site_name" content="QuickHisab POS" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="QuickHisab POS – Smart Calculator & 2-Inch Thermal Bill App" />
+  <meta name="twitter:description" content="Offline Smart Calculator + Visual POS Billing + 2-inch Bluetooth Thermal Printer." />
+
+  <!-- JSON-LD Structured Data Schema (App + Thermal Printer Product) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "QuickHisab POS",
+        "operatingSystem": "Android, iOS, Web",
+        "applicationCategory": "BusinessApplication, UtilitiesApplication",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        },
+        "description": "Oppo-style Simple & Scientific Calculator with Visual Emoji/Photo POS Grid, Voice Diary List, Customer Khata, and 2-inch Bluetooth Thermal Receipt Printing."
+      },
+      {
+        "@type": "Product",
+        "name": "2-Inch (58mm) Bluetooth Thermal Receipt Printer",
+        "description": "Portable inkless 58mm Bluetooth thermal printer compatible with Android mobile billing apps and QuickHisab POS.",
+        "category": "POS Thermal Printers",
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "seller": {
+            "@type": "Organization",
+            "name": "QuickHisab POS"
+          }
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #f4f6fa;
+      --bg-card: #ffffff;
+      --border: #dce3ee;
+      --text-main: #181d27;
+      --text-sub: #5b667a;
+      --orange: #ff6a00;
+      --orange-dark: #e05d00;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    body.only-en .lang-hi { display: none !important; }
+    body.only-hi .lang-en { display: none !important; }
+
+    /* Top Sticky Header */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .nav-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(255, 106, 0, 0.3);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-sub);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+    }
+    .nav-link:hover { background: var(--bg-main); color: var(--text-main); }
+
+    .lang-pills {
+      display: flex;
+      background: var(--bg-main);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 18px 16px 40px 16px;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .promo-pill {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero-card h1 {
+      font-size: clamp(24px, 4.5vw, 36px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .hero-sub {
+      max-width: 720px;
+      margin: 0 auto 20px auto;
+      font-size: 15.5px;
+      color: var(--text-sub);
+    }
+
+    .hero-hi {
+      max-width: 720px;
+      margin: -10px auto 22px auto;
+      font-size: 14.5px;
+      color: #334155;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 22px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease;
+    }
+    .btn-download:active { transform: scale(0.96); }
+
+    .btn-android {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 106, 0, 0.28);
+    }
+    .btn-android:hover { background: var(--orange-dark); }
+
+    .btn-ios {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .btn-printer-jump {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1.5px solid #93c5fd;
+    }
+
+    /* Section Headings */
+    .sec-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .sec-sub {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .feat-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .feat-emoji {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .feat-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .feat-card p {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .feat-card .lang-hi {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: #334155;
+      font-size: 13px;
+    }
+
+    /* Printer Order Section */
+    .printer-section {
+      background: var(--bg-card);
+      border: 2.5px solid var(--blue);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+      align-items: start;
+      margin-bottom: 26px;
+    }
+
+    .deal-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .printer-info h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .printer-specs {
+      list-style: none;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .printer-specs li {
+      background: var(--bg-main);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .order-form-box {
+      background: var(--bg-main);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .order-form-box h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--blue);
+    }
+
+    .form-group { margin-bottom: 10px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--blue); }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .order-submit-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-order-email {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-order-wa {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* iOS Info Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      max-width: 420px;
+      width: 100%;
+      border-radius: 22px;
+      padding: 20px;
+      border: 2px solid var(--border);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon">=</div>
+        <span class="brand-name">QuickHisab POS</span>
+      </a>
+
+      <div class="nav-right">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#printer-order" class="nav-link">🖨️ Printer</a>
+        <a href="faq.html" class="nav-link">FAQ</a>
+        <a href="legal.html" class="nav-link">Legal</a>
+
+        <div class="lang-pills">
+          <button class="lang-btn active" onclick="setSiteLang('both', this)">EN+हिं</button>
+          <button class="lang-btn" onclick="setSiteLang('en', this)">EN</button>
+          <button class="lang-btn" onclick="setSiteLang('hi', this)">हिंदी</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO SECTION -->
+    <section class="hero-card">
+      <div class="promo-pill">🎉 Launch Offer: All Pro POS Features Free Till Dec 31, 2027</div>
+
+      <h1>QuickHisab POS – Smart Calculator &amp; 2" Thermal Bill App</h1>
+
+      <p class="hero-sub lang-en">
+        An ultra-fast, offline-ready Oppo-style Calculator combined with Emoji &amp; Photo Visual POS Billing, Voice Shopping Diary, Customer Khata, and direct 2-inch (58mm) Bluetooth Thermal Receipt Printing.
+      </p>
+
+      <p class="hero-hi lang-hi">
+        तेज़ और बिना इंटरनेट चलने वाला स्मार्ट कैलकुलेटर—जिसमें इमोजी व फोटो ग्रिड बिलिंग, बोलकर लिस्ट बनाने वाली वॉइस डायरी, ग्राहक खाता (Cash/बाकी) और सीधे 2-इंच (58mm) ब्लूटूथ थर्मल प्रिंटर से पर्ची निकालने की सुविधा है।
+      </p>
+
+      <div class="cta-group">
+        <a id="btnAndroidDownload" href="#" class="btn-download btn-android">
+          <span>🤖 Download Android App</span>
+        </a>
+        <button type="button" onclick="openIosModal()" class="btn-download btn-ios">
+          <span>🍎 iOS / iPhone App</span>
+        </button>
+        <a href="#printer-order" class="btn-download btn-printer-jump">
+          <span>🖨️ Order 2" Thermal Printer</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- FEATURES SHOWCASE -->
+    <section id="features">
+      <h2 class="sec-title">Everything Your Shop &amp; Daily Hisab Needs</h2>
+      <p class="sec-sub">Clean light-theme interface with zero clutter — built for speed on mobile.</p>
+
+      <div class="features-grid">
+        <article class="feat-card">
+          <div class="feat-emoji">🧮</div>
+          <h3>Oppo-Style Smart Calculator</h3>
+          <p class="lang-en">Big buttons, Simple &amp; Scientific modes, plus 1-tap toggle to convert any calculation into an itemized vertical list with Discount, Tax, Purana Baaki &amp; Jama.</p>
+          <p class="lang-hi">बड़े बटन, सिंपल और साइंटिफिक मोड, और एक टच में हिसाब को आइटम-वार लिस्ट में बदलने की सुविधा (डिस्काउंट, टैक्स, पुराना बाकी और जमा के साथ)।</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-emoji">🛍️</div>
+          <h3>Emoji &amp; Photo Grid POS</h3>
+          <p class="lang-en">Tap square product cards to build bills in seconds. Switch between Emoji view and Camera Photo view, scan barcodes continuously, or import items via CSV.</p>
+          <p class="lang-hi">आइटम कार्ड्स पर टच करके सेकंडों में बिल बनाएं। इमोजी और कैमरा फोटो व्यू बदलें, बारकोड स्कैन करें या शीट से आइटम इम्पोर्ट करें।</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-emoji">🎤</div>
+          <h3>Voice Diary to Instant Bill</h3>
+          <p class="lang-en">Speak or paste your shopping/order list line-by-line, add <code>@price</code> if needed, and convert the entire note into an editable customer bill with one click.</p>
+          <p class="lang-hi">बोलकर या पेस्ट करके शॉपिंग लिस्ट बनाएं, <code>@रेट</code> लिखें और एक क्लिक में पूरी लिस्ट को ग्राहक के बिल में बदल दें।</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-emoji">🖨️</div>
+          <h3>2" Bluetooth Print &amp; UPI QR</h3>
+          <p class="lang-en">Prints crisp, ASCII-safe receipts on 58mm Bluetooth thermal printers with minimum paper usage, shop header, and exact-amount UPI payment QR code.</p>
+          <p class="lang-hi">58mm ब्लूटूथ थर्मल प्रिंटर पर कम से कम कागज़ खर्च में साफ़ पर्ची, दुकान का नाम और सटीक बिल राशि का UPI QR कोड।</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2-INCH THERMAL PRINTER ORDER SECTION -->
+    <section class="printer-section" id="printer-order">
+      <div class="printer-info">
+        <span class="deal-badge">🔥 Get Best Deals – Inkless Pocket Printer</span>
+        <h2>🖨️ 2-Inch (58mm) Bluetooth Thermal Printer</h2>
+        <p class="lang-en" style="color:var(--text-sub); font-size:14.5px;">
+          Print customer bills, estimates, and order slips anywhere without ink or cartridges. Fully tested with QuickHisab POS on Android phones.
+        </p>
+        <p class="lang-hi" style="color:#334155; font-size:14px; margin-top:6px;">
+          बिना स्याही (Ink) या कार्ट्रिज के कहीं भी मोबाइल से तुरंत बिल और पर्ची प्रिंट करें। QuickHisab POS ऐप के साथ 100% टेस्टेड।
+        </p>
+
+        <ul class="printer-specs">
+          <li>✅ Zero Ink / Zero Ribbon (Direct Thermal Technology)</li>
+          <li>✅ Wireless Bluetooth Connection with Android Mobile</li>
+          <li>✅ Rechargeable Long-Lasting Battery + 58mm Paper Roll</li>
+          <li>✅ Compact Pocket Size for Kirana, Hardware &amp; Field Billing</li>
+        </ul>
+      </div>
+
+      <!-- ORDER FORM (SUPPORTS EMAIL = TRUE / WHATSAPP = TRUE VICE-VERSA) -->
+      <div class="order-form-box">
+        <h3>📦 Request Best Deal / Order Printer</h3>
+        <form id="printerOrderForm" onsubmit="return false;">
+          <div class="form-group">
+            <label class="form-label">Your Name / आपका नाम *</label>
+            <input type="text" id="ordName" class="form-input" placeholder="e.g. Rajesh Kumar" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Shop / Business Name (Optional)</label>
+            <input type="text" id="ordShop" class="form-input" placeholder="e.g. Khan General Store" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Printer Quantity *</label>
+              <select id="ordQty" class="form-select">
+                <option value="1 Printer">1 Printer</option>
+                <option value="2 Printers">2 Printers</option>
+                <option value="3-5 Printers (Bulk)">3–5 Printers</option>
+                <option value="5+ Printers (Dealer)">5+ Printers</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City &amp; Pincode *</label>
+              <input type="text" id="ordPin" class="form-input" placeholder="e.g. Dantewada 494449" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Your Contact Email or Mobile *</label>
+            <input type="text" id="ordContact" class="form-input" placeholder="Reply ke liye email ya number likhein" required />
+          </div>
+
+          <div class="order-submit-group" id="orderButtonsContainer"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="legal.html">About Us</a>
+        <a href="legal.html">Disclaimer</a>
+        <a href="legal.html">Terms &amp; Conditions</a>
+        <a href="legal.html">License</a>
+        <a href="faq.html">FAQ (Help)</a>
+      </div>
+      <p>© 2026 QuickHisab POS • All Pro features free till December 31, 2027.</p>
+    </footer>
+  </main>
+
+  <!-- iOS MODAL -->
+  <div class="modal-bg" id="iosModal">
+    <div class="modal-box">
+      <h3 style="font-size:18px; margin-bottom:8px;">🍎 iOS / iPhone Users</h3>
+      <p style="font-size:13.5px; color:var(--text-sub); margin-bottom:14px;">
+        Native Apple App Store version is coming soon! Currently, iPhone users can open the web version in <strong>Safari → Share → Add to Home Screen</strong> to use it as an offline app.
+      </p>
+      <button onclick="closeIosModal()" class="btn-order-email" style="background:var(--orange);">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EASY CONFIGURATION (Yahan se true / false aur links control karein)
+    // =========================================================================
+    const SITE_CONFIG = {
+      ANDROID_DOWNLOAD_URL: "https://play.google.com/store/apps", // Yahan apna Play Store ya APK link daalein
+
+      // Order Form Channel Switch (true / false)
+      ENABLE_EMAIL_ORDER: true,      // true = Email button dikhega
+      ENABLE_WHATSAPP_ORDER: false,  // true = WhatsApp button dikhega (false rakhne par number public nahi hoga)
+
+      OWNER_EMAIL: "mustafa2smi@gmail.com",
+      BUSINESS_WHATSAPP: "" // Agar ENABLE_WHATSAPP_ORDER: true karein, toh yahan "91XXXXXXXXXX" daalein
+    };
+
+    // Apply Android Download Link
+    document.getElementById("btnAndroidDownload").href = SITE_CONFIG.ANDROID_DOWNLOAD_URL;
+
+    // Render Order Buttons Dynamically Based on true/false Config
+    function renderOrderButtons() {
+      const container = document.getElementById("orderButtonsContainer");
+      let html = "";
+
+      if (SITE_CONFIG.ENABLE_EMAIL_ORDER) {
+        html += `<button type="button" class="btn-order-email" onclick="submitPrinterOrder('email')">✉️ Get Best Deal via Email</button>`;
+      }
+      if (SITE_CONFIG.ENABLE_WHATSAPP_ORDER && SITE_CONFIG.BUSINESS_WHATSAPP) {
+        html += `<button type="button" class="btn-order-wa" onclick="submitPrinterOrder('whatsapp')">💬 Get Best Deal via WhatsApp</button>`;
+      }
+      if (!html) {
+        html = `<button type="button" class="btn-order-email" onclick="submitPrinterOrder('email')">✉️ Send Inquiry</button>`;
+      }
+      container.innerHTML = html;
+    }
+    renderOrderButtons();
+
+    // XSS Input Sanitization Helper
+    function cleanInput(str, maxLen = 100) {
+      if (!str) return "";
+      return String(str).replace(/[<>]/g, "").trim().slice(0, maxLen);
+    }
+
+    function submitPrinterOrder(channel) {
+      const name = cleanInput(document.getElementById("ordName").value, 60);
+      const shop = cleanInput(document.getElementById("ordShop").value, 60) || "Not Mentioned";
+      const qty = cleanInput(document.getElementById("ordQty").value, 30);
+      const pin = cleanInput(document.getElementById("ordPin").value, 50);
+      const contact = cleanInput(document.getElementById("ordContact").value, 60);
+
+      if (!name || !pin || !contact) {
+        alert("Kripya apna Naam, City/Pincode aur Contact detail bharein.");
+        return;
+      }
+
+      const msgLines = [
+        "New 2-Inch Thermal Printer Inquiry (QuickHisab POS)",
+        "----------------------------------------",
+        "Customer Name: " + name,
+        "Shop Name: " + shop,
+        "Quantity: " + qty,
+        "City / Pincode: " + pin,
+        "Customer Contact: " + contact,
+        "----------------------------------------",
+        "Please share best deal & delivery details."
+      ];
+      const fullMessage = msgLines.join("\n");
+
+      if (channel === "whatsapp" && SITE_CONFIG.BUSINESS_WHATSAPP) {
+        const waUrl = `https://wa.me/${encodeURIComponent(SITE_CONFIG.BUSINESS_WHATSAPP)}?text=${encodeURIComponent(fullMessage)}`;
+        window.open(waUrl, "_blank");
+      } else {
+        const subject = `2" Thermal Printer Best Deal Inquiry - ${name} (${qty})`;
+        const mailUrl = `mailto:${encodeURIComponent(SITE_CONFIG.OWNER_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullMessage)}`;
+        window.location.href = mailUrl;
+      }
+    }
+
+    // Language Switcher (Both / English / Hindi)
+    function setSiteLang(mode, btn) {
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.body.classList.remove("only-en", "only-hi");
+      if (mode === "en") document.body.classList.add("only-en");
+      if (mode === "hi") document.body.classList.add("only-hi");
+    }
+
+    // iOS Modal Helpers
+    function openIosModal() { document.getElementById("iosModal").classList.add("open"); }
+    function closeIosModal() { document.getElementById("iosModal").classList.remove("open"); }
+  </script>
+</body>
+</html>
