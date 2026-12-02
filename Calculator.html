@@ -1297,6 +1297,14 @@
         </div>
 
         <textarea class="diary-textarea" id="diaryTextArea" oninput="persistLiveSession()" placeholder="Fatafat list likhein, bolein ya paste karein (@ likh kar price de sakte hain):&#10;Cheeni 5kg @45&#10;Chai Patti @120&#10;Sabun"></textarea>
+      <!-- Smart Quick '@' Insert Bar (No Keyboard Switching Needed) -->
+      <div id="diaryAtSuggestBar" style="display:flex; align-items:center; gap:6px; padding:5px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; margin-top:5px;">
+        <span style="font-size:11.5px; color:#1e40af; font-weight:700;">Quick Rate:</span>
+        <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('@');" style="padding:4px 12px; border-radius:8px; border:1.5px solid #2563eb; background:#2563eb; color:#fff; font-weight:800; font-size:13px; cursor:pointer;">@</button>
+        <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('pkt@');" style="padding:4px 9px; border-radius:8px; border:1px solid #93c5fd; background:#fff; color:#1e3a8a; font-weight:700; font-size:12px; cursor:pointer;">pkt@</button>
+        <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('kg@');" style="padding:4px 9px; border-radius:8px; border:1px solid #93c5fd; background:#fff; color:#1e3a8a; font-weight:700; font-size:12px; cursor:pointer;">kg@</button>
+        <span id="diaryAtHint" style="font-size:11px; color:#647084; margin-left:auto;">e.g. 5pkt@50</span>
+      </div>
 
         <div class="diary-actions-bar">
           <button class="pos-pill-btn" onclick="copyDiaryText()">📋 Copy</button>
