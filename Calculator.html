@@ -1739,30 +1739,35 @@
     </div>
   </div>
 
-  <!-- MODAL 5: THERMAL & DESKTOP PRINT PREVIEW -->
+    <!-- MODAL 5: THERMAL & DESKTOP PRINT PREVIEW -->
   <div class="modal-backdrop" id="printModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
-        <span class="sheet-title">Receipt & Print Preview</span>
+        <span class="sheet-title">Receipt &amp; Print Preview</span>
         <button class="close-btn" onclick="closeModal('printModal')">Close</button>
       </div>
+
       <div class="receipt-preview" id="receiptBox"></div>
-      <button class="btn-primary" onclick="printBluetoothThermal()">Print via Bluetooth Printer (2")</button>
-      <button class="btn-secondary" onclick="printSystemFallback()">Desktop / System Print & PDF</button>
-      <button class="btn-secondary" style="background:#eff6ff;color:#2563eb;border-color:#93c5fd;" onclick="openQrShareModal()">📱 Show QR Code / Send to Mobile</button>
-    </div>
-          <div id="upiToggleBar" style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; margin-bottom:10px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px;">
+
+      <!-- UPI QR ON/OFF Switch -->
+      <div id="upiToggleBar" style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; margin-bottom:10px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px;">
         <span style="font-size:13px; font-weight:700; color:#1e293b;">📱 Print UPI QR Code</span>
         <input type="checkbox" id="chkIncludeUpi" checked onchange="toggleUpiQrPrint(this.checked)" style="width:20px; height:20px; accent-color:#2563eb; cursor:pointer;" />
       </div>
 
-          <div id="receiptUpiSection" style="display:none; text-align:center; margin-bottom:12px; padding:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px;">
+      <!-- Dynamic Exact-Amount UPI QR Box -->
+      <div id="receiptUpiSection" style="display:none; text-align:center; margin-bottom:12px; padding:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px;">
         <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:6px;" id="upiQrAmountLabel">Scan &amp; Pay: ₹0</div>
         <div id="receiptUpiQrBox" style="display:inline-block; padding:8px; background:#fff; border-radius:10px; border:1px solid #e2e8f0;"></div>
         <div style="font-size:11px; color:#647084; margin-top:4px;" id="upiIdSubLabel"></div>
       </div>
+
+      <button class="btn-primary" onclick="printBluetoothThermal()">Print via Bluetooth Printer (2")</button>
+      <button class="btn-secondary" onclick="printSystemFallback()">Desktop / System Print &amp; PDF</button>
+      <button class="btn-secondary" style="background:#eff6ff;color:#2563eb;border-color:#93c5fd;" onclick="openQrShareModal()">📱 Show QR Code / Send to Mobile</button>
+    </div>
   </div>
-</div>
+
   <!-- MODAL 6: QR CODE & BLUETOOTH/DOCS MOBILE SHARE -->
   <div class="modal-backdrop" id="qrShareModal">
     <div class="bottom-sheet" style="text-align:center;">
