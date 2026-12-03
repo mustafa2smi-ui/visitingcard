@@ -3625,48 +3625,124 @@
     return out.join("\n");
   }
 
+    // Helper: Send data to 58mm Bluetooth printer in safe 20-byte chunks
+  async function sendBytesInChunks(characteristic, uint8Array) {
+    const chunkSize = 20;
+    for (let i = 0; i < uint8Array.length; i += chunkSize) {
+      const chunk = uint8Array.slice(i, i + chunkSize);
+      if (characteristic.writeValueWithoutResponse) {
+        await characteristic.writeValueWithoutResponse(chunk);
+      } else {
+        await characteristic.writeValue(chunk);
+      }
+      await new Promise(r => setTimeout(r, 15));
+    }
+  }
+
+  // Helper: Build Native ESC/POS QR Code Bytes for 58mm Thermal Printer
+  function buildEscPosQrBytes(qrText) {
+    const encoder = new TextEncoder();
+    const dataBytes = encoder.encode(qrText);
+    const len = dataBytes.length + 3;
+    const pL = len & 0xff;
+    const pH = (len >> 8) & 0xff;
+
+    return new Uint8Array([
+      0x1B, 0x61, 0x01, // Center align
+      // 1. Select QR Model 2
+      0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00,
+      // 2. Set QR Module Size (5 = crisp & easy to scan on 58mm)
+      0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, 0x05,
+      // 3. Set Error Correction Level M
+      0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x45, 0x31,
+      // 4. Store QR Data
+      0x1D, 0x28, 0x6B, pL, pH, 0x31, 0x50, 0x30,
+      ...dataBytes,
+      // 5. Print QR Code
+      0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30,
+      0x0A,
+      0x1B, 0x61, 0x00  // Reset to Left align
+    ]);
+  }
+
+  let cachedBleCharacteristic = null;
+
+  // 1. 2-Inch Bluetooth Thermal Printer (With Optional Exact-Amount UPI QR)
   async function printBluetoothThermal() {
-    const text = generateReceiptText(true);
+    if (!navigator.bluetooth) {
+      alert("Is browser mein Web Bluetooth support nahi hai. Kripya Google Chrome Android use karein ya 'Desktop / System Print' dabayein.");
+      return;
+    }
+
     try {
-      if (!navigator.bluetooth) return alert("Web Bluetooth support nahi hai. Android Chrome use karein.");
-      if (!btChar) {
+      // Connect if not already connected
+      if (!cachedBleCharacteristic || !cachedBleCharacteristic.service?.device?.gatt?.connected) {
         const device = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
           optionalServices: [
             "000018f0-0000-1000-8000-00805f9b34fb",
             "49535343-fe7d-4ae5-8fa9-9fafd205e455",
-            "e7810a71-73ae-499d-8c15-faa9aef0c3f2"
+            "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+            "0000ff00-0000-1000-8000-00805f9b34fb"
           ]
         });
+
         const server = await device.gatt.connect();
         const services = await server.getPrimaryServices();
-        for (const s of services) {
-          const chars = await s.getCharacteristics();
-          for (const c of chars) {
-            if (c.properties.write || c.properties.writeWithoutResponse) { btChar = c; break; }
+        cachedBleCharacteristic = null;
+
+        for (const service of services) {
+          const chars = await service.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.write || ch.properties.writeWithoutResponse) {
+              cachedBleCharacteristic = ch;
+              break;
+            }
           }
-          if (btChar) break;
+          if (cachedBleCharacteristic) break;
         }
-        document.getElementById("btDot").classList.add("connected");
       }
-      if (!btChar) return alert("Printer write channel nahi mila.");
 
-      const init = new Uint8Array([0x1B, 0x40, 0x1B, 0x74, 0x00]);
-      const data = new TextEncoder().encode(text);
-      const full = new Uint8Array(init.length + data.length);
-      full.set(init);
-      full.set(data, init.length);
-
-      for (let i = 0; i < full.length; i += 20) {
-        const chunk = full.slice(i, i + 20);
-        if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(chunk);
-        else await btChar.writeValue(chunk);
+      if (!cachedBleCharacteristic) {
+        alert("Printer ka print channel nahi mila. Printer off karke dobara on karein.");
+        return;
       }
-      closeModal("printModal");
+
+      const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
+      const receiptText = generateReceiptText(useEnglishOnly);
+      const encoder = new TextEncoder();
+
+      // Initialize Printer + Send Receipt Text
+      const initBytes = new Uint8Array([0x1B, 0x40]); // ESC @ Reset
+      await sendBytesInChunks(cachedBleCharacteristic, initBytes);
+      await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText));
+
+      // Check if UPI QR switch is ON and UPI ID + Amount > 0
+      const upiId = (settings.upiId || "").trim();
+      const amount = getCurrentBillGrandTotal();
+      const shouldPrintQr = upiId && amount > 0 && (settings.showUpiQr !== false) && !(currentWorkspace === "pos" && posMainTab === "diary");
+
+      if (shouldPrintQr) {
+        const payeeName = encodeURIComponent(settings.shopName || "Merchant");
+        const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
+        const qrBytes = buildEscPosQrBytes(upiUri);
+        await sendBytesInChunks(cachedBleCharacteristic, qrBytes);
+
+        const qrCaption = `Scan & Pay: Rs.${amount.toFixed(2)}\n(${upiId})\n\n\n`;
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(qrCaption));
+      } else {
+        // Extra paper feed lines so bill tears cleanly
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode("\n\n"));
+      }
+
     } catch (err) {
-      alert("Bluetooth Error: " + err.message);
+      cachedBleCharacteristic = null;
+      if (err.name !== "NotFoundError") {
+        alert("Bluetooth Print Error: " + err.message);
+      }
     }
   }
+
 /*
   function printSystemFallback() {
     const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
@@ -3751,7 +3827,7 @@
     openModal("printModal");
   });
 
-  // Desktop & System Print (Includes Receipt Text + Scannable UPI QR Code Image)
+    // 2. Desktop / System Print & PDF (Includes Receipt Text + Scannable UPI QR)
   function printSystemFallback() {
     const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
     const content = generateReceiptText(useEnglishOnly);
@@ -3759,6 +3835,11 @@
     const fontSize = (pageSize === "A4" || pageSize === "A5") ? "15px" : "12px";
 
     const w = window.open("", "", "width=420,height=640");
+    if (!w) {
+      alert("Popup blocked! Browser settings mein popup allow karein.");
+      return;
+    }
+
     const pre = w.document.createElement("pre");
     pre.style.cssText = `font-family:monospace;font-size:${fontSize};white-space:pre-wrap;margin:0;padding:6px;`;
     pre.textContent = content;
@@ -3768,7 +3849,6 @@
     w.document.head.appendChild(style);
     w.document.body.appendChild(pre);
 
-    // Attach UPI QR image to printed page if active
     const qrImg = document.querySelector("#receiptUpiQrBox img") || document.querySelector("#receiptUpiQrBox canvas");
     if (document.getElementById("receiptUpiSection").style.display !== "none" && qrImg) {
       const qrDiv = w.document.createElement("div");
