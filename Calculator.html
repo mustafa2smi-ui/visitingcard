@@ -1115,6 +1115,65 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
+        /* ================= BIKRI & KHATA FULL DASHBOARD ================= */
+    .sales-dashboard {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      background: var(--bg-main);
+    }
+    .sales-dashboard.show { display: flex; }
+
+    .sales-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 8px;
+      background: var(--bg-card);
+      border-bottom: 1.5px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      padding: 8px 6px;
+      border-radius: 13px;
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      text-align: center;
+    }
+    .kpi-card.today { background: #eff6ff; border-color: #bfdbfe; }
+    .kpi-card.cash { background: #f0fdf4; border-color: #bbf7d0; }
+    .kpi-card.baaki { background: #fef2f2; border-color: #fecaca; }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text-primary);
+    }
+    .kpi-card.today .kpi-val { color: var(--accent-blue); }
+    .kpi-card.cash .kpi-val { color: #15803d; }
+    .kpi-card.baaki .kpi-val { color: #dc2626; }
+
+    .sales-filter-bar {
+      display: flex;
+      gap: 5px;
+      padding: 6px 8px 0 8px;
+      flex-shrink: 0;
+    }
+
+    .sales-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1317,6 +1376,46 @@
       <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">Saved Diary Lists (Tap to Open):</div>
       <div class="saved-notes-section" id="savedDiaryList"></div>
     </div>
+  </div>
+  <!-- ==================== 3. BIKRI & CUSTOMER KHATA DASHBOARD ==================== -->
+  <div class="sales-dashboard" id="salesDashboard">
+    <div class="pos-sub-bar">
+      <button class="pos-pill-btn" onclick="switchWorkspace('calc')">← Calc</button>
+      <span style="font-size:14px; font-weight:800;">📊 Bikri &amp; Customer Khata</span>
+      <button class="pos-pill-btn primary" onclick="openPosDashboard('emoji')">🛍️ POS</button>
+    </div>
+
+    <!-- 3 Live Summary Cards -->
+    <div class="sales-kpi-grid">
+      <div class="kpi-card today">
+        <div class="kpi-label">Aaj Ki Bikri</div>
+        <div class="kpi-val" id="kpiTodayAmt">₹0</div>
+        <div style="font-size:10px;color:var(--text-secondary);" id="kpiTodayCount">0 Bills</div>
+      </div>
+      <div class="kpi-card cash">
+        <div class="kpi-label">Total Cash</div>
+        <div class="kpi-val" id="kpiCashAmt">₹0</div>
+      </div>
+      <div class="kpi-card baaki">
+        <div class="kpi-label">Total Baaki</div>
+        <div class="kpi-val" id="kpiBaakiAmt">₹0</div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs & Search -->
+    <div class="sales-filter-bar">
+      <button class="cat-chip active" data-sfilter="all" onclick="setSalesFilter('all', this)">All</button>
+      <button class="cat-chip" data-sfilter="today" onclick="setSalesFilter('today', this)">Today</button>
+      <button class="cat-chip" data-sfilter="Cash" onclick="setSalesFilter('Cash', this)">Cash</button>
+      <button class="cat-chip" data-sfilter="Baaki" onclick="setSalesFilter('Baaki', this)">Baaki</button>
+    </div>
+
+    <div class="pos-quick-scan-row" style="margin-top:6px;">
+      <input type="text" class="pos-scan-input" id="savedSearchInp" placeholder="Customer naam ya amount search karein..." oninput="renderSavedBills()" />
+    </div>
+
+    <!-- Spacious Customer Khata List -->
+    <div class="sales-scroll-area" id="savedBillsList"></div>
   </div>
 
   <!-- Hidden File Pickers -->
@@ -1551,6 +1650,9 @@
       </div>
 
       <div class="menu-action-grid">
+        <button class="menu-tile highlight-tile" style="grid-column: 1 / -1; background:#f0fdf4; border-color:#86efac; color:#15803d;" onclick="openSalesDashboard()">
+  📊 Bikri &amp; Customer Khata Dashboard
+</button>
         <button class="menu-tile highlight-tile" onclick="openPosDashboard('emoji')">😊 Emoji Items Grid</button>
         <button class="menu-tile highlight-tile" onclick="openPosDashboard('photo')">📷 Photo Items Grid</button>
         <button class="menu-tile" onclick="undoLastAction()">↩️ Undo Step</button>
@@ -1579,6 +1681,11 @@
 
       <label class="form-label">Shop Phone / Address</label>
       <input type="text" class="field-input" id="shopSubInp" placeholder="e.g. Mob: 9876543210 | Bacheli" onchange="saveSettings()" />
+   <label class="form-label">Admin Security PIN (Delete &amp; Reset Lock - 4 Digits)</label>
+   <input type="password" inputmode="numeric" maxlength="4" class="field-input" id="adminPinInp" placeholder="Blank = No Lock (e.g. 1234)" onchange="saveSettings()" />
+
+      <label class="form-label">Shop UPI ID (Exact Bill Amount QR ke liye)</label>
+      <input type="text" class="field-input" id="shopUpiInp" placeholder="e.g. khanshop@okaxis ya 9876543210@ybl" onchange="saveSettings()" />
 
       <div class="form-row-2" style="margin-top:6px;">
         <div>
@@ -1617,12 +1724,14 @@
           </select>
         </div>
       </div>
-
+<!--
       <label class="form-label" style="margin-top:14px;">Customer Khata & Saved History (Tap to Expand)</label>
       <input type="text" class="field-input" id="savedSearchInp" placeholder="Customer name ya Cash/Baaki search..." oninput="renderSavedBills()" />
       <div id="savedBillsList" style="margin-top:8px;"></div>
 
       <button class="btn-danger" onclick="resetAllTrialData()">⚠️ Reset All Trial Data (Clear Storage)</button>
+-->
+         <button class="btn-danger" onclick="resetAllTrialData()">🔒 Factory Reset (Clear All Data)</button>
 
       <div class="result-card" style="margin-top:12px; font-size:12.5px;">
         <b>Help & About:</b> Smart Calc & Visual POS PWA v4.0 Final — XSS-Sanitized, Auto-Session Recovery, Voice-to-Lines Diary, Emoji & Photo POS + 2" Bluetooth Print.
@@ -1642,6 +1751,16 @@
       <button class="btn-secondary" onclick="printSystemFallback()">Desktop / System Print & PDF</button>
       <button class="btn-secondary" style="background:#eff6ff;color:#2563eb;border-color:#93c5fd;" onclick="openQrShareModal()">📱 Show QR Code / Send to Mobile</button>
     </div>
+          <div id="upiToggleBar" style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; margin-bottom:10px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px;">
+        <span style="font-size:13px; font-weight:700; color:#1e293b;">📱 Print UPI QR Code</span>
+        <input type="checkbox" id="chkIncludeUpi" checked onchange="toggleUpiQrPrint(this.checked)" style="width:20px; height:20px; accent-color:#2563eb; cursor:pointer;" />
+      </div>
+
+          <div id="receiptUpiSection" style="display:none; text-align:center; margin-bottom:12px; padding:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px;">
+        <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:6px;" id="upiQrAmountLabel">Scan &amp; Pay: ₹0</div>
+        <div id="receiptUpiQrBox" style="display:inline-block; padding:8px; background:#fff; border-radius:10px; border:1px solid #e2e8f0;"></div>
+        <div style="font-size:11px; color:#647084; margin-top:4px;" id="upiIdSubLabel"></div>
+      </div>
   </div>
 </div>
   <!-- MODAL 6: QR CODE & BLUETOOTH/DOCS MOBILE SHARE -->
@@ -1725,9 +1844,11 @@
   let itemDictionary = JSON.parse(localStorage.getItem("sc_item_dict") || JSON.stringify(defaultDict));
 
   setTheme(settings.theme, false);
+  document.getElementById("adminPinInp").value = settings.adminPin || "";
   document.documentElement.style.setProperty("--calc-font-scale", settings.fontScale || 1);
   document.getElementById("shopNameInp").value = settings.shopName || "";
   document.getElementById("shopSubInp").value = settings.shopSub || "";
+    document.getElementById("shopUpiInp").value = settings.upiId || "";
   document.getElementById("paperSizeSel").value = settings.paperCols || "30";
   document.getElementById("desktopPaperSel").value = settings.desktopPaper || "58mm";
   document.getElementById("printFormatSel").value = settings.printFormat || "auto";
@@ -1795,14 +1916,30 @@
   });
   window.addEventListener("beforeunload", persistLiveSession);
 
-  // ==================== WORKSPACE SWITCHING ====================
+  let salesFilterMode = "all"; // "all" | "today" | "Cash" | "Baaki"
+
   function switchWorkspace(target, shouldSave = true) {
     currentWorkspace = target;
     document.getElementById("calcWorkspace").style.display = target === "calc" ? "flex" : "none";
     document.getElementById("posDashboard").classList.toggle("show", target === "pos");
-    if (target === "calc") stopContinuousScanner();
+    document.getElementById("salesDashboard").classList.toggle("show", target === "sales");
+    if (target !== "pos") stopContinuousScanner();
     if (shouldSave) persistLiveSession();
   }
+
+  function openSalesDashboard() {
+    closeModal("menuModal");
+    switchWorkspace("sales");
+    renderSavedBills();
+  }
+
+  function setSalesFilter(mode, btnEl) {
+    salesFilterMode = mode;
+    document.querySelectorAll("[data-sfilter]").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+    renderSavedBills();
+  }
+
 
   function openPosDashboard(styleMode) {
     posGridStyle = styleMode;
@@ -2868,11 +3005,52 @@
     renderSavedBills();
   }
 
+    function checkAdminPin() {
+    const savedPin = (settings.adminPin || "").trim();
+    if (!savedPin) return true; // Agar PIN set nahi hai toh seedha allow karein
+    const entered = prompt("4-Digit Admin PIN daalein:");
+    if (entered === null) return false;
+    if (entered.trim() === savedPin) return true;
+    alert("Galat PIN! Access denied.");
+    return false;
+  }
+
   function renderSavedBills() {
     const q = (document.getElementById("savedSearchInp").value || "").toLowerCase();
     const box = document.getElementById("savedBillsList");
-    const groupsMap = new Map();
+    const todayDateStr = new Date().toLocaleDateString("en-IN");
+
+    // Calculate Aaj Ki Bikri, Total Cash & Total Baaki
+    let todayTotal = 0, todayBillsCount = 0, totalCash = 0, totalBaaki = 0;
     savedBills.forEach(b => {
+      const amt = Number(b.total || 0);
+      const isToday = String(b.date || "").startsWith(todayDateStr);
+      if (isToday && b.payTag !== "Order") {
+        todayTotal += amt;
+        todayBillsCount++;
+      }
+      if (b.payTag === "Cash") totalCash += amt;
+      if (b.payTag === "Baaki") totalBaaki += amt;
+    });
+
+    if (document.getElementById("kpiTodayAmt")) {
+      document.getElementById("kpiTodayAmt").textContent = "₹" + todayTotal.toFixed(0);
+      document.getElementById("kpiTodayCount").textContent = `${todayBillsCount} Bills`;
+      document.getElementById("kpiCashAmt").textContent = "₹" + totalCash.toFixed(0);
+      document.getElementById("kpiBaakiAmt").textContent = "₹" + totalBaaki.toFixed(0);
+    }
+
+    // Filter bills by selected tab (All / Today / Cash / Baaki)
+    const filteredBills = savedBills.filter(b => {
+      if (salesFilterMode === "today" && !String(b.date || "").startsWith(todayDateStr)) return false;
+      if (salesFilterMode === "Cash" && b.payTag !== "Cash") return false;
+      if (salesFilterMode === "Baaki" && b.payTag !== "Baaki") return false;
+      return true;
+    });
+
+    // Group by Customer Name
+    const groupsMap = new Map();
+    filteredBills.forEach(b => {
       const key = (b.custName || "Walk-in Customer").trim().toLowerCase();
       if (!groupsMap.has(key)) {
         groupsMap.set(key, { key, displayName: b.custName || "Walk-in Customer", entries: [], totalSum: 0, baakiSum: 0 });
@@ -2884,11 +3062,13 @@
     });
 
     const groups = Array.from(groupsMap.values()).filter(g =>
-      g.displayName.toLowerCase().includes(q) || g.entries.some(e => e.payTag.toLowerCase().includes(q))
+      g.displayName.toLowerCase().includes(q) ||
+      String(g.totalSum).includes(q) ||
+      g.entries.some(e => e.rawExpression.toLowerCase().includes(q))
     );
 
     if (groups.length === 0) {
-      box.innerHTML = "<div style='color:#647084;font-size:13px;padding:8px;'>Koi saved record nahi mila.</div>";
+      box.innerHTML = "<div style='color:#647084;font-size:13px;text-align:center;padding:24px;'>Is filter mein koi record nahi mila.</div>";
       return;
     }
 
@@ -2896,7 +3076,7 @@
       const isOpen = expandedCustomerKey === g.key;
       const statusBadge = g.baakiSum > 0
         ? `<span class="tag-badge tag-baaki">Baaki: ₹${g.baakiSum.toFixed(2)}</span>`
-        : `<span class="tag-badge tag-cash">Saved</span>`;
+        : `<span class="tag-badge tag-cash">Paid</span>`;
 
       const entriesHtml = g.entries.map(b => `
         <div class="sub-entry-row" onclick="loadSavedBill(${Number(b.id)})">
@@ -2933,11 +3113,13 @@
 
   function deleteSavedBill(e, id) {
     e.stopPropagation();
-    if (!confirm("Kya aap is entry ko delete karna chahte hain?")) return;
+    if (!checkAdminPin()) return;
+    if (!confirm("Kya aap is bill entry ko delete karna chahte hain?")) return;
     savedBills = savedBills.filter(b => b.id !== id);
     localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
     renderSavedBills();
   }
+
 
   function loadSavedBill(id) {
     const bill = savedBills.find(b => b.id === id);
@@ -2952,7 +3134,8 @@
   }
 
   function resetAllTrialData() {
-    if (!confirm("Warning: Isse saare saved bills, grid items, diary notes aur settings delete ho jayenge. Kya aap reset karna chahte hain?")) return;
+    if (!checkAdminPin()) return;
+    if (!confirm("Warning: Isse saare saved bills, grid items, diary notes aur settings delete ho jayenge. Kya aap Factory Reset karna chahte hain?")) return;
     localStorage.removeItem("sc_settings");
     localStorage.removeItem("sc_saved_bills");
     localStorage.removeItem("sc_item_dict");
@@ -2963,12 +3146,14 @@
   }
 
   function saveSettings() {
+    settings.adminPin = sanitizePlainText(document.getElementById("adminPinInp").value.trim(), 4);
     settings.shopName = sanitizePlainText(document.getElementById("shopNameInp").value.trim(), 60);
     settings.shopSub = sanitizePlainText(document.getElementById("shopSubInp").value.trim(), 80);
     settings.paperCols = document.getElementById("paperSizeSel").value;
     settings.desktopPaper = document.getElementById("desktopPaperSel").value;
     settings.printFormat = document.getElementById("printFormatSel").value;
     settings.printLang = document.getElementById("printLangSel").value;
+      settings.upiId = sanitizePlainText(document.getElementById("shopUpiInp").value.trim(), 60);
     localStorage.setItem("sc_settings", JSON.stringify(settings));
   }
 
@@ -3226,13 +3411,13 @@
     const p = parseFloat(document.getElementById("pctPart").value) || 0;
     document.getElementById("pctResBox").innerHTML = `${p}% of ${b} = <b>${((b * p) / 100).toFixed(2)}</b>`;
   }
-
+/*
   // ==================== THERMAL ESC/POS ASCII SANITIZER & 30-COL ALIGNMENT ====================
   document.getElementById("btnOpenPrint").addEventListener("click", () => {
     document.getElementById("receiptBox").textContent = generateReceiptText(true);
     openModal("printModal");
   });
-
+*/
   function sanitizeToEnglishASCII(str) {
     if (!str) return "";
     return String(str)
@@ -3384,7 +3569,7 @@
       alert("Bluetooth Error: " + err.message);
     }
   }
-
+/*
   function printSystemFallback() {
     const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
     const content = generateReceiptText(useEnglishOnly);
@@ -3401,6 +3586,108 @@
     w.document.body.appendChild(pre);
     w.document.close();
     w.print();
+  }
+*/
+    // Helper to get current Grand Total amount for UPI QR
+  function getCurrentBillGrandTotal() {
+    if (currentWorkspace === "pos" && posCart.length > 0) {
+      return posCart.reduce((sum, c) => sum + (Number(c.price) * Number(c.qty)), 0);
+    }
+    const totals = computeFinalTotal();
+    return totals.final !== null && totals.final > 0 ? totals.final : 0;
+  }
+
+  function toggleUpiQrPrint(isChecked) {
+    settings.showUpiQr = isChecked;
+    localStorage.setItem("sc_settings", JSON.stringify(settings));
+    renderReceiptUpiQr();
+  }
+
+  // Render Dynamic Exact-Amount UPI QR Code inside Print Modal (Respects ON/OFF Switch)
+  function renderReceiptUpiQr() {
+    const toggleBar = document.getElementById("upiToggleBar");
+    const chk = document.getElementById("chkIncludeUpi");
+    const upiSection = document.getElementById("receiptUpiSection");
+    const qrBox = document.getElementById("receiptUpiQrBox");
+    const upiId = (settings.upiId || "").trim();
+    const amount = getCurrentBillGrandTotal();
+
+    // Hide toggle & QR if UPI ID is not set, amount is 0, or in Diary mode
+    if (!upiId || amount <= 0 || (currentWorkspace === "pos" && posMainTab === "diary")) {
+      if (toggleBar) toggleBar.style.display = "none";
+      upiSection.style.display = "none";
+      return;
+    }
+
+    if (toggleBar) toggleBar.style.display = "flex";
+    const isEnabled = settings.showUpiQr !== false;
+    if (chk) chk.checked = isEnabled;
+
+    if (!isEnabled) {
+      upiSection.style.display = "none";
+      return;
+    }
+
+    const payeeName = encodeURIComponent(settings.shopName || "Merchant");
+    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
+
+    upiSection.style.display = "block";
+    document.getElementById("upiQrAmountLabel").textContent = `Scan & Pay Exact: ₹${amount.toFixed(2)}`;
+    document.getElementById("upiIdSubLabel").textContent = `UPI: ${upiId}`;
+    qrBox.innerHTML = "";
+
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrBox, {
+        text: upiUri,
+        width: 150,
+        height: 150,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+
+  document.getElementById("btnOpenPrint").addEventListener("click", () => {
+    document.getElementById("receiptBox").textContent = generateReceiptText(true);
+    renderReceiptUpiQr();
+    openModal("printModal");
+  });
+
+  // Desktop & System Print (Includes Receipt Text + Scannable UPI QR Code Image)
+  function printSystemFallback() {
+    const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
+    const content = generateReceiptText(useEnglishOnly);
+    const pageSize = settings.desktopPaper || "58mm";
+    const fontSize = (pageSize === "A4" || pageSize === "A5") ? "15px" : "12px";
+
+    const w = window.open("", "", "width=420,height=640");
+    const pre = w.document.createElement("pre");
+    pre.style.cssText = `font-family:monospace;font-size:${fontSize};white-space:pre-wrap;margin:0;padding:6px;`;
+    pre.textContent = content;
+
+    const style = w.document.createElement("style");
+    style.textContent = `@page { size: ${pageSize}; margin: 4mm; } body { margin: 0; }`;
+    w.document.head.appendChild(style);
+    w.document.body.appendChild(pre);
+
+    // Attach UPI QR image to printed page if active
+    const qrImg = document.querySelector("#receiptUpiQrBox img") || document.querySelector("#receiptUpiQrBox canvas");
+    if (document.getElementById("receiptUpiSection").style.display !== "none" && qrImg) {
+      const qrDiv = w.document.createElement("div");
+      qrDiv.style.cssText = "text-align:center;margin-top:8px;";
+      const imgClone = w.document.createElement("img");
+      imgClone.src = qrImg.tagName === "CANVAS" ? qrImg.toDataURL("image/png") : qrImg.src;
+      imgClone.style.cssText = "width:130px;height:130px;";
+      const cap = w.document.createElement("div");
+      cap.style.cssText = "font-family:monospace;font-size:11px;font-weight:bold;margin-top:4px;";
+      cap.textContent = document.getElementById("upiQrAmountLabel").textContent;
+      qrDiv.appendChild(imgClone);
+      qrDiv.appendChild(cap);
+      w.document.body.appendChild(qrDiv);
+    }
+
+    w.document.close();
+    setTimeout(() => w.print(), 250);
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
