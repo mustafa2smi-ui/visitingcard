@@ -3667,7 +3667,7 @@
 
   let cachedBleCharacteristic = null;
 
-  // 1. 2-Inch Bluetooth Thermal Printer (With Optional Exact-Amount UPI QR)
+  // 1. 2-Inch Bluetooth Thermal Printer (Tight Spacing + Clean "Scan & Pay")
   async function printBluetoothThermal() {
     if (!navigator.bluetooth) {
       alert("Is browser mein Web Bluetooth support nahi hai. Kripya Google Chrome Android use karein ya 'Desktop / System Print' dabayein.");
@@ -3675,7 +3675,6 @@
     }
 
     try {
-      // Connect if not already connected
       if (!cachedBleCharacteristic || !cachedBleCharacteristic.service?.device?.gatt?.connected) {
         const device = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
@@ -3712,27 +3711,29 @@
       const receiptText = generateReceiptText(useEnglishOnly);
       const encoder = new TextEncoder();
 
-      // Initialize Printer + Send Receipt Text
-      const initBytes = new Uint8Array([0x1B, 0x40]); // ESC @ Reset
-      await sendBytesInChunks(cachedBleCharacteristic, initBytes);
-      await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText));
-
-      // Check if UPI QR switch is ON and UPI ID + Amount > 0
       const upiId = (settings.upiId || "").trim();
       const amount = getCurrentBillGrandTotal();
       const shouldPrintQr = upiId && amount > 0 && (settings.showUpiQr !== false) && !(currentWorkspace === "pos" && posMainTab === "diary");
 
+      // Initialize Printer
+      await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x40]));
+
       if (shouldPrintQr) {
+        // Remove extra trailing blank lines so QR prints right below "Thank You! Visit Again"
+        const tightReceipt = receiptText.replace(/\n+$/, "\n");
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(tightReceipt));
+
         const payeeName = encodeURIComponent(settings.shopName || "Merchant");
         const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
         const qrBytes = buildEscPosQrBytes(upiUri);
         await sendBytesInChunks(cachedBleCharacteristic, qrBytes);
 
-        const qrCaption = `Scan & Pay: Rs.${amount.toFixed(2)}\n(${upiId})\n\n\n`;
-        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(qrCaption));
+        // Print ONLY centered "Scan & Pay" below QR
+        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x01])); // Center
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode("Scan & Pay\n\n\n"));
+        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x00])); // Reset Left
       } else {
-        // Extra paper feed lines so bill tears cleanly
-        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode("\n\n"));
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText + "\n\n"));
       }
 
     } catch (err) {
@@ -3742,26 +3743,7 @@
       }
     }
   }
-
-/*
-  function printSystemFallback() {
-    const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
-    const content = generateReceiptText(useEnglishOnly);
-    const pageSize = settings.desktopPaper || "58mm";
-    const fontSize = (pageSize === "A4" || pageSize === "A5") ? "15px" : "12px";
-
-    const w = window.open("", "", "width=420,height=600");
-    const pre = w.document.createElement("pre");
-    pre.style.cssText = `font-family:monospace;font-size:${fontSize};white-space:pre-wrap;margin:0;padding:6px;`;
-    pre.textContent = content;
-    const style = w.document.createElement("style");
-    style.textContent = `@page { size: ${pageSize}; margin: 4mm; } body { margin: 0; }`;
-    w.document.head.appendChild(style);
-    w.document.body.appendChild(pre);
-    w.document.close();
-    w.print();
-  }
-*/
+  
     // Helper to get current Grand Total amount for UPI QR
   function getCurrentBillGrandTotal() {
     if (currentWorkspace === "pos" && posCart.length > 0) {
@@ -3777,7 +3759,8 @@
     renderReceiptUpiQr();
   }
 
-  // Render Dynamic Exact-Amount UPI QR Code inside Print Modal (Respects ON/OFF Switch)
+
+    // Render Dynamic Exact-Amount UPI QR Code inside Print Modal
   function renderReceiptUpiQr() {
     const toggleBar = document.getElementById("upiToggleBar");
     const chk = document.getElementById("chkIncludeUpi");
@@ -3786,7 +3769,6 @@
     const upiId = (settings.upiId || "").trim();
     const amount = getCurrentBillGrandTotal();
 
-    // Hide toggle & QR if UPI ID is not set, amount is 0, or in Diary mode
     if (!upiId || amount <= 0 || (currentWorkspace === "pos" && posMainTab === "diary")) {
       if (toggleBar) toggleBar.style.display = "none";
       upiSection.style.display = "none";
@@ -3806,8 +3788,8 @@
     const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
 
     upiSection.style.display = "block";
-    document.getElementById("upiQrAmountLabel").textContent = `Scan & Pay Exact: ₹${amount.toFixed(2)}`;
-    document.getElementById("upiIdSubLabel").textContent = `UPI: ${upiId}`;
+    document.getElementById("upiQrAmountLabel").textContent = "Scan & Pay";
+    document.getElementById("upiIdSubLabel").style.display = "none";
     qrBox.innerHTML = "";
 
     if (typeof QRCode !== "undefined") {
@@ -3827,10 +3809,11 @@
     openModal("printModal");
   });
 
-    // 2. Desktop / System Print & PDF (Includes Receipt Text + Scannable UPI QR)
+
+  // 2. Desktop / System Print & PDF (Tight Gap + Clean "Scan & Pay")
   function printSystemFallback() {
     const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
-    const content = generateReceiptText(useEnglishOnly);
+    const content = generateReceiptText(useEnglishOnly).replace(/\n+$/, "");
     const pageSize = settings.desktopPaper || "58mm";
     const fontSize = (pageSize === "A4" || pageSize === "A5") ? "15px" : "12px";
 
@@ -3841,24 +3824,24 @@
     }
 
     const pre = w.document.createElement("pre");
-    pre.style.cssText = `font-family:monospace;font-size:${fontSize};white-space:pre-wrap;margin:0;padding:6px;`;
+    pre.style.cssText = `font-family:monospace;font-size:${fontSize};white-space:pre-wrap;margin:0;padding:4px 6px 0 6px;`;
     pre.textContent = content;
 
     const style = w.document.createElement("style");
-    style.textContent = `@page { size: ${pageSize}; margin: 4mm; } body { margin: 0; }`;
+    style.textContent = `@page { size: ${pageSize}; margin: 3mm; } body { margin: 0; }`;
     w.document.head.appendChild(style);
     w.document.body.appendChild(pre);
 
     const qrImg = document.querySelector("#receiptUpiQrBox img") || document.querySelector("#receiptUpiQrBox canvas");
     if (document.getElementById("receiptUpiSection").style.display !== "none" && qrImg) {
       const qrDiv = w.document.createElement("div");
-      qrDiv.style.cssText = "text-align:center;margin-top:8px;";
+      qrDiv.style.cssText = "text-align:center;margin-top:2px;";
       const imgClone = w.document.createElement("img");
       imgClone.src = qrImg.tagName === "CANVAS" ? qrImg.toDataURL("image/png") : qrImg.src;
-      imgClone.style.cssText = "width:130px;height:130px;";
+      imgClone.style.cssText = "width:125px;height:125px;display:block;margin:0 auto;";
       const cap = w.document.createElement("div");
-      cap.style.cssText = "font-family:monospace;font-size:11px;font-weight:bold;margin-top:4px;";
-      cap.textContent = document.getElementById("upiQrAmountLabel").textContent;
+      cap.style.cssText = "font-family:monospace;font-size:11px;font-weight:bold;margin-top:2px;";
+      cap.textContent = "Scan & Pay";
       qrDiv.appendChild(imgClone);
       qrDiv.appendChild(cap);
       w.document.body.appendChild(qrDiv);
