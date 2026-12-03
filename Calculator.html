@@ -2049,6 +2049,61 @@
     persistLiveSession();
     renderSavedDiaryNotes();
   }
+  // 1. Insert '@' at cursor without closing mobile keyboard
+  function insertDiaryAtSymbol(token) {
+    const ta = document.getElementById("diaryTextArea");
+    if (!ta) return;
+    const start = ta.selectionStart ?? ta.value.length;
+    const end = ta.selectionEnd ?? ta.value.length;
+    const before = ta.value.slice(0, start);
+    const after = ta.value.slice(end);
+
+    ta.value = before + token + after;
+    const newPos = start + token.length;
+    ta.focus();
+    ta.setSelectionRange(newPos, newPos);
+    if (typeof saveCurrentDiaryDraft === "function") saveCurrentDiaryDraft();
+  }
+
+  // 2. Smart Diary Line Parser: Multiplies ONLY the number attached directly before '@' (with optional unit like pkt/kg)
+  function parseDiaryLineItem(rawLine) {
+    let line = String(rawLine || "").trim();
+    if (!line) return null;
+
+    let qty = 1;
+    let price = 0;
+    let itemName = line;
+
+    // Case A: Number (+ optional unit letters) attached directly before '@price' after start or space
+    // Matches: "5pkt@50" -> qty=5, price=50 | "1@50" -> qty=1, price=50
+    const attachedMatch = line.match(/(?:^|\s)(\d+(?:\.\d+)?)[a-zA-Z]*@(\d+(?:\.\d+)?)(?:\s|$)/);
+
+    if (attachedMatch) {
+      qty = parseFloat(attachedMatch[1]) || 1;
+      price = parseFloat(attachedMatch[2]) || 0;
+      // Remove only "@price" from display name so "Shakkar 1kg me 5pkt" stays clean
+      itemName = line.replace(/@\d+(?:\.\d+)?/, "").trim();
+    } else {
+      // Case B: Space before '@price' (e.g., "Shakkar 1kg @50" or "Shakkar 1kg 5 @50") -> qty stays 1
+      const standaloneMatch = line.match(/(?:^|\s)@(\d+(?:\.\d+)?)(?:\s|$)/);
+      if (standaloneMatch) {
+        qty = 1;
+        price = parseFloat(standaloneMatch[1]) || 0;
+        itemName = line.replace(/(?:^|\s)@\d+(?:\.\d+)?/, "").trim();
+      } else if (typeof itemDictionary === "object") {
+        // Fallback: Check if item price exists in saved Master Items dictionary
+        const foundKey = Object.keys(itemDictionary).find(k => k.toLowerCase() === line.toLowerCase());
+        if (foundKey) price = Number(itemDictionary[foundKey]) || 0;
+      }
+    }
+
+    return {
+      name: itemName || line,
+      qty: qty,
+      price: price,
+      lineTotal: +(qty * price).toFixed(2)
+    };
+  }
 
   function convertDiaryToBilling() {
     const rawText = document.getElementById("diaryTextArea").value.trim();
@@ -2058,27 +2113,37 @@
     const convertedItems = [];
 
     lines.forEach((line, idx) => {
+      // Remove serial number like "1. " or "2) "
       let cleanLine = line.replace(/^\d+[\.\)\-]\s*/, "").trim();
 
+      let qty = 1;
       let price = 0;
-      const atMatch = cleanLine.match(/@\s*(\d+(?:\.\d+)?)/);
-      if (atMatch) {
-        price = parseFloat(atMatch[1]) || 0;
-        cleanLine = cleanLine.replace(atMatch[0], "").trim();
+      let parsedUnit = "";
+
+      // Case A: Number (+ optional unit) directly attached before '@price' after start or space
+      // Examples: "Shakkar 1kg me 5pkt@50" -> qty=5, price=50 | "Shakkar 1@50" -> qty=1, price=50
+      const attachedMatch = cleanLine.match(/(?:^|\s)(\d+(?:\.\d+)?)([a-zA-Z]*)@(\d+(?:\.\d+)?)(?:\s|$)/);
+
+      // Case B: Space before '@price' (e.g., "Shakkar 1kg @50" or "Shakkar 1kg 5 @50") -> qty=1, price=50
+      const standaloneMatch = !attachedMatch ? cleanLine.match(/(?:^|\s)@(\d+(?:\.\d+)?)(?:\s|$)/) : null;
+
+      if (attachedMatch) {
+        qty = parseFloat(attachedMatch[1]) || 1;
+        parsedUnit = (attachedMatch[2] || "").trim();
+        price = parseFloat(attachedMatch[3]) || 0;
+        // Remove only "@price" so "Shakkar 1kg me 5pkt" stays intact in item name
+        cleanLine = cleanLine.replace(/@\d+(?:\.\d+)?/, "").trim();
+      } else if (standaloneMatch) {
+        qty = 1;
+        price = parseFloat(standaloneMatch[1]) || 0;
+        cleanLine = cleanLine.replace(/(?:^|\s)@\d+(?:\.\d+)?/, "").trim();
       }
 
-      let itemName = sanitizePlainText(
-        cleanLine
-          .replace(/\b\d+(?:\.\d+)?\s*(?:kg|gm|g|ltr|l|ml|pkt|packet|pcs|pc|box|dozen|dz)\b/gi, "")
-          .replace(/[-:]+$/, "")
-          .trim(),
-        50
-      );
-
-      if (!itemName) itemName = sanitizePlainText(cleanLine, 50) || `Item ${idx + 1}`;
+      let itemName = sanitizePlainText(cleanLine.replace(/[-:]+$/, "").trim(), 50);
+      if (!itemName) itemName = `Item ${idx + 1}`;
 
       const matchedMaster = masterItems.find(m => m.name.toLowerCase() === itemName.toLowerCase());
-      if (!atMatch && matchedMaster) {
+      if (!attachedMatch && !standaloneMatch && matchedMaster) {
         price = matchedMaster.price || 0;
       }
 
@@ -2087,8 +2152,8 @@
         code: matchedMaster ? matchedMaster.code : "",
         name: itemName,
         price: price,
-        unit: matchedMaster ? matchedMaster.unit : "pcs",
-        qty: 1
+        unit: parsedUnit || (matchedMaster ? matchedMaster.unit : "pcs"),
+        qty: qty
       });
     });
 
@@ -2097,6 +2162,7 @@
     renderPosDrawer();
     persistLiveSession();
   }
+
 
   // Smart Voice Input: Automatically breaks spoken words into separate vertical lines
   function formatSpokenWordsToLines(spokenText) {
@@ -3005,15 +3071,42 @@
     renderSavedBills();
   }
 
-    function checkAdminPin() {
+      function checkAdminPin() {
     const savedPin = (settings.adminPin || "").trim();
-    if (!savedPin) return true; // Agar PIN set nahi hai toh seedha allow karein
-    const entered = prompt("4-Digit Admin PIN daalein:");
+    if (!savedPin) return true; // PIN set nahi hai toh seedha allow karein
+
+    const entered = prompt("4-Digit Admin PIN daalein (Ya bhool gaye hain toh 'FORGOT' likhein):");
     if (entered === null) return false;
+
     if (entered.trim() === savedPin) return true;
-    alert("Galat PIN! Access denied.");
+
+    // PIN Recovery via Saved Shop Name or Shop Phone/Address
+    if (entered.trim().toUpperCase() === "FORGOT") {
+      const shopName = (settings.shopName || "").trim().toLowerCase();
+      const shopSub = (settings.shopSub || "").trim().toLowerCase();
+
+      if (!shopName && !shopSub) {
+        alert("Recovery ke liye Shop Name set nahi tha. Pehle 'Export Backup' karein, phir browser data clear karke 'Import Backup' kar lein—PIN reset ho jayega.");
+        return false;
+      }
+
+      const verifyAns = prompt("PIN Reset karne ke liye apna saved 'Shop Name' ya 'Shop Phone' likhein:");
+      if (verifyAns && (verifyAns.trim().toLowerCase() === shopName || verifyAns.trim().toLowerCase() === shopSub)) {
+        settings.adminPin = "";
+        localStorage.setItem("sc_settings", JSON.stringify(settings));
+        if (document.getElementById("adminPinInp")) document.getElementById("adminPinInp").value = "";
+        alert("Identity Verified! Aapka purana Admin PIN hata diya gaya hai. Ab aap naya PIN set kar sakte hain.");
+        return true;
+      } else {
+        alert("Shop Name / Phone match nahi hua.");
+        return false;
+      }
+    }
+
+    alert("Galat PIN! Agar bhool gaye hain toh box mein FORGOT likhein.");
     return false;
   }
+
 
   function renderSavedBills() {
     const q = (document.getElementById("savedSearchInp").value || "").toLowerCase();
