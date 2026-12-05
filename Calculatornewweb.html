@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Legal, Privacy Policy & FAQ - HisabCalc Smart Calculator</title>
+  <meta name="description" content="Official Privacy Policy, Software Licence, Terms of Use, UPI QR Disclaimer, and Frequently Asked Questions (FAQ) for HisabCalc in English and Hindi." />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph Tags -->
+  <meta property="og:title" content="Legal & FAQ - HisabCalc Smart Calculator" />
+  <meta property="og:description" content="Privacy Policy, Terms of Use, and Bilingual FAQ (English & Hindi) for HisabCalc." />
+  <meta property="og:type" content="article" />
+
+  <!-- Structured Data: BreadcrumbList + WebPage + FAQPage Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Legal & FAQ - HisabCalc",
+        "description": "Privacy Policy, Terms of Use, Software Licence, and FAQ in English and Hindi for HisabCalc Smart Calculator.",
+        "inLanguage": ["en", "hi"]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home (Calculator)",
+            "item": "./index.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Legal & FAQ",
+            "item": "./legal-faq.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does HisabCalc work without internet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Standard calculations, EMI, SIP, Age, Currency Note Count, and Games work 100% offline. Restricted features require a 1-second online check once every 72 hours unless upgraded to Premium."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where are my Name, Photo, UPI ID, and Saved Calculations stored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Everything is stored privately inside your own device browser memory (localStorage). Nothing is uploaded to any external server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the Dual UPI QR feature work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can save a Primary UPI ID (UPI 1) and a Backup UPI ID (UPI 2) to generate instant payment QR codes and switch between banks with one tap."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #f4f6fa;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-green: #16a34a;
+      --accent-blue: #2563eb;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    body.dark-mode {
+      --bg-main: #0b1120;
+      --bg-card: #151f32;
+      --bg-soft: #1e293b;
+      --border-color: #293548;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 540px;
+      padding: 12px 14px 32px;
+    }
+
+    /* Sticky Header */
+    .header-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-main);
+      padding: 8px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    /* Breadcrumbs Bar */
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 7px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .breadcrumbs a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+
+    .breadcrumbs span.sep {
+      opacity: 0.6;
+    }
+
+    /* Section Tabs */
+    .section-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sec-tab {
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sec-tab.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    /* Cards & Accordions */
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-box h2 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-box p,
+    .card-box li {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .card-box ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .card-box li {
+      margin-bottom: 5px;
+    }
+
+    details.faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    details.faq-item summary {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent-blue);
+    }
+
+    details.faq-item[open] summary::after {
+      content: "−";
+    }
+
+    details.faq-item p {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Top Header -->
+    <div class="header-bar">
+      <a href="index.html" class="back-btn">← Calculator</a>
+
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btnEn" onclick="setLang('en')">English</button>
+        <button class="lang-btn" id="btnHi" onclick="setLang('hi')">हिंदी</button>
+      </div>
+    </div>
+
+    <!-- Breadcrumbs Navigation -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">🏠 Home</a>
+      <span class="sep">›</span>
+      <span id="crumbCurrent">Legal &amp; FAQ</span>
+    </nav>
+
+    <!-- Main Section Tabs -->
+    <div class="section-tabs">
+      <button class="sec-tab active" id="tabFaq" onclick="setSection('faq')">❓ FAQ / सवाल-जवाब</button>
+      <button class="sec-tab" id="tabLegal" onclick="setSection('legal')">⚖️ Legal &amp; Licence</button>
+    </div>
+
+    <!-- Dynamic Content Container -->
+    <div id="contentArea"></div>
+
+    <div class="footer-note">
+      HisabCalc v1.0 • Offline Smart Calculator &amp; Utility App
+    </div>
+  </div>
+
+  <script>
+    // Sync Dark Mode with main Calculator
+    if (localStorage.getItem("smart_calc_dark_mode") === "1") {
+      document.body.classList.add("dark-mode");
+    }
+
+    let currentLang = "en";
+    let currentSection = "faq";
+
+    const DATA = {
+      en: {
+        faq: [
+          {
+            q: "1. Does this calculator work without internet?",
+            a: "Yes. Standard calculations, EMI, SIP, Age, Currency Note Count, Saved History, and Games work 100% offline. Restricted tools (Save & UPI QR) need a 1-second online check once every 72 hours unless upgraded to the Premium version."
+          },
+          {
+            q: "2. Where are my Name, Photo, UPI ID, and Saved Calculations stored?",
+            a: "Everything is stored privately inside your own phone/browser memory (localStorage). We never upload your personal photo, contact number, UPI ID, or shop calculations to any external server."
+          },
+          {
+            q: "3. How does the Dual UPI QR feature work?",
+            a: "You can save a Primary UPI ID (UPI 1) and a Backup UPI ID (UPI 2) from the Three-Dot menu. When you tap the QR button, it generates an instant payment QR for the current total amount, and you can switch between UPI 1 and UPI 2 with one tap if one bank server is down."
+          },
+          {
+            q: "4. Why can I edit foreign currency rates manually?",
+            a: "Because the app works offline and different banks or money exchangers apply different conversion margins, you can set your exact rate for USD, CNY, AED, and RUB anytime."
+          },
+          {
+            q: "5. How do I install this as an app on my phone?",
+            a: "Open the Three-Dot menu (⋮) and tap 'Install as App', or use your browser's 'Add to Home screen' option. It will appear on your home screen like a native app."
+          }
+        ],
+        legal: [
+          {
+            title: "📜 Software Licence Agreement",
+            items: [
+              "Personal & Retail Licence: HisabCalc is licensed for personal, educational, and retail counter calculations.",
+              "Anti-Tamper & Copyright: Reverse engineering, unauthorized copying, or tampering with offline timer checks is prohibited.",
+              "Premium Upgrade: Users who purchase the Premium Fully Functional version receive unrestricted lifetime offline access."
+            ]
+          },
+          {
+            title: "🔒 Privacy Policy",
+            items: [
+              "Zero Cloud Tracking: Your profile name, contact number, profile photo, calculation history, and UPI IDs stay strictly on your device.",
+              "Camera Permission: Camera access is requested only when you manually tap the Flashlight/Torch button to turn on your device LED flash. No photos or videos are recorded.",
+              "QR Generation: Only standard UPI payment parameters (UPI ID, payee name, and amount) are encoded locally into the QR image."
+            ]
+          },
+          {
+            title: "⚖️ Terms of Use & Disclaimer",
+            items: [
+              "Users are responsible for verifying their saved UPI IDs before accepting customer payments.",
+              "EMI, SIP, and Currency conversions are mathematical estimates; please verify final figures with your bank before financial commitments."
+            ]
+          }
+        ]
+      },
+      hi: {
+        faq: [
+          {
+            q: "1. क्या यह कैलकुलेटर बिना इंटरनेट के चलता है?",
+            a: "जी हाँ। सभी सामान्य हिसाब-किताब, EMI, SIP, उम्र (Age), नोट गिनती, हिस्ट्री और गेम्स 100% ऑफलाइन चलते हैं। Save और UPI QR फीचर हर 72 घंटे में 1 सेकंड ऑनलाइन होने पर रिन्यू होते हैं (Premium वर्जन में कोई समय सीमा नहीं रहती)।"
+          },
+          {
+            q: "2. मेरा नाम, फोटो, UPI ID और सेव किया हुआ हिसाब कहाँ रहता है?",
+            a: "आपकी सारी जानकारी केवल आपके अपने फोन और ब्राउज़र की लोकल मेमोरी (localStorage) में सुरक्षित रहती है। आपका डेटा किसी बाहरी सर्वर पर नहीं भेजा जाता।"
+          },
+          {
+            q: "3. दो UPI ID (Primary और Backup) कैसे काम करते हैं?",
+            a: "आप Three-Dot मेन्यू में जाकर अपनी मुख्य UPI ID (UPI 1) और बैकअप UPI ID (UPI 2) सेव कर सकते हैं। बैंक सर्वर डाउन होने पर आप QR विंडो से एक टैप में दूसरी UPI चुन सकते हैं।"
+          },
+          {
+            q: "4. करेंसी रेट खुद एडिट करने का विकल्प क्यों दिया गया है?",
+            a: "क्योंकि यह ऐप ऑफलाइन काम करता है और हर बैंक या मनी-एक्सचेंजर का रेट थोड़ा अलग होता है, इसलिए आप USA ($), China (¥), Dubai (AED) और Russia (₽) का सही रेट खुद अपडेट कर सकते हैं।"
+          },
+          {
+            q: "5. इसे फोन में असली ऐप की तरह कैसे इंस्टॉल करें?",
+            a: "ऊपर बाईं तरफ Three-Dot (⋮) मेन्यू खोलें और 'Install as App' पर टैप करें, या Chrome ब्राउज़र के मेन्यू से 'Add to Home screen' चुनें।"
+          }
+        ],
+        legal: [
+          {
+            title: "📜 सॉफ्टवेयर लाइसेंस (Software Licence)",
+            items: [
+              "व्यक्तिगत और दुकान उपयोग: HisabCalc को दैनिक गणना और रिटेल दुकान के हिसाब के लिए लाइसेंस दिया गया है।",
+              "सुरक्षा एवं कॉपीराइट: ऐप के कोड की नकल करना या ऑफलाइन सुरक्षा टाइमर से छेड़छाड़ करना वर्जित है।",
+              "प्रीमियम वर्जन: 'Buy Premium' लेने पर सभी फीचर्स बिना किसी 72-घंटे की सीमा के आजीवन ऑफलाइन चलते हैं।"
+            ]
+          },
+          {
+            title: "🔒 गोपनीयता नीति (Privacy Policy)",
+            items: [
+              "संपूर्ण लोकल स्टोरेज: आपका नाम, नंबर, प्रोफाइल फोटो, हिसाब की हिस्ट्री और UPI ID सिर्फ आपके मोबाइल में सेव रहते हैं।",
+              "कैमरा परमिशन: कैमरा एक्सेस केवल तभी मांगा जाता है जब आप मोबाइल की टॉर्च (Flashlight) जलाने के लिए बटन दबाते हैं। कोई फोटो या वीडियो रिकॉर्ड नहीं होता।",
+              "पेमेंट सुरक्षा: UPI QR केवल पेमेंट लिंक दिखाता है; ऐप किसी भी बैंक खाते या पासवर्ड तक नहीं पहुँचता।"
+            ]
+          },
+          {
+            title: "⚖️ उपयोग की शर्तें (Terms of Use)",
+            items: [
+              "ग्राहक से पेमेंट लेने से पहले कृपया अपनी सेव की गई UPI ID और पेमेंट कन्फर्मेशन जरूर जांच लें।",
+              "EMI, SIP और विदेशी मुद्रा की गणना अनुमानित होती है; अंतिम वित्तीय निर्णय से पहले बैंक से पुष्टि करें।"
+            ]
+          }
+        ]
+      }
+    };
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnHi").classList.toggle("active", lang === "hi");
+      renderContent();
+    }
+
+    function setSection(sec) {
+      currentSection = sec;
+      document.getElementById("tabFaq").classList.toggle("active", sec === "faq");
+      document.getElementById("tabLegal").classList.toggle("active", sec === "legal");
+      document.getElementById("crumbCurrent").textContent = sec === "faq" ? "FAQ" : "Legal & Licence";
+      renderContent();
+    }
+
+    function renderContent() {
+      const container = document.getElementById("contentArea");
+      const block = DATA[currentLang];
+
+      if (currentSection === "faq") {
+        container.innerHTML = block.faq.map((item, idx) => `
+          <details class="faq-item" ${idx === 0 ? "open" : ""}>
+            <summary>${item.q}</summary>
+            <p>${item.a}</p>
+          </details>
+        `).join("");
+      } else {
+        container.innerHTML = block.legal.map(sec => `
+          <div class="card-box">
+            <h2>${sec.title}</h2>
+            <ul>
+              ${sec.items.map(li => `<li>${li}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("");
+      }
+    }
+
+    renderContent();
+  </script>
+</body>
+</html>
