@@ -1819,6 +1819,7 @@ function saveUpiId(openQrAfterSave) {
 }
 
 function handleQrClick() {
+  if (isFeatureBlocked("qr")) return;
   const savedUpi1 = localStorage.getItem("smart_calc_upi");
   if (!savedUpi1) openUpiModal(true);
   else showQrWindow(activeUpiSlot);
@@ -1881,6 +1882,7 @@ function showQrWindow(slot = 1) {
 
     // --- Save Button & Saved Calculations Section ---
     function openSavePrompt() {
+      if (isFeatureBlocked("save")) return;
       const expr = escapeHTML(exprDisplay.textContent.trim() || resultDisplay.textContent.trim());
       const total = escapeHTML(resultDisplay.textContent.trim());
       openModal("📌 Save This Calculation", `
@@ -1911,6 +1913,7 @@ function showQrWindow(slot = 1) {
 
     function openSavedModal() {
       threeDotMenu.classList.remove("open");
+      if (isFeatureBlocked("save")) return;
       if (savedCalcs.length === 0) {
         openModal("📌 Saved Calculations", "<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi calculation save nahi hai. Keypad ke upar 'Save' button dabakar save karein.</p>");
         return;
@@ -2562,6 +2565,139 @@ async function toggleTorch() {
     if (localStorage.getItem("smart_calc_clock_hide") === "1") {
       document.getElementById("clockWatermark").classList.add("hidden");
     }
+// --- Modular 72-Hour Offline Feature Lock & Anti-Tampering ---
+const OFFLINE_TIMER_CONFIG = {
+  hours: 72,       // <-- Yahan se ghante badal sakte hain (e.g., 24, 48, 72, ya test ke liye 0.01)
+  minutes: 0       // <-- Extra minutes agar set karne hon
+};
+
+// Future mein jis bhi feature ko lock karna ho, uska naam yahan likhein:
+const RESTRICTED_FEATURES = ["qr", "save"];
+
+(function initModularWatchdog() {
+  const MAX_OFFLINE_MS = (OFFLINE_TIMER_CONFIG.hours * 60 * 60 * 1000) + (OFFLINE_TIMER_CONFIG.minutes * 60 * 1000);
+  const STORAGE_KEY = "sc_wd_state_v2";
+  const SECRET_SALT = "HC_9821_GUARD_KEY";
+
+  function makeSignature(lastOnline, maxSeen) {
+    const raw = `${lastOnline}|${maxSeen}|${SECRET_SALT}`;
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    return hash.toString(36);
+  }
+
+  function saveState(lastOnline, maxSeen) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      o: lastOnline,
+      m: maxSeen,
+      s: makeSignature(lastOnline, maxSeen)
+    }));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data.o !== "number" || typeof data.m !== "number") return "TAMPERED";
+      if (makeSignature(data.o, data.m) !== data.s) return "TAMPERED";
+      return data;
+    } catch {
+      return "TAMPERED";
+    }
+  }
+
+  // Check karta hai ki abhi offline limit bachi hai ya nahi
+  window.isOfflinePeriodExpired = function () {
+    const now = Date.now();
+    const state = loadState();
+
+    if (state === "TAMPERED") return "Security alert: Storage ya clock tamper hua hai.";
+    if (!state) {
+      saveState(now, now);
+      return false;
+    }
+    if (now + 300000 < state.m) {
+      return "Date/Time peeche ki gayi hai. Sahi date set karke 1 sec internet on karein.";
+    }
+
+    saveState(state.o, Math.max(state.m, now));
+
+    if (now - state.o > MAX_OFFLINE_MS) {
+      return `${OFFLINE_TIMER_CONFIG.hours} ghante offline poore ho gaye hain. Is feature ke liye 1 second internet on karein.`;
+    }
+    return false;
+  };
+
+  // Kisi bhi button/feature ko lock check karne ka single function
+  window.isFeatureBlocked = function (featureKey) {
+    if (!RESTRICTED_FEATURES.includes(featureKey)) return false;
+
+    const expiredReason = window.isOfflinePeriodExpired();
+    if (!expiredReason) return false;
+
+    // Agar block hai to chhota popup dikhayein (Calculator chalta rahega)
+    openModal("🔒 Feature Offline Locked", `
+      <div class="info-note" style="border-color:#fca5a5; background:#fef2f2; color:#991b1b;">
+        ${escapeHTML(expiredReason)}
+      </div>
+      <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">
+        Normal calculator aur baki tools bina internet ke chalte rahenge. <b>Save</b> aur <b>UPI QR</b> dobara chalu karne ke liye bas 1 second internet on karke neeche button dabayein.
+      </p>
+      <button class="action-btn" style="background:#16a34a;" onclick="window._verifyWatchdogOnline()">
+        🌐 Verify Online (1 Sec) & Unlock
+      </button>
+    `);
+    return true;
+  };
+
+  async function pingServerOneSecond() {
+    if (!navigator.onLine) return false;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      await fetch("./manifest.json?ping=" + Date.now(), {
+        method: "HEAD",
+        cache: "no-store",
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      const now = Date.now();
+      saveState(now, now);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  window._verifyWatchdogOnline = async function () {
+    const ok = await pingServerOneSecond();
+    if (ok) {
+      closeModal();
+      showToast("Verified! Agle 72 ghante ke liye features ON ✅");
+    } else {
+      showToast("Internet connection nahi mila!");
+    }
+  };
+
+  // Jaise hi 1 second ke liye internet aaye, chupchap timer reset ho jaye
+  window.addEventListener("online", pingServerOneSecond);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pingServerOneSecond();
+  });
+
+  // Startup check
+  pingServerOneSecond().then((ok) => {
+    if (!ok && !loadState()) {
+      const now = Date.now();
+      saveState(now, now);
+    }
+  });
+})();
+
 
     // Register Service Worker for Offline PWA
     if ("serviceWorker" in navigator) {
