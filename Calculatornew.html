@@ -949,6 +949,67 @@
       text-align: center;
       max-width: 90%;
     }
+    /* Expandable Quick Drawer */
+.quick-drawer {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  animation: slideDownFade 0.16s ease;
+}
+
+.quick-drawer.open {
+  display: grid;
+}
+
+@keyframes slideDownFade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quick-pill-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-soft);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.quick-pill-btn.sound-on {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.quick-pill-btn.sound-off {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.quick-pill-btn.torch-on {
+  background: #fef08a;
+  color: #854d0e;
+  border-color: #facc15;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
+}
+
   </style>
 </head>
 <body>
@@ -956,26 +1017,26 @@
     <!-- Top Bar: Menu + Tools + Sound + Dark Mode | Name & Number | Glowing Avatar -->
     <div class="top-bar">
       <div class="top-left">
-        <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5" r="2.3"/>
-            <circle cx="12" cy="12" r="2.3"/>
-            <circle cx="12" cy="19" r="2.3"/>
-          </svg>
-        </button>
+  <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="5" r="2.3"/>
+      <circle cx="12" cy="12" r="2.3"/>
+      <circle cx="12" cy="19" r="2.3"/>
+    </svg>
+  </button>
 
-        <button class="icon-btn" id="toolsGridBtn" title="More Calculators" aria-label="More Calculators">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-          </svg>
-        </button>
+  <button class="icon-btn" id="toolsGridBtn" title="More Calculators" aria-label="More Calculators">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+  </button>
 
-        <button class="icon-btn sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()" title="Key Sound On/Off">🔊</button>
-        <button class="icon-btn" id="darkModeBtn" onclick="toggleDarkMode()" title="Dark / Light Mode">🌙</button>
-      </div>
+  <!-- Single Expandable Quick-Controls Button -->
+  <button class="icon-btn" id="quickToolsBtn" onclick="toggleQuickDrawer(event)" title="Quick Controls">🎛️</button>
+</div>
 
       <div class="user-center" onclick="openProfileModal()" title="Tap to edit profile">
         <div class="user-name" id="headerUserName">Tap to Add Name</div>
@@ -984,6 +1045,18 @@
 
       <div class="avatar-wrap" id="avatarContainer" onclick="openProfileModal()" title="Profile Photo / Logo"></div>
     </div>
+<!-- Expandable Quick Controls Bar (Sound, Dark Mode, Torch) -->
+<div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
+  <button class="quick-pill-btn sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()">
+    <span>🔊</span><small>Sound</small>
+  </button>
+  <button class="quick-pill-btn" id="darkModeBtn" onclick="toggleDarkMode()">
+    <span>🌙</span><small>Theme</small>
+  </button>
+  <button class="quick-pill-btn" id="torchBtn" onclick="toggleTorch()">
+    <span>🔦</span><small>Torch</small>
+  </button>
+</div>
 
     <!-- Three Dot Dropdown -->
     <div class="dropdown-menu" id="threeDotMenu">
@@ -1219,33 +1292,49 @@
     }
 
     // --- Dark Mode Toggle ---
-    function initDarkMode() {
-      const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
-      document.body.classList.toggle("dark-mode", isDark);
-      document.getElementById("darkModeBtn").textContent = isDark ? "☀️" : "🌙";
-    }
+    function toggleQuickDrawer(e) {
+  if (e) e.stopPropagation();
+  threeDotMenu.classList.remove("open");
+  document.getElementById("quickDrawer").classList.toggle("open");
+}
 
-    function toggleDarkMode() {
-      threeDotMenu.classList.remove("open");
-      const isDark = document.body.classList.toggle("dark-mode");
-      localStorage.setItem("smart_calc_dark_mode", isDark ? "1" : "0");
-      document.getElementById("darkModeBtn").textContent = isDark ? "☀️" : "🌙";
-      showToast(isDark ? "Dark Mode ON" : "Light Mode ON");
-    }
+// Bahar kahin tap karne par drawer aur menu dono band hon
+document.addEventListener("click", () => {
+  threeDotMenu.classList.remove("open");
+  const qd = document.getElementById("quickDrawer");
+  if (qd) qd.classList.remove("open");
+});
 
-    // --- Mute / Unmute Switch for Key Presses ---
-    function updateKeySoundBtnUI() {
-      const btn = document.getElementById("keySoundToggleBtn");
-      if (isKeySoundOn) {
-        btn.textContent = "🔊";
-        btn.classList.add("sound-on");
-        btn.classList.remove("sound-off");
-      } else {
-        btn.textContent = "🔇";
-        btn.classList.add("sound-off");
-        btn.classList.remove("sound-on");
-      }
-    }
+function updateKeySoundBtnUI() {
+  const btn = document.getElementById("keySoundToggleBtn");
+  if (!btn) return;
+  if (isKeySoundOn) {
+    btn.innerHTML = "<span>🔊</span><small>Unmute</small>";
+    btn.classList.add("sound-on");
+    btn.classList.remove("sound-off");
+  } else {
+    btn.innerHTML = "<span>🔇</span><small>Muted</small>";
+    btn.classList.add("sound-off");
+    btn.classList.remove("sound-on");
+  }
+}
+
+function initDarkMode() {
+  const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
+  document.body.classList.toggle("dark-mode", isDark);
+  const btn = document.getElementById("darkModeBtn");
+  if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
+}
+
+function toggleDarkMode() {
+  threeDotMenu.classList.remove("open");
+  const isDark = document.body.classList.toggle("dark-mode");
+  localStorage.setItem("smart_calc_dark_mode", isDark ? "1" : "0");
+  const btn = document.getElementById("darkModeBtn");
+  if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
+  showToast(isDark ? "Dark Mode ON" : "Light Mode ON");
+}
+
 
     function toggleKeySound() {
       isKeySoundOn = !isKeySoundOn;
@@ -2314,6 +2403,56 @@
         Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
       `;
     }
+// --- Mobile Flashlight / Torch Control ---
+let torchStream = null;
+let isTorchOn = false;
+
+async function toggleTorch() {
+  const btn = document.getElementById("torchBtn");
+
+  // Agar pehle se ON hai to OFF karein
+  if (isTorchOn && torchStream) {
+    torchStream.getTracks().forEach(track => track.stop());
+    torchStream = null;
+    isTorchOn = false;
+    btn.classList.remove("torch-on");
+    showToast("Torch OFF");
+    return;
+  }
+
+  // Torch ON karne ki koshish
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast("Is browser mein Torch support nahi hai");
+      return;
+    }
+
+    torchStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }
+    });
+
+    const track = torchStream.getVideoTracks()[0];
+    const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+
+    if (!capabilities.torch) {
+      track.stop();
+      torchStream = null;
+      showToast("Phone flash access available nahi hai");
+      return;
+    }
+
+    await track.applyConstraints({ advanced: [{ torch: true }] });
+    isTorchOn = true;
+    btn.classList.add("torch-on");
+    showToast("Torch ON 🔦");
+  } catch (err) {
+    if (torchStream) {
+      torchStream.getTracks().forEach(t => t.stop());
+      torchStream = null;
+    }
+    showToast("Camera permission dein ya HTTPS par chalayein");
+  }
+}
 
     // Initialize App
     initDarkMode();
