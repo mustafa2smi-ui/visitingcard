@@ -77,6 +77,11 @@
       -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
     body {
       background: var(--bg-main);
@@ -265,15 +270,18 @@
     }
 
     .expr-line {
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      word-break: break-all;
-      overflow-y: auto;
-      max-height: 75px;
-      line-height: 1.25;
-      margin-bottom: 6px;
-    }
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  word-break: normal;
+  overflow-wrap: break-word;
+  overflow-y: auto;
+  max-height: 82px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+  transition: font-size 0.12s ease;
+}
+
 
     .result-line {
       font-size: 44px;
@@ -1377,6 +1385,11 @@ function toggleDarkMode() {
       localStorage.setItem("smart_calc_last_expr", expression);
       localStorage.setItem("smart_calc_last_res", resultDisplay.textContent);
     }
+let _sessionSaveTimer = null;
+function debouncedSaveSession() {
+  clearTimeout(_sessionSaveTimer);
+  _sessionSaveTimer = setTimeout(saveLastSession, 300);
+}
 
     function restoreLastSession() {
       const lastExpr = localStorage.getItem("smart_calc_last_expr") || "";
@@ -1598,42 +1611,63 @@ function toggleDarkMode() {
       updateDisplay();
     }
 
-    function evaluateExpression(raw) {
-      if (!raw) return "";
-      try {
-        let formatted = raw
-          .replace(/×/g, "*")
-          .replace(/÷/g, "/");
+    function formatCalculatorNumber(num) {
+  if (!isFinite(num)) return "Infinity";
+  if (Math.abs(num) >= 1e15 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
+    return num.toExponential(6).replace(/\.?0+e/, "e");
+  }
+  return Number(num.toFixed(6)).toString();
+}
 
-        formatted = formatted.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, "($1 $2 ($1 * $3 / 100))");
-        formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+function evaluateExpression(raw) {
+  if (!raw) return "";
+  try {
+    let formatted = raw
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/");
 
-        formatted = formatted
-          .replace(/π/g, "Math.PI")
-          .replace(/\be\b/g, "Math.E")
-          .replace(/√\(/g, "Math.sqrt(")
-          .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
-          .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
-          .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
-          .replace(/log\(/g, "Math.log10(")
-          .replace(/\^/g, "**");
+    formatted = formatted.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, "($1 $2 ($1 * $3 / 100))");
+    formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
 
-        const openCount = (formatted.match(/\(/g) || []).length;
-        const closeCount = (formatted.match(/\)/g) || []).length;
-        if (openCount > closeCount) {
-          formatted += ")".repeat(openCount - closeCount);
-        }
+    formatted = formatted
+      .replace(/π/g, "Math.PI")
+      .replace(/\be\b/g, "Math.E")
+      .replace(/√\(/g, "Math.sqrt(")
+      .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
+      .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
+      .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
+      .replace(/log\(/g, "Math.log10(")
+      .replace(/\^/g, "**");
 
-        const val = Function('"use strict";return (' + formatted + ')')();
-        if (typeof val === "number" && isFinite(val)) {
-          return Number(val.toFixed(6)).toString();
-        }
-        return "";
-      } catch {
-        return "";
-      }
+    const openCount = (formatted.match(/\(/g) || []).length;
+    const closeCount = (formatted.match(/\)/g) || []).length;
+    if (openCount > closeCount) {
+      formatted += ")".repeat(openCount - closeCount);
     }
 
+    const val = Function('"use strict";return (' + formatted + ')')();
+    if (typeof val === "number") {
+      if (isNaN(val)) return "Error";
+      return formatCalculatorNumber(val);
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+
+function adjustExpressionZoomAndScroll() {
+  const len = expression.length;
+  if (len > 65) {
+    exprDisplay.style.fontSize = "13.5px";
+  } else if (len > 32) {
+    exprDisplay.style.fontSize = "16.5px";
+  } else {
+    exprDisplay.style.fontSize = "22px";
+  }
+  // Hamesha sabse neeche wali nayi line par auto-scroll karein
+  exprDisplay.scrollTop = exprDisplay.scrollHeight;
+}
     function getCurrentTotalNumber() {
       const txt = resultDisplay.textContent.replace(/,/g, "");
       const num = parseFloat(txt);
@@ -1681,37 +1715,48 @@ function toggleDarkMode() {
     }
 
     function updateDisplay() {
-      exprDisplay.textContent = expression;
-      if (!expression) {
-        resultDisplay.textContent = "0";
-        updateCurrencyStrip(0);
-        saveLastSession();
-        return;
-      }
-      const live = evaluateExpression(expression);
-      if (live !== "") {
-        resultDisplay.textContent = live;
-        updateCurrencyStrip(parseFloat(live));
-      }
-      saveLastSession();
-    }
+  // Operators ke baad thin space (\u200B) dene se number beech mein (5 aur 0) nahi tootega
+  exprDisplay.textContent = expression.replace(/([+\-×÷])/g, "$1\u200B");
+  adjustExpressionZoomAndScroll();
 
-    function calculateFinal() {
-      const res = evaluateExpression(expression);
-      if (res !== "") {
-        pushUndo();
-        const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-        calcHistory.unshift({ expr: sanitizeText(expression, 100), res: sanitizeText(res, 40), time: nowTime });
-        if (calcHistory.length > 50) calcHistory.pop();
-        localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
-        exprDisplay.textContent = expression;
-        resultDisplay.textContent = res;
-        updateCurrencyStrip(parseFloat(res));
-        expression = res;
-        saveLastSession();
-      }
-    }
+  if (!expression) {
+    resultDisplay.textContent = "0";
+    updateCurrencyStrip(0);
+    debouncedSaveSession();
+    return;
+  }
+  const live = evaluateExpression(expression);
+  if (live === "Infinity" || live === "Error") {
+    resultDisplay.textContent = live === "Infinity" ? "Infinity (Too Large)" : "Error";
+    updateCurrencyStrip(0);
+  } else if (live !== "") {
+    resultDisplay.textContent = live;
+    updateCurrencyStrip(parseFloat(live));
+  }
+  debouncedSaveSession();
+}
 
+function calculateFinal() {
+  const res = evaluateExpression(expression);
+  if (res === "Infinity" || res === "Error") {
+    resultDisplay.textContent = res === "Infinity" ? "Infinity (Too Large)" : "Error";
+    showToast("Number limit se zyada bada hai!");
+    return;
+  }
+  if (res !== "") {
+    pushUndo();
+    const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    calcHistory.unshift({ expr: sanitizeText(expression, 120), res: sanitizeText(res, 40), time: nowTime });
+    if (calcHistory.length > 50) calcHistory.pop();
+    localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
+    exprDisplay.textContent = expression.replace(/([+\-×÷])/g, "$1\u200B");
+    resultDisplay.textContent = res;
+    updateCurrencyStrip(parseFloat(res));
+    expression = res;
+    adjustExpressionZoomAndScroll();
+    saveLastSession();
+  }
+}
     function toggleScientific() {
       threeDotMenu.classList.remove("open");
       document.getElementById("sciPanel").classList.toggle("active");
@@ -2482,7 +2527,7 @@ function openAboutLicenseModal() {
     </div>
   `);
 }
-
+/*
 // --- Buy Premium Fully Functional App Popup ---
 function openBuyPremiumModal() {
   threeDotMenu.classList.remove("open");
@@ -2498,6 +2543,34 @@ function openBuyPremiumModal() {
     </div>
     <div class="btn-row" style="margin-top:12px;">
       <button class="action-btn" style="background:#16a34a;" onclick="window.location.href='mailto:imadigitalplus@gmail.com?subject=Buy%20HisabCalc%20Premium%20App'">✉️ Request via Email</button>
+      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+*/
+    function openBuyPremiumModal() {
+  threeDotMenu.classList.remove("open");
+  // Yahan apna asli Play Store ya Website link daalein:
+  const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.hisabcalc.pro";
+  const PREMIUM_WEB_URL = "https://your-premium-website.com";
+
+  openModal("👑 Premium Fully Functional App", `
+    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
+      <strong>Lifetime Unrestricted Access:</strong><br/>
+      Bina kisi 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab &amp; Ad-Free Experience) hamesha ke liye paayein!
+    </div>
+    <div class="result-card" style="margin-top:0; font-size:13.5px;">
+      ✅ <strong>100% Lifetime Offline:</strong> Kabhi internet verification ki zaroorat nahi.<br/>
+      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
+      ✅ <strong>Fast &amp; Ad-Free:</strong> Bina kisi rukawat ke.
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+      <button class="action-btn" style="background:#16a34a;" onclick="window.open('${PLAY_STORE_URL}', '_blank')">
+        ▶️ Get it on Google Play Store
+      </button>
+      <button class="action-btn" style="background:#2563eb;" onclick="window.open('${PREMIUM_WEB_URL}', '_blank')">
+        🌐 Open Premium Web Version
+      </button>
       <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
     </div>
   `);
