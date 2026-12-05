@@ -236,6 +236,21 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       border: 1px solid var(--border-color);
       position: relative;
     }
+.expr-count-badge {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 3;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 20px;
+  display: none;
+  pointer-events: none;
+}
 
     .clock-watermark {
       position: absolute;
@@ -1104,7 +1119,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
         </svg>
         <div class="watermark-date" id="watermarkDate"></div>
       </div>
-
+<div class="expr-count-badge" id="exprCountBadge">Count: 0</div>
       <div class="expr-line" id="exprDisplay"></div>
       <div class="result-line" id="resultDisplay">0</div>
     </div>
@@ -1602,6 +1617,7 @@ function debouncedSaveSession() {
       resultDisplay.textContent = "0";
       updateCurrencyStrip(0);
       saveLastSession();
+      updateExprCount();
     }
 
     function backspace() {
@@ -1713,8 +1729,22 @@ function adjustExpressionZoomAndScroll() {
       closeModal();
       showToast("Currency rates updated!");
     }
+function updateExprCount() {
+  const badge = document.getElementById("exprCountBadge");
+  if (!badge) return;
+  // Agar shuru mein minus (-50) laga ho to use chhodkar baaki operators (+, -, ×, ÷) ginega
+  const cleanExpr = expression.replace(/^-/, "");
+  const count = (cleanExpr.match(/[+\-×÷]/g) || []).length;
+  if (count > 0) {
+    badge.textContent = "Count: " + count;
+    badge.style.display = "block";
+  } else {
+    badge.style.display = "none";
+  }
+}
 
     function updateDisplay() {
+      updateExprCount();
   // Operators ke baad thin space (\u200B) dene se number beech mein (5 aur 0) nahi tootega
   exprDisplay.textContent = expression.replace(/([+\-×÷])/g, "$1\u200B");
   adjustExpressionZoomAndScroll();
@@ -1753,6 +1783,7 @@ function calculateFinal() {
     resultDisplay.textContent = res;
     updateCurrencyStrip(parseFloat(res));
     expression = res;
+    updateExprCount();
     adjustExpressionZoomAndScroll();
     saveLastSession();
   }
