@@ -3,20 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smart Calculator</title>
+  <title>Smart Calculator - All-in-One Offline Calculator, Currency & UPI QR</title>
+  <meta name="description" content="Fast, lightweight offline Smart Calculator with Dark Mode, live 4-country currency converter, UPI QR generator, EMI, SIP, Age, Note Counter, and Balloon Pattern Game." />
+  <meta name="keywords" content="Smart Calculator, Offline Calculator PWA, UPI QR Calculator, Currency Converter, EMI SIP Calculator, Balloon Pattern Game" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Open Graph / Social Sharing Tags -->
+  <meta property="og:title" content="Smart Calculator - Offline Calculator & UPI QR Tool" />
+  <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and 3-level balloon game." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_IN" />
+
+  <!-- Structured Data (JSON-LD Schema) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Smart Calculator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android, iOS, Web",
+    "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and brain-training balloon pattern game.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "INR"
+    }
+  }
+  </script>
+
   <style>
     :root {
       --bg-main: #f4f6fa;
       --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --border-color: #e2e8f0;
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --btn-num: #ffffff;
+      --btn-num-active: #f1f5f9;
       --btn-op: #e8eef7;
       --btn-op-text: #1d4ed8;
+      --btn-clear-bg: #fee2e2;
+      --btn-clear-text: #dc2626;
       --btn-green: #16a34a;
       --btn-green-active: #15803d;
+      --clock-stroke: #0f172a;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --radius-btn: 16px;
+    }
+
+    body.dark-mode {
+      --bg-main: #0b1120;
+      --bg-card: #151f32;
+      --bg-soft: #1e293b;
+      --border-color: #293548;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --btn-num: #151f32;
+      --btn-num-active: #1e293b;
+      --btn-op: #1e2d4a;
+      --btn-op-text: #60a5fa;
+      --btn-clear-bg: #3f1d24;
+      --btn-clear-text: #f87171;
+      --btn-green: #16a34a;
+      --btn-green-active: #15803d;
+      --clock-stroke: #e2e8f0;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -34,6 +87,7 @@
       display: flex;
       justify-content: center;
       overflow: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .app-container {
@@ -53,31 +107,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      min-height: 46px;
+      gap: 5px;
+      min-height: 44px;
       margin-bottom: 6px;
     }
 
     .top-left {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border: none;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border-color);
       background: var(--bg-card);
-      border-radius: 11px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       color: var(--text-primary);
       box-shadow: var(--shadow-sm);
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .icon-btn:active {
@@ -87,11 +141,13 @@
     .icon-btn.sound-on {
       background: #dcfce7;
       color: #166534;
+      border-color: #86efac;
     }
 
     .icon-btn.sound-off {
       background: #fee2e2;
       color: #b91c1c;
+      border-color: #fca5a5;
     }
 
     .user-center {
@@ -103,9 +159,9 @@
     }
 
     .user-name {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
-      background: linear-gradient(90deg, #6d28d9, #db2777, #d97706);
+      background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       white-space: nowrap;
@@ -124,12 +180,12 @@
     }
 
     .avatar-wrap {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      padding: 2.5px;
+      padding: 2px;
       background: conic-gradient(from 0deg, #8b5cf6, #ec4899, #f59e0b, #10b981, #8b5cf6);
-      box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
       cursor: pointer;
       flex-shrink: 0;
       display: flex;
@@ -142,7 +198,7 @@
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      background: #ffffff;
+      background: var(--bg-card);
       display: block;
     }
 
@@ -152,7 +208,7 @@
       border-radius: 50%;
       background: linear-gradient(135deg, #ede9fe, #fce7f3);
       color: #5b21b6;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -163,7 +219,7 @@
     /* Large Display Screen + Analog Wall Clock Watermark */
     .display-box {
       flex: 1;
-      min-height: 145px;
+      min-height: 140px;
       background: var(--bg-card);
       border-radius: 22px;
       padding: 14px 16px;
@@ -174,7 +230,7 @@
       justify-content: flex-end;
       align-items: flex-end;
       overflow: hidden;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border-color);
       position: relative;
     }
 
@@ -186,7 +242,7 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      opacity: 0.15;
+      opacity: 0.14;
       z-index: 1;
     }
 
@@ -197,7 +253,7 @@
     .watermark-date {
       font-size: 12px;
       font-weight: 800;
-      color: #1e293b;
+      color: var(--text-primary);
       margin-top: 3px;
       letter-spacing: 0.4px;
     }
@@ -211,9 +267,9 @@
     }
 
     .expr-line {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
-      color: #334155;
+      color: var(--text-secondary);
       word-break: break-all;
       overflow-y: auto;
       max-height: 75px;
@@ -224,14 +280,13 @@
     .result-line {
       font-size: 44px;
       font-weight: 800;
-      color: #020617;
+      color: var(--text-primary);
       white-space: nowrap;
       overflow-x: auto;
       line-height: 1.12;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    /* Live 4-Country Currency Bar (Locked Width + Internal Horizontal Scroll) */
+    /* Live 4-Country Currency Bar */
     .currency-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -243,8 +298,8 @@
 
     .curr-pill {
       min-width: 0;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 4px 5px;
       text-align: center;
@@ -254,7 +309,7 @@
     .curr-label {
       font-size: 10px;
       font-weight: 700;
-      color: #64748b;
+      color: var(--text-secondary);
       display: block;
       white-space: nowrap;
     }
@@ -262,7 +317,7 @@
     .curr-val {
       font-size: 11.5px;
       font-weight: 800;
-      color: #0f172a;
+      color: var(--text-primary);
       display: block;
       white-space: nowrap;
       overflow-x: auto;
@@ -289,8 +344,8 @@
       height: 34px;
       border: none;
       border-radius: 10px;
-      background: #e0e7ff;
-      color: #1e3a8a;
+      background: var(--btn-op);
+      color: var(--btn-op-text);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -332,6 +387,14 @@
     .pastel-green  { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
     .pastel-slate  { background: #e2e8f0; color: #1e293b; border-color: #cbd5e1; }
 
+    body.dark-mode .pastel-violet { background: #2e1065; color: #e9d5ff; border-color: #4c1d95; }
+    body.dark-mode .pastel-blue   { background: #0c4a6e; color: #bae6fd; border-color: #0369a1; }
+    body.dark-mode .pastel-pink   { background: #500724; color: #fbcfe8; border-color: #831843; }
+    body.dark-mode .pastel-amber  { background: #451a03; color: #fde68a; border-color: #78350f; }
+    body.dark-mode .pastel-rose   { background: #4c0519; color: #fecdd3; border-color: #881337; }
+    body.dark-mode .pastel-green  { background: #052e16; color: #bbf7d0; border-color: #14532d; }
+    body.dark-mode .pastel-slate  { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+
     /* Main Keypad */
     .keypad {
       display: grid;
@@ -341,7 +404,7 @@
 
     .key-btn {
       height: 54px;
-      border: none;
+      border: 1px solid var(--border-color);
       border-radius: var(--radius-btn);
       background: var(--btn-num);
       color: var(--text-primary);
@@ -357,7 +420,7 @@
 
     .key-btn:active {
       transform: scale(0.95);
-      background: #f1f5f9;
+      background: var(--btn-num-active);
     }
 
     .key-op {
@@ -367,14 +430,15 @@
     }
 
     .key-clear {
-      background: #fee2e2;
-      color: #dc2626;
+      background: var(--btn-clear-bg);
+      color: var(--btn-clear-text);
       font-size: 19px;
     }
 
     .key-equal {
       background: var(--btn-green);
       color: #ffffff;
+      border: none;
       font-size: 28px;
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     }
@@ -386,16 +450,16 @@
     /* Dropdown Menu */
     .dropdown-menu {
       position: absolute;
-      top: 52px;
+      top: 50px;
       left: 12px;
       background: var(--bg-card);
       border-radius: 16px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
       padding: 6px;
-      width: 220px;
+      width: 225px;
       display: none;
       z-index: 60;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border-color);
     }
 
     .dropdown-menu.open {
@@ -416,14 +480,14 @@
     }
 
     .menu-item:hover {
-      background: #f1f5f9;
+      background: var(--bg-soft);
     }
 
     /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.6);
       display: none;
       align-items: center;
       justify-content: center;
@@ -438,12 +502,14 @@
     .modal-card {
       width: 100%;
       max-width: 410px;
-      background: #ffffff;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
       border-radius: 22px;
       padding: 18px;
-      max-height: 86dvh;
+      max-height: 88dvh;
       overflow-y: auto;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
     }
 
     .modal-card.qr-red-border {
@@ -464,7 +530,8 @@
 
     .close-btn {
       border: none;
-      background: #f1f5f9;
+      background: var(--bg-soft);
+      color: var(--text-primary);
       width: 32px;
       height: 32px;
       border-radius: 50%;
@@ -480,8 +547,8 @@
     }
 
     .tool-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 14px 8px;
       text-align: center;
@@ -500,10 +567,13 @@
       margin-bottom: 4px;
     }
 
-    .form-group input {
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid #cbd5e1;
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
       border-radius: 11px;
       font-size: 15px;
     }
@@ -535,8 +605,8 @@
 
     .result-card {
       margin-top: 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
       padding: 11px 12px;
       border-radius: 12px;
       font-size: 14px;
@@ -548,8 +618,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
       padding: 10px 12px;
       border-radius: 12px;
       margin-top: 8px;
@@ -584,6 +654,12 @@
       margin-bottom: 10px;
     }
 
+    body.dark-mode .info-note {
+      background: #172554;
+      border-color: #1e40af;
+      color: #bfdbfe;
+    }
+
     .note-row {
       display: flex;
       align-items: center;
@@ -593,10 +669,10 @@
     }
 
     .note-row span { width: 70px; font-weight: 700; font-size: 14px; }
-    .note-row input { width: 85px; padding: 7px; border: 1px solid #cbd5e1; border-radius: 9px; text-align: center; }
+    .note-row input { width: 85px; padding: 7px; background: var(--bg-soft); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 9px; text-align: center; }
     .note-row strong { width: 90px; text-align: right; font-size: 14px; }
 
-    /* Game Switcher & Games */
+    /* Game Switcher & 3-Level Balloon Pattern Draw Game */
     .game-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -607,18 +683,85 @@
     .game-tab-btn {
       padding: 9px;
       border-radius: 11px;
-      border: 1px solid #cbd5e1;
-      background: #f1f5f9;
-      font-size: 13px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      color: #334155;
+      color: var(--text-secondary);
     }
 
     .game-tab-btn.active {
       background: #2563eb;
       color: #ffffff;
       border-color: #2563eb;
+    }
+
+    .level-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lvl-btn {
+      padding: 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lvl-btn.active {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+    }
+
+    .balloon-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 12px;
+      background: var(--bg-soft);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      margin-top: 8px;
+    }
+
+    .balloon-cell {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid #93c5fd;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #60a5fa 65%, #2563eb);
+      box-shadow: 0 3px 6px rgba(37, 99, 235, 0.25);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    /* Hint glow for target pattern on Level 1 & 2 */
+    .balloon-cell.hint-target {
+      border: 2.5px dashed #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Correctly popped pattern balloon -> GREEN */
+    .balloon-cell.pop-green {
+      transform: scale(0.86);
+      background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e 65%, #15803d);
+      border-color: #16a34a;
+      box-shadow: 0 0 10px rgba(22, 163, 74, 0.5);
+    }
+
+    /* Wrongly popped balloon -> RED */
+    .balloon-cell.pop-red {
+      transform: scale(0.82);
+      background: radial-gradient(circle at 30% 30%, #fecaca, #ef4444 65%, #b91c1c);
+      border-color: #dc2626;
+      box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
     }
 
     .best-scores-box {
@@ -646,13 +789,12 @@
     .tap-num-btn {
       height: 54px;
       border-radius: 14px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
       font-size: 20px;
       font-weight: 800;
-      color: #0f172a;
+      color: var(--text-primary);
       cursor: pointer;
-      transition: all 0.12s ease;
     }
 
     .tap-num-btn.done {
@@ -665,35 +807,6 @@
     .tap-num-btn.wrong {
       background: #fee2e2;
       border-color: #fca5a5;
-    }
-
-    /* Stress-Free Bubble Pop Grid */
-    .bubble-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      padding: 10px;
-      background: #f0f9ff;
-      border-radius: 16px;
-      border: 1px solid #bae6fd;
-      margin-top: 8px;
-    }
-
-    .bubble-btn {
-      aspect-ratio: 1;
-      border-radius: 50%;
-      border: none;
-      background: radial-gradient(circle at 30% 30%, #ffffff, #38bdf8 60%, #0284c7);
-      box-shadow: 0 4px 8px rgba(2, 132, 199, 0.25);
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .bubble-btn.popped {
-      transform: scale(0.72);
-      background: #e0f2fe;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-      opacity: 0.6;
     }
 
     .toast {
@@ -714,11 +827,11 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Top Bar: Menu + Tools + Mute/Unmute | Colourful Name & Number | Glowing Avatar -->
+    <!-- Top Bar: Menu + Tools + Sound + Dark Mode | Name & Number | Glowing Avatar -->
     <div class="top-bar">
       <div class="top-left">
         <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
             <circle cx="12" cy="5" r="2.3"/>
             <circle cx="12" cy="12" r="2.3"/>
             <circle cx="12" cy="19" r="2.3"/>
@@ -726,7 +839,7 @@
         </button>
 
         <button class="icon-btn" id="toolsGridBtn" title="More Calculators" aria-label="More Calculators">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
             <rect x="3" y="14" width="7" height="7" rx="1.5"/>
@@ -734,8 +847,8 @@
           </svg>
         </button>
 
-        <!-- Mute / Unmute Key Voice Toggle (Default Unmuted = Sound ON) -->
         <button class="icon-btn sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()" title="Key Sound On/Off">🔊</button>
+        <button class="icon-btn" id="darkModeBtn" onclick="toggleDarkMode()" title="Dark / Light Mode">🌙</button>
       </div>
 
       <div class="user-center" onclick="openProfileModal()" title="Tap to edit profile">
@@ -748,6 +861,7 @@
 
     <!-- Three Dot Dropdown -->
     <div class="dropdown-menu" id="threeDotMenu">
+      <button class="menu-item" onclick="toggleDarkMode()">🌓 Switch Dark / Light Mode</button>
       <button class="menu-item" onclick="toggleScientific()">🔬 Scientific Mode</button>
       <button class="menu-item" onclick="openSavedModal()">📌 Saved Calculations</button>
       <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
@@ -757,17 +871,17 @@
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
     </div>
 
-    <!-- Bada Display Screen with Diwal Ghadi Watermark -->
+    <!-- Large Display Screen with Analog Wall Clock Watermark -->
     <div class="display-box">
       <div class="clock-watermark" id="clockWatermark">
         <svg width="112" height="112" viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="54" fill="none" stroke="#0f172a" stroke-width="4" />
-          <circle cx="60" cy="60" r="48" fill="none" stroke="#0f172a" stroke-width="1" stroke-dasharray="3 3" />
+          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="4" />
+          <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
           <g id="clockTicks"></g>
-          <line id="hourHand" x1="60" y1="60" x2="60" y2="30" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
-          <line id="minHand" x1="60" y1="60" x2="60" y2="18" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+          <line id="hourHand" x1="60" y1="60" x2="60" y2="30" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+          <line id="minHand" x1="60" y1="60" x2="60" y2="18" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
           <line id="secHand" x1="60" y1="60" x2="60" y2="14" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" />
-          <circle cx="60" cy="60" r="4" fill="#0f172a" />
+          <circle cx="60" cy="60" r="4" fill="currentColor" />
         </svg>
         <div class="watermark-date" id="watermarkDate"></div>
       </div>
@@ -810,7 +924,7 @@
       <button class="sci-btn" onclick="appendValue('e')">e</button>
     </div>
 
-    <!-- 7 Light Matching Action Buttons -->
+    <!-- 7 Light Pastel Action Buttons -->
     <div class="extra-slots-row">
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
       <button class="slot-btn pastel-blue" onclick="copyFullCalc()">📋<span>Copy</span></button>
@@ -818,7 +932,7 @@
       <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
       <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
-      <button class="slot-btn pastel-slate" onclick="openGameHub()">🎮<span>Game</span></button>
+      <button class="slot-btn pastel-slate" onclick="openGameHub('balloon')">🎈<span>Game</span></button>
     </div>
 
     <!-- Main Keypad -->
@@ -864,12 +978,26 @@
   <div class="toast" id="toastMsg"></div>
 
   <script>
+    // --- 5. Strict XSS & Input Sanitization Helpers ---
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeText(str, maxLen = 60) {
+      if (!str) return "";
+      return String(str).replace(/[<>]/g, "").trim().slice(0, maxLen);
+    }
+
     let expression = "";
     let undoStack = [];
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
     let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
-
-    // Key Sound State: Default Unmuted (true)
     let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
 
     let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
@@ -893,7 +1021,22 @@
       window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
     }
 
-    // --- 1. Mute / Unmute Switch for Key Presses (Default Unmuted) ---
+    // --- 1. Dark Mode Toggle ---
+    function initDarkMode() {
+      const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
+      document.body.classList.toggle("dark-mode", isDark);
+      document.getElementById("darkModeBtn").textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function toggleDarkMode() {
+      threeDotMenu.classList.remove("open");
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("smart_calc_dark_mode", isDark ? "1" : "0");
+      document.getElementById("darkModeBtn").textContent = isDark ? "☀️" : "🌙";
+      showToast(isDark ? "Dark Mode ON" : "Light Mode ON");
+    }
+
+    // --- Mute / Unmute Switch for Key Presses ---
     function updateKeySoundBtnUI() {
       const btn = document.getElementById("keySoundToggleBtn");
       if (isKeySoundOn) {
@@ -934,7 +1077,7 @@
       window.speechSynthesis.speak(u);
     }
 
-    // --- 2. Last Session Auto-Save & Restore ---
+    // --- Last Session Auto-Save & Restore ---
     function saveLastSession() {
       localStorage.setItem("smart_calc_last_expr", expression);
       localStorage.setItem("smart_calc_last_res", resultDisplay.textContent);
@@ -966,10 +1109,10 @@
       document.getElementById("headerUserPhone").textContent = savedPhone || "+91 Add Contact";
 
       const avatarBox = document.getElementById("avatarContainer");
-      if (savedPhoto) {
-        avatarBox.innerHTML = `<img src="${savedPhoto}" class="avatar-img" alt="Profile" />`;
+      if (savedPhoto && savedPhoto.startsWith("data:image/")) {
+        avatarBox.innerHTML = `<img src="${escapeHTML(savedPhoto)}" class="avatar-img" alt="Profile" />`;
       } else if (savedName.trim().length > 0) {
-        const firstLetter = savedName.trim().charAt(0).toUpperCase();
+        const firstLetter = escapeHTML(savedName.trim().charAt(0).toUpperCase());
         avatarBox.innerHTML = `<div class="avatar-letter">${firstLetter}</div>`;
       } else {
         avatarBox.innerHTML = `<div class="avatar-letter">👤</div>`;
@@ -978,18 +1121,18 @@
 
     function openProfileModal() {
       threeDotMenu.classList.remove("open");
-      const curName = localStorage.getItem("smart_calc_name") || "";
-      const curPhone = localStorage.getItem("smart_calc_phone") || "";
+      const curName = escapeHTML(localStorage.getItem("smart_calc_name") || "");
+      const curPhone = escapeHTML(localStorage.getItem("smart_calc_phone") || "");
       const hasPhoto = Boolean(localStorage.getItem("smart_calc_photo"));
 
       openModal("Edit Profile", `
         <div class="form-group">
           <label>Your Name (Naam ka pehla akshar logo banega)</label>
-          <input type="text" id="profNameInp" value="${curName.replace(/"/g, '&quot;')}" placeholder="Enter your name" />
+          <input type="text" id="profNameInp" maxlength="40" value="${curName}" placeholder="Enter your name" />
         </div>
         <div class="form-group">
           <label>Contact Number</label>
-          <input type="tel" id="profPhoneInp" value="${curPhone.replace(/"/g, '&quot;')}" placeholder="Enter contact number" />
+          <input type="tel" id="profPhoneInp" maxlength="20" value="${curPhone}" placeholder="Enter contact number" />
         </div>
         <div class="form-group">
           <label>Upload Profile Photo</label>
@@ -1008,8 +1151,8 @@
     }
 
     function saveProfile() {
-      const nameVal = document.getElementById("profNameInp").value.trim();
-      const phoneVal = document.getElementById("profPhoneInp").value.trim();
+      const nameVal = sanitizeText(document.getElementById("profNameInp").value, 40);
+      const phoneVal = sanitizeText(document.getElementById("profPhoneInp").value, 20);
       const fileInp = document.getElementById("profPhotoInp");
 
       localStorage.setItem("smart_calc_name", nameVal);
@@ -1044,13 +1187,13 @@
       }
     }
 
-    // --- Diwal Ghadi (Analog Wall Clock) + Live Date Watermark ---
+    // --- Analog Wall Clock + Live Date Watermark ---
     function initClockTicks() {
       const ticksGroup = document.getElementById("clockTicks");
       let html = "";
       for (let i = 0; i < 12; i++) {
         const angle = i * 30;
-        html += `<line x1="60" y1="9" x2="60" y2="15" stroke="#0f172a" stroke-width="${i % 3 === 0 ? 3 : 1.5}" transform="rotate(${angle} 60 60)" />`;
+        html += `<line x1="60" y1="9" x2="60" y2="15" stroke="currentColor" stroke-width="${i % 3 === 0 ? 3 : 1.5}" transform="rotate(${angle} 60 60)" />`;
       }
       ticksGroup.innerHTML = html;
     }
@@ -1106,7 +1249,7 @@
       clearInterval(window._tapGameTimer);
     }
 
-    // --- Calculator Core + Undo ---
+    // --- 3. Calculator Core + Smart Percentage (%) Logic + Undo ---
     function pushUndo() {
       undoStack.push(expression);
       if (undoStack.length > 40) undoStack.shift();
@@ -1122,10 +1265,12 @@
     }
 
     function appendValue(val) {
-      const operators = ["+", "-", "×", "÷", "%", "^"];
+      const operators = ["+", "-", "×", "÷", "^"];
       const lastChar = expression.slice(-1);
 
-      if (operators.includes(val) && expression === "" && val !== "-") return;
+      if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
+      if (val === "%" && (lastChar === "%" || operators.includes(lastChar))) return;
+
       speakKeyPress(val);
       pushUndo();
       if (operators.includes(val) && operators.includes(lastChar)) {
@@ -1164,8 +1309,15 @@
       try {
         let formatted = raw
           .replace(/×/g, "*")
-          .replace(/÷/g, "/")
-          .replace(/%/g, "/100")
+          .replace(/÷/g, "/");
+
+        // Handle standard calculator percentage:
+        // Case A: A + B%  => A + (A * B / 100),  A - B% => A - (A * B / 100)
+        formatted = formatted.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, "($1 $2 ($1 * $3 / 100))");
+        // Case B: Remaining N% => (N / 100)
+        formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+
+        formatted = formatted
           .replace(/π/g, "Math.PI")
           .replace(/\be\b/g, "Math.E")
           .replace(/√\(/g, "Math.sqrt(")
@@ -1205,22 +1357,32 @@
       document.getElementById("rateRub").textContent = "₽" + (val * fxRates.RUB).toFixed(2);
     }
 
+    // --- 2. Edit Currency Rates with Clear Explanation (Wajahat) ---
     function openCurrencyRatesModal() {
       threeDotMenu.classList.remove("open");
-      openModal("1 INR = Foreign Currency Rate", `
-        <div class="form-group"><label>🇺🇸 USA Dollar (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
-        <div class="form-group"><label>🇨🇳 China Yuan (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
-        <div class="form-group"><label>🇦🇪 Dubai Dirham (AED)</label><input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" /></div>
-        <div class="form-group"><label>🇷🇺 Russia Ruble (RUB)</label><input type="number" step="0.0001" id="inpRub" value="${fxRates.RUB}" /></div>
-        <button class="action-btn" onclick="saveFxRates()">Save Rates</button>
+      openModal("💱 Edit Currency Rates", `
+        <div class="info-note">
+          <strong>Currency Rate Edit karne ki Wajahat:</strong><br/>
+          1. Yeh calculator <b>bina internet (offline)</b> kaam karta hai, isliye market rate badalne par aap khud naya rate update kar sakte hain.<br/>
+          2. Bank, money-changer ya international card par alag margin/fee lagti hai—aap apna exact rate daal kar bilkul sahi conversion dekh sakte hain.
+        </div>
+        <div class="form-group"><label>🇺🇸 1 INR = USA Dollar (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
+        <div class="form-group"><label>🇨🇳 1 INR = China Yuan (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
+        <div class="form-group"><label>🇦🇪 1 INR = Dubai Dirham (AED)</label><input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" /></div>
+        <div class="form-group"><label>🇷🇺 1 INR = Russia Ruble (RUB)</label><input type="number" step="0.0001" id="inpRub" value="${fxRates.RUB}" /></div>
+        <button class="action-btn" onclick="saveFxRates()">Save Currency Rates</button>
       `);
     }
 
     function saveFxRates() {
-      fxRates.USD = parseFloat(document.getElementById("inpUsd").value) || fxRates.USD;
-      fxRates.CNY = parseFloat(document.getElementById("inpCny").value) || fxRates.CNY;
-      fxRates.AED = parseFloat(document.getElementById("inpAed").value) || fxRates.AED;
-      fxRates.RUB = parseFloat(document.getElementById("inpRub").value) || fxRates.RUB;
+      const u = parseFloat(document.getElementById("inpUsd").value);
+      const c = parseFloat(document.getElementById("inpCny").value);
+      const a = parseFloat(document.getElementById("inpAed").value);
+      const r = parseFloat(document.getElementById("inpRub").value);
+      if (u > 0) fxRates.USD = u;
+      if (c > 0) fxRates.CNY = c;
+      if (a > 0) fxRates.AED = a;
+      if (r > 0) fxRates.RUB = r;
       localStorage.setItem("smart_calc_fx", JSON.stringify(fxRates));
       updateCurrencyStrip(getCurrentTotalNumber());
       closeModal();
@@ -1248,7 +1410,7 @@
       if (res !== "") {
         pushUndo();
         const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-        calcHistory.unshift({ expr: expression, res, time: nowTime });
+        calcHistory.unshift({ expr: sanitizeText(expression, 100), res: sanitizeText(res, 40), time: nowTime });
         if (calcHistory.length > 50) calcHistory.pop();
         localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
         exprDisplay.textContent = expression;
@@ -1313,26 +1475,26 @@
     // --- UPI ID & Red Border QR ---
     function openUpiModal(openQrAfterSave = false) {
       threeDotMenu.classList.remove("open");
-      const savedUpi = localStorage.getItem("smart_calc_upi") || "";
-      const savedPayee = localStorage.getItem("smart_calc_payee") || localStorage.getItem("smart_calc_name") || "Merchant";
+      const savedUpi = escapeHTML(localStorage.getItem("smart_calc_upi") || "");
+      const savedPayee = escapeHTML(localStorage.getItem("smart_calc_payee") || localStorage.getItem("smart_calc_name") || "Merchant");
       openModal(savedUpi ? "Edit UPI ID" : "Add UPI ID (First Time)", `
         <div class="form-group">
           <label>Your UPI ID (e.g. name@okaxis / mobile@ybl)</label>
-          <input type="text" id="upiIdInput" value="${savedUpi}" placeholder="example@upi" />
+          <input type="text" id="upiIdInput" maxlength="60" value="${savedUpi}" placeholder="example@upi" />
         </div>
         <div class="form-group">
           <label>Payee / Shop Name</label>
-          <input type="text" id="upiPayeeInput" value="${savedPayee}" placeholder="Shop or Your Name" />
+          <input type="text" id="upiPayeeInput" maxlength="40" value="${savedPayee}" placeholder="Shop or Your Name" />
         </div>
         <button class="action-btn" onclick="saveUpiId(${openQrAfterSave})">Save UPI ID</button>
       `);
     }
 
     function saveUpiId(openQrAfterSave) {
-      const upi = document.getElementById("upiIdInput").value.trim();
-      const payee = document.getElementById("upiPayeeInput").value.trim() || "Merchant";
-      if (!upi || !upi.includes("@")) {
-        showToast("Please enter valid UPI ID");
+      const upi = sanitizeText(document.getElementById("upiIdInput").value, 60);
+      const payee = sanitizeText(document.getElementById("upiPayeeInput").value, 40) || "Merchant";
+      if (!upi || !/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(upi)) {
+        showToast("Please enter a valid UPI ID");
         return;
       }
       localStorage.setItem("smart_calc_upi", upi);
@@ -1349,7 +1511,7 @@
     }
 
     function showQrWindow() {
-      const upi = localStorage.getItem("smart_calc_upi");
+      const upi = localStorage.getItem("smart_calc_upi") || "";
       const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
       const amt = Math.max(0, getCurrentTotalNumber());
       const upiLink = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
@@ -1357,11 +1519,11 @@
 
       openModal("Scan & Pay QR", `
         <div style="text-align:center;">
-          <div style="font-size:13px; color:#475569; font-weight:700;">${payee} (${upi})</div>
-          <div style="font-size:26px; font-weight:900; color:#b91c1c; margin:4px 0 10px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-          <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2;" />
+          <div style="font-size:13px; color:var(--text-secondary); font-weight:700;">${escapeHTML(payee)} (${escapeHTML(upi)})</div>
+          <div style="font-size:26px; font-weight:900; color:#dc2626; margin:4px 0 10px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2; background:#fff;" />
           <div class="btn-row">
-            <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${upiLink}', ${amt})">📤 Share</button>
+            <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${escapeHTML(upiLink)}', ${amt})">📤 Share</button>
             <button class="action-btn" style="background:#b91c1c;" onclick="closeModal()">✕ Close</button>
           </div>
         </div>
@@ -1388,26 +1550,26 @@
 
     // --- Save Button & Saved Calculations Section ---
     function openSavePrompt() {
-      const expr = exprDisplay.textContent.trim() || resultDisplay.textContent.trim();
-      const total = resultDisplay.textContent.trim();
+      const expr = escapeHTML(exprDisplay.textContent.trim() || resultDisplay.textContent.trim());
+      const total = escapeHTML(resultDisplay.textContent.trim());
       openModal("📌 Save This Calculation", `
         <div class="result-card" style="margin-top:0; margin-bottom:10px;">
-          <div style="font-size:12px; color:#64748b;">Hisab: ${expr}</div>
-          <div style="font-size:20px; font-weight:800; color:#166534;">Total: ${total}</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Hisab: ${expr}</div>
+          <div style="font-size:20px; font-weight:800; color:#16a34a;">Total: ${total}</div>
         </div>
         <div class="form-group">
           <label>Title / Note (e.g. Dukan Hisab, Ration, Party Name)</label>
-          <input type="text" id="saveNoteInp" placeholder="Enter note or title..." />
+          <input type="text" id="saveNoteInp" maxlength="50" placeholder="Enter note or title..." />
         </div>
         <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
-        <button class="action-btn" style="background:#f1f5f9; color:#0f172a; margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
+        <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
       `);
     }
 
     function confirmSaveCalc() {
-      const title = document.getElementById("saveNoteInp").value.trim() || "Saved Hisab";
-      const expr = exprDisplay.textContent.trim() || resultDisplay.textContent.trim();
-      const total = resultDisplay.textContent.trim();
+      const title = sanitizeText(document.getElementById("saveNoteInp").value, 50) || "Saved Hisab";
+      const expr = sanitizeText(exprDisplay.textContent.trim() || resultDisplay.textContent.trim(), 100);
+      const total = sanitizeText(resultDisplay.textContent.trim(), 40);
       const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
 
       savedCalcs.unshift({ title, expr, total, date: dateStr });
@@ -1419,15 +1581,15 @@
     function openSavedModal() {
       threeDotMenu.classList.remove("open");
       if (savedCalcs.length === 0) {
-        openModal("📌 Saved Calculations", "<p style='color:#64748b; font-size:14px;'>Abhi koi calculation save nahi hai. Keypad ke upar 'Save' button dabakar save karein.</p>");
+        openModal("📌 Saved Calculations", "<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi calculation save nahi hai. Keypad ke upar 'Save' button dabakar save karein.</p>");
         return;
       }
       const listHtml = savedCalcs.map((item, idx) => `
         <div class="list-item-row">
           <div class="list-item-main" onclick="loadSavedCalc(${idx})">
-            <div style="font-size:13px; font-weight:800; color:#166534;">${item.title} <span style="font-weight:500; color:#64748b; font-size:11px;">(${item.date})</span></div>
-            <div style="font-size:12px; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.expr}</div>
-            <div style="font-size:16px; font-weight:800; color:#0f172a;">= ${item.total}</div>
+            <div style="font-size:13px; font-weight:800; color:#16a34a;">${escapeHTML(item.title)} <span style="font-weight:500; color:var(--text-secondary); font-size:11px;">(${escapeHTML(item.date)})</span></div>
+            <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.expr)}</div>
+            <div style="font-size:16px; font-weight:800;">= ${escapeHTML(item.total)}</div>
           </div>
           <button class="del-item-btn" onclick="deleteSingleSaved(${idx})" title="Delete">🗑️</button>
         </div>
@@ -1471,15 +1633,15 @@
       `;
 
       if (calcHistory.length === 0) {
-        openModal("📜 Calculation History", `${infoBox}<p style='color:#64748b; font-size:14px;'>Abhi koi history nahi hai.</p>`);
+        openModal("📜 Calculation History", `${infoBox}<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi history nahi hai.</p>`);
         return;
       }
 
       const list = calcHistory.map((item, idx) => `
         <div class="list-item-row">
-          <div class="list-item-main" onclick="useHistory('${item.res}')">
-            <div style="color:#64748b; font-size:12.5px;">${item.expr} <span style="font-size:11px;">${item.time ? "• " + item.time : ""}</span></div>
-            <div style="font-weight:800; font-size:17px; color:#0f172a;">= ${item.res}</div>
+          <div class="list-item-main" onclick="useHistory('${escapeHTML(item.res)}')">
+            <div style="color:var(--text-secondary); font-size:12.5px;">${escapeHTML(item.expr)} <span style="font-size:11px;">${item.time ? "• " + escapeHTML(item.time) : ""}</span></div>
+            <div style="font-weight:800; font-size:17px;">= ${escapeHTML(item.res)}</div>
           </div>
           <button class="del-item-btn" onclick="deleteSingleHistory(${idx})" title="Delete">🗑️</button>
         </div>
@@ -1512,7 +1674,131 @@
       showToast("All history deleted");
     }
 
-    // --- 4. Game Hub: (A) 1-12 Fast Tap with Top 3 Best Times + (B) Stress-Free Bubble Pop ---
+    // --- 4. Game Hub: 3-Level Balloon Pattern Draw (Points Score) + 1-12 Fast Tap ---
+    // 5x6 Grid (30 cells: indices 0..29) digit patterns
+    const DIGIT_PATTERNS = {
+      0: [1,2,3, 5,9, 10,14, 15,19, 20,24, 26,27,28],
+      1: [2, 6,7, 12, 17, 22, 26,27,28],
+      2: [1,2,3, 5,9, 13, 17, 21, 25,26,27,28,29],
+      3: [1,2,3, 9, 12,13, 19, 21,22,23],
+      4: [3, 7,8, 11,13, 15,16,17,18,19, 23, 28],
+      5: [0,1,2,3,4, 5, 10,11,12,13, 19, 24, 25,26,27,28],
+      6: [1,2,3, 5, 10,11,12,13, 15,19, 20,24, 26,27,28],
+      7: [0,1,2,3,4, 9, 13, 17, 22, 27],
+      8: [1,2,3, 5,9, 11,12,13, 15,19, 20,24, 26,27,28],
+      9: [1,2,3, 5,9, 10,14, 16,17,18,19, 24, 26,27,28]
+    };
+
+    const LEVEL_DIGITS = {
+      1: [1, 7, 4],
+      2: [0, 2, 3, 5],
+      3: [6, 8, 9]
+    };
+
+    let balloonLevel = 1;
+    let targetDigit = 1;
+    let balloonScore = parseInt(localStorage.getItem("smart_calc_balloon_score") || "0", 10);
+    let balloonBestScore = parseInt(localStorage.getItem("smart_calc_balloon_best") || "0", 10);
+    let poppedCorrectSet = new Set();
+    let poppedWrongSet = new Set();
+    let hideLevel3Hint = false;
+
+    function openGameHub(tab = "balloon") {
+      clearInterval(window._tapGameTimer);
+      if (tab === "tap") openTapGame();
+      else startBalloonPatternRound(balloonLevel);
+    }
+
+    function startBalloonPatternRound(lvl) {
+      balloonLevel = lvl;
+      const pool = LEVEL_DIGITS[lvl];
+      targetDigit = pool[Math.floor(Math.random() * pool.length)];
+      poppedCorrectSet = new Set();
+      poppedWrongSet = new Set();
+      hideLevel3Hint = false;
+      renderBalloonGame();
+
+      if (lvl === 3) {
+        setTimeout(() => {
+          hideLevel3Hint = true;
+          renderBalloonGame();
+        }, 2000);
+      }
+    }
+
+    function renderBalloonGame() {
+      const targetCells = DIGIT_PATTERNS[targetDigit];
+      let cellsHtml = "";
+      for (let i = 0; i < 30; i++) {
+        let cls = "balloon-cell";
+        if (poppedCorrectSet.has(i)) {
+          cls += " pop-green";
+        } else if (poppedWrongSet.has(i)) {
+          cls += " pop-red";
+        } else if (targetCells.includes(i) && !hideLevel3Hint) {
+          cls += " hint-target";
+        }
+        cellsHtml += `<button class="${cls}" onclick="popPatternBalloon(${i})" aria-label="Balloon ${i + 1}"></button>`;
+      }
+
+      const lvlNote = balloonLevel === 3
+        ? "Level 3 (Hard): Pattern 2 sec dikhkar chhup jayega, yaad karke draw karein!"
+        : "Sahi pattern ke balloon phodein (Green = +10 pts, Galat = -5 pts)";
+
+      openModal("🎈 Balloon Pattern Draw", `
+        <div class="game-tabs">
+          <button class="game-tab-btn active" onclick="openGameHub('balloon')">🎈 Balloon Draw</button>
+          <button class="game-tab-btn" onclick="openGameHub('tap')">⚡ 1-12 Fast Tap</button>
+        </div>
+
+        <div class="level-pills">
+          <button class="lvl-btn ${balloonLevel === 1 ? 'active' : ''}" onclick="startBalloonPatternRound(1)">Level 1 (Easy)</button>
+          <button class="lvl-btn ${balloonLevel === 2 ? 'active' : ''}" onclick="startBalloonPatternRound(2)">Level 2 (Med)</button>
+          <button class="lvl-btn ${balloonLevel === 3 ? 'active' : ''}" onclick="startBalloonPatternRound(3)">Level 3 (Hard)</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-soft); padding:8px 12px; border-radius:12px; border:1px solid var(--border-color); font-size:13px; font-weight:800;">
+          <span>Draw Digit: <strong style="font-size:20px; color:#2563eb;">${targetDigit}</strong></span>
+          <span>Points: <strong style="color:#16a34a;">${balloonScore}</strong> | Best: <strong>${balloonBestScore}</strong></span>
+        </div>
+
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px;">${lvlNote}</div>
+
+        <div class="balloon-board">${cellsHtml}</div>
+
+        <button class="action-btn" style="margin-top:10px;" onclick="startBalloonPatternRound(${balloonLevel})">🔄 Next Digit</button>
+      `);
+    }
+
+    function popPatternBalloon(idx) {
+      if (poppedCorrectSet.has(idx) || poppedWrongSet.has(idx)) return;
+      const targetCells = DIGIT_PATTERNS[targetDigit];
+
+      if (targetCells.includes(idx)) {
+        poppedCorrectSet.add(idx);
+        balloonScore += 10;
+        if (navigator.vibrate) navigator.vibrate(25);
+      } else {
+        poppedWrongSet.add(idx);
+        balloonScore = Math.max(0, balloonScore - 5);
+        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      }
+
+      if (balloonScore > balloonBestScore) {
+        balloonBestScore = balloonScore;
+        localStorage.setItem("smart_calc_balloon_best", String(balloonBestScore));
+      }
+      localStorage.setItem("smart_calc_balloon_score", String(balloonScore));
+
+      renderBalloonGame();
+
+      if (poppedCorrectSet.size === targetCells.length) {
+        showToast(`Ma sha Allah! Digit "${targetDigit}" complete! (+10)`);
+        setTimeout(() => startBalloonPatternRound(balloonLevel), 900);
+      }
+    }
+
+    // --- 1-12 Fast Tap Game ---
     let nextTargetNum = 1;
     let tapStartTime = 0;
 
@@ -1522,9 +1808,7 @@
 
     function recordTapTime(newSec) {
       let scores = getBestTapTimes();
-      // Only add if fewer than 3 records OR strictly faster (less) than at least one saved record
       if (scores.length < 3 || newSec < scores[scores.length - 1]) {
-        // Avoid replacing a faster time on exact tie if 3 already exist
         if (!scores.includes(newSec)) {
           scores.push(newSec);
           scores.sort((a, b) => a - b);
@@ -1534,15 +1818,6 @@
         }
       }
       return false;
-    }
-
-    function openGameHub(activeTab = "tap") {
-      clearInterval(window._tapGameTimer);
-      if (activeTab === "bubble") {
-        openBubblePopGame();
-      } else {
-        openTapGame();
-      }
     }
 
     function openTapGame() {
@@ -1556,10 +1831,10 @@
         <button class="tap-num-btn" id="tapBtn_${n}" onclick="handleTapNum(${n})">${n}</button>
       `).join("");
 
-      openModal("🎮 Stress-Free Games", `
+      openModal("⚡ 1-12 Fast Tap Game", `
         <div class="game-tabs">
+          <button class="game-tab-btn" onclick="openGameHub('balloon')">🎈 Balloon Draw</button>
           <button class="game-tab-btn active" onclick="openGameHub('tap')">⚡ 1-12 Fast Tap</button>
-          <button class="game-tab-btn" onclick="openGameHub('bubble')">🫧 Bubble Pop</button>
         </div>
         <div class="best-scores-box">
           <div>🥇 1st: ${best[0] !== undefined ? best[0].toFixed(2) + "s" : "--"}</div>
@@ -1606,42 +1881,11 @@
       }
     }
 
-    let poppedCount = 0;
-    function openBubblePopGame() {
-      poppedCount = 0;
-      let bubbles = "";
-      for (let i = 0; i < 20; i++) {
-        bubbles += `<button class="bubble-btn" onclick="popSingleBubble(this)"></button>`;
-      }
-      openModal("🎮 Stress-Free Games", `
-        <div class="game-tabs">
-          <button class="game-tab-btn" onclick="openGameHub('tap')">⚡ 1-12 Fast Tap</button>
-          <button class="game-tab-btn active" onclick="openGameHub('bubble')">🫧 Bubble Pop</button>
-        </div>
-        <div style="font-size:13px; color:#475569; text-align:center; font-weight:600;">
-          Sukoon se bubbles phodein • Popped: <strong id="popCountTxt" style="color:#0284c7;">0 / 20</strong>
-        </div>
-        <div class="bubble-grid">${bubbles}</div>
-        <button class="action-btn" style="margin-top:12px; background:#0284c7;" onclick="openBubblePopGame()">🫧 Fresh Bubbles</button>
-      `);
-    }
-
-    function popSingleBubble(el) {
-      if (el.classList.contains("popped")) return;
-      el.classList.add("popped");
-      poppedCount++;
-      const counter = document.getElementById("popCountTxt");
-      if (counter) counter.textContent = `${poppedCount} / 20`;
-      if (navigator.vibrate) navigator.vibrate(25);
-      if (poppedCount === 20) {
-        showToast("Sab bubbles pop ho gaye! ✨");
-      }
-    }
-
-    // --- Tools Hub ---
+    // --- Tools Hub (Percentage, Age, EMI, SIP, Note Count, Scientific) ---
     function openToolsHub() {
       openModal("More Calculators", `
         <div class="tools-grid">
+          <div class="tool-card" onclick="openPercentTool()"><div class="tool-icon">💯</div><div class="tool-name">Percentage</div></div>
           <div class="tool-card" onclick="openAgeCalc()"><div class="tool-icon">🎂</div><div class="tool-name">Age</div></div>
           <div class="tool-card" onclick="openEmiCalc()"><div class="tool-icon">🏦</div><div class="tool-name">EMI / Loan</div></div>
           <div class="tool-card" onclick="openSipCalc()"><div class="tool-icon">📈</div><div class="tool-name">SIP</div></div>
@@ -1649,6 +1893,27 @@
           <div class="tool-card" onclick="closeModal(); toggleScientific();"><div class="tool-icon">🔬</div><div class="tool-name">Scientific</div></div>
         </div>
       `);
+    }
+
+    function openPercentTool() {
+      openModal("💯 Percentage Calculator", `
+        <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" id="pctBase" placeholder="e.g. 1200" /></div>
+        <div class="form-group"><label>Percentage (%)</label><input type="number" id="pctRate" placeholder="e.g. 18" /></div>
+        <button class="action-btn" onclick="calcPercentTool()">Calculate Percentage</button>
+        <div class="result-card" id="pctResult">Amount aur % daal kar hisab dekhein.</div>
+      `);
+    }
+
+    function calcPercentTool() {
+      const base = parseFloat(document.getElementById("pctBase").value);
+      const pct = parseFloat(document.getElementById("pctRate").value);
+      if (isNaN(base) || isNaN(pct)) return;
+      const part = (base * pct) / 100;
+      document.getElementById("pctResult").innerHTML = `
+        <strong>${pct}% of ${base}</strong> = <strong>${part.toFixed(2)}</strong><br/>
+        After Adding (+${pct}%): <strong>${(base + part).toFixed(2)}</strong><br/>
+        After Discount (-${pct}%): <strong>${(base - part).toFixed(2)}</strong>
+      `;
     }
 
     function openAgeCalc() {
@@ -1754,7 +2019,8 @@
       `;
     }
 
-    // Initialize
+    // Initialize App
+    initDarkMode();
     loadProfile();
     updateKeySoundBtnUI();
     restoreLastSession();
@@ -1763,6 +2029,13 @@
     setInterval(updateWallClock, 1000);
     if (localStorage.getItem("smart_calc_clock_hide") === "1") {
       document.getElementById("clockWatermark").classList.add("hidden");
+    }
+
+    // Register Service Worker for Offline PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
     }
   </script>
 </body>
