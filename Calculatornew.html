@@ -15,7 +15,7 @@
       --btn-op-text: #1d4ed8;
       --btn-green: #16a34a;
       --btn-green-active: #15803d;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --radius-btn: 16px;
     }
 
@@ -47,7 +47,7 @@
       position: relative;
     }
 
-    /* Compact Header Bar with Profile */
+    /* Compact Header Bar */
     .top-bar {
       display: flex;
       align-items: center;
@@ -93,7 +93,7 @@
     .user-name {
       font-size: 15px;
       font-weight: 800;
-      background: linear-gradient(90deg, #7c3aed, #db2777, #ea580c);
+      background: linear-gradient(90deg, #6d28d9, #db2777, #d97706);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       white-space: nowrap;
@@ -117,7 +117,7 @@
       border-radius: 50%;
       padding: 2.5px;
       background: conic-gradient(from 0deg, #8b5cf6, #ec4899, #f59e0b, #10b981, #8b5cf6);
-      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
       cursor: pointer;
       flex-shrink: 0;
       display: flex;
@@ -134,7 +134,21 @@
       display: block;
     }
 
-    /* Bada Display Screen with Analog Wall Clock Watermark */
+    .avatar-letter {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ede9fe, #fce7f3);
+      color: #5b21b6;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+    }
+
+    /* Large Display Screen + Analog Wall Clock Watermark */
     .display-box {
       flex: 1;
       min-height: 145px;
@@ -160,9 +174,8 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      opacity: 0.16;
+      opacity: 0.15;
       z-index: 1;
-      transition: opacity 0.2s ease;
     }
 
     .clock-watermark.hidden {
@@ -174,7 +187,7 @@
       font-weight: 800;
       color: #1e293b;
       margin-top: 3px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
     .expr-line,
@@ -221,7 +234,6 @@
       border-radius: 10px;
       padding: 4px 5px;
       text-align: center;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
 
     .curr-label {
@@ -264,28 +276,27 @@
       cursor: pointer;
     }
 
-    /* 6 Extra Action Buttons */
+    /* 7 Light Pastel Action Buttons (Soft & Non-Distracting) */
     .extra-slots-row {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
       margin-bottom: 8px;
     }
 
     .slot-btn {
-      height: 40px;
-      border: none;
+      height: 42px;
+      border: 1px solid transparent;
       border-radius: 12px;
       cursor: pointer;
-      color: #ffffff;
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.1;
-      box-shadow: var(--shadow-sm);
+      gap: 2px;
+      line-height: 1;
       transition: transform 0.1s ease;
     }
 
@@ -293,12 +304,13 @@
       transform: scale(0.94);
     }
 
-    .slot-violet { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-    .slot-red    { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .slot-pink   { background: linear-gradient(135deg, #ec4899, #be185d); }
-    .slot-yellow { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
-    .slot-teal   { background: linear-gradient(135deg, #0d9488, #0f766e); }
-    .slot-indigo { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+    .pastel-violet { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+    .pastel-blue   { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+    .pastel-pink   { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+    .pastel-amber  { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .pastel-rose   { background: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
+    .pastel-green  { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .pastel-slate  { background: #e2e8f0; color: #1e293b; border-color: #cbd5e1; }
 
     /* Main Keypad */
     .keypad {
@@ -344,7 +356,7 @@
       background: var(--btn-green);
       color: #ffffff;
       font-size: 28px;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     }
 
     .key-equal:active {
@@ -360,7 +372,7 @@
       border-radius: 16px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
       padding: 6px;
-      width: 215px;
+      width: 220px;
       display: none;
       z-index: 60;
       border: 1px solid #e2e8f0;
@@ -414,7 +426,6 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
     }
 
-    /* Gaadha Red Border for QR Window */
     .modal-card.qr-red-border {
       border: 4px solid #b91c1c;
     }
@@ -423,7 +434,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .modal-title {
@@ -457,20 +468,10 @@
       cursor: pointer;
     }
 
-    .tool-icon {
-      font-size: 24px;
-      margin-bottom: 5px;
-    }
+    .tool-icon { font-size: 24px; margin-bottom: 5px; }
+    .tool-name { font-size: 12.5px; font-weight: 700; }
 
-    .tool-name {
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .form-group {
-      margin-bottom: 11px;
-    }
-
+    .form-group { margin-bottom: 11px; }
     .form-group label {
       display: block;
       font-size: 12.5px;
@@ -500,20 +501,67 @@
       margin-top: 4px;
     }
 
+    .danger-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
     .btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .result-card {
-      margin-top: 12px;
-      background: #f1f5f9;
-      padding: 12px;
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 11px 12px;
       border-radius: 12px;
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.5;
+    }
+
+    .list-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .list-item-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .del-item-btn {
+      border: none;
+      background: #fee2e2;
+      color: #dc2626;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .info-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 10px;
     }
 
     .note-row {
@@ -528,38 +576,36 @@
     .note-row input { width: 85px; padding: 7px; border: 1px solid #cbd5e1; border-radius: 9px; text-align: center; }
     .note-row strong { width: 90px; text-align: right; font-size: 14px; }
 
-    /* Learning Math Memory Game Grid */
-    .game-grid {
+    /* Simple 1-to-12 Fast Tap Game */
+    .tap-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-top: 10px;
     }
 
-    .game-tile {
-      height: 64px;
-      border-radius: 12px;
-      border: 2px solid #cbd5e1;
-      background: #eff6ff;
-      font-size: 16px;
+    .tap-num-btn {
+      height: 58px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 20px;
       font-weight: 800;
-      color: #1e3a8a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: #0f172a;
       cursor: pointer;
+      transition: all 0.12s ease;
     }
 
-    .game-tile.revealed {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #92400e;
-    }
-
-    .game-tile.matched {
+    .tap-num-btn.done {
       background: #dcfce7;
-      border-color: #16a34a;
+      border-color: #86efac;
       color: #166534;
+      opacity: 0.55;
+    }
+
+    .tap-num-btn.wrong {
+      background: #fee2e2;
+      border-color: #fca5a5;
     }
 
     .toast {
@@ -580,7 +626,7 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Top Bar: Menu + Tools | Colourful Name & Number | Glowing Round Photo -->
+    <!-- Top Bar: Menu + Tools | Colourful Name & Number | Glowing Avatar / Initial -->
     <div class="top-bar">
       <div class="top-left">
         <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
@@ -606,20 +652,18 @@
         <div class="user-phone" id="headerUserPhone">+91 Add Contact</div>
       </div>
 
-      <div class="avatar-wrap" onclick="openProfileModal()" title="Profile Photo">
-        <img id="headerAvatar" class="avatar-img" alt="Profile" />
-      </div>
+      <div class="avatar-wrap" id="avatarContainer" onclick="openProfileModal()" title="Profile Photo / Logo"></div>
     </div>
 
     <!-- Three Dot Dropdown -->
     <div class="dropdown-menu" id="threeDotMenu">
       <button class="menu-item" onclick="toggleScientific()">🔬 Scientific Mode</button>
+      <button class="menu-item" onclick="openSavedModal()">📌 Saved Calculations</button>
+      <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
-      <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
-      <button class="menu-item" onclick="clearHistory()">🗑️ Clear History</button>
     </div>
 
     <!-- Bada Display Screen with Diwal Ghadi Watermark -->
@@ -675,14 +719,15 @@
       <button class="sci-btn" onclick="appendValue('e')">e</button>
     </div>
 
-    <!-- 6 Extra Feature Buttons -->
+    <!-- 7 Light Matching Action Buttons: Undo, Copy, Share, Audio, QR, Save, Game -->
     <div class="extra-slots-row">
-      <button class="slot-btn slot-violet" onclick="undoAction()">↩️<span>Undo</span></button>
-      <button class="slot-btn slot-red" onclick="copyFullCalc()">📋<span>Copy</span></button>
-      <button class="slot-btn slot-pink" onclick="shareFullCalc()">📤<span>Share</span></button>
-      <button class="slot-btn slot-yellow" onclick="speakTotalMale()">▶️<span>Audio</span></button>
-      <button class="slot-btn slot-teal" onclick="handleQrClick()">📱<span>QR</span></button>
-      <button class="slot-btn slot-indigo" onclick="openMathGame()">🎮<span>Game</span></button>
+      <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
+      <button class="slot-btn pastel-blue" onclick="copyFullCalc()">📋<span>Copy</span></button>
+      <button class="slot-btn pastel-pink" onclick="shareFullCalc()">📤<span>Share</span></button>
+      <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
+      <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
+      <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
+      <button class="slot-btn pastel-slate" onclick="openTapGame()">🎮<span>Game</span></button>
     </div>
 
     <!-- Main Keypad -->
@@ -731,8 +776,8 @@
     let expression = "";
     let undoStack = [];
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
+    let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
 
-    // Default INR to Foreign Currency Rates (1 INR = X Foreign)
     let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
       USD: 0.0118,
       CNY: 0.0855,
@@ -754,25 +799,35 @@
       window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
     }
 
-    // --- Profile Header Load & Save ---
+    // --- 1. Profile Header with Photo Remove & First-Letter Logo ---
     function loadProfile() {
-      const name = localStorage.getItem("smart_calc_name") || "Tap to Add Name";
-      const phone = localStorage.getItem("smart_calc_phone") || "+91 Add Contact";
-      const photo = localStorage.getItem("smart_calc_photo") ||
-        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ede9fe'/><circle cx='50' cy='38' r='18' fill='%237c3aed'/><path d='M20 88c4-18 20-26 30-26s26 8 30 26' fill='%237c3aed'/></svg>";
+      const savedName = localStorage.getItem("smart_calc_name") || "";
+      const savedPhone = localStorage.getItem("smart_calc_phone") || "";
+      const savedPhoto = localStorage.getItem("smart_calc_photo") || "";
 
-      document.getElementById("headerUserName").textContent = name;
-      document.getElementById("headerUserPhone").textContent = phone;
-      document.getElementById("headerAvatar").src = photo;
+      document.getElementById("headerUserName").textContent = savedName || "Tap to Add Name";
+      document.getElementById("headerUserPhone").textContent = savedPhone || "+91 Add Contact";
+
+      const avatarBox = document.getElementById("avatarContainer");
+      if (savedPhoto) {
+        avatarBox.innerHTML = `<img src="${savedPhoto}" class="avatar-img" alt="Profile" />`;
+      } else if (savedName.trim().length > 0) {
+        const firstLetter = savedName.trim().charAt(0).toUpperCase();
+        avatarBox.innerHTML = `<div class="avatar-letter">${firstLetter}</div>`;
+      } else {
+        avatarBox.innerHTML = `<div class="avatar-letter">👤</div>`;
+      }
     }
 
     function openProfileModal() {
       threeDotMenu.classList.remove("open");
       const curName = localStorage.getItem("smart_calc_name") || "";
       const curPhone = localStorage.getItem("smart_calc_phone") || "";
+      const hasPhoto = Boolean(localStorage.getItem("smart_calc_photo"));
+
       openModal("Edit Profile", `
         <div class="form-group">
-          <label>Your Name</label>
+          <label>Your Name (Naam ka pehla akshar logo banega)</label>
           <input type="text" id="profNameInp" value="${curName.replace(/"/g, '&quot;')}" placeholder="Enter your name" />
         </div>
         <div class="form-group">
@@ -780,11 +835,19 @@
           <input type="tel" id="profPhoneInp" value="${curPhone.replace(/"/g, '&quot;')}" placeholder="Enter contact number" />
         </div>
         <div class="form-group">
-          <label>Profile Photo (Round Ring)</label>
+          <label>Upload Profile Photo</label>
           <input type="file" id="profPhotoInp" accept="image/*" />
         </div>
         <button class="action-btn" onclick="saveProfile()">Save Profile</button>
+        ${hasPhoto ? `<button class="action-btn danger-btn" style="margin-top:8px;" onclick="removeProfilePhoto()">🗑️ Remove Photo (Use Letter Logo)</button>` : ""}
       `);
+    }
+
+    function removeProfilePhoto() {
+      localStorage.removeItem("smart_calc_photo");
+      loadProfile();
+      closeModal();
+      showToast("Photo removed! Letter logo active.");
     }
 
     function saveProfile() {
@@ -792,8 +855,8 @@
       const phoneVal = document.getElementById("profPhoneInp").value.trim();
       const fileInp = document.getElementById("profPhotoInp");
 
-      if (nameVal) localStorage.setItem("smart_calc_name", nameVal);
-      if (phoneVal) localStorage.setItem("smart_calc_phone", phoneVal);
+      localStorage.setItem("smart_calc_name", nameVal);
+      localStorage.setItem("smart_calc_phone", phoneVal);
 
       if (fileInp.files && fileInp.files[0]) {
         const reader = new FileReader();
@@ -841,21 +904,16 @@
       const min = now.getMinutes();
       const hr = now.getHours() % 12;
 
-      const secDeg = sec * 6;
-      const minDeg = min * 6 + sec * 0.1;
-      const hrDeg = hr * 30 + min * 0.5;
+      document.getElementById("secHand").setAttribute("transform", `rotate(${sec * 6} 60 60)`);
+      document.getElementById("minHand").setAttribute("transform", `rotate(${min * 6 + sec * 0.1} 60 60)`);
+      document.getElementById("hourHand").setAttribute("transform", `rotate(${hr * 30 + min * 0.5} 60 60)`);
 
-      document.getElementById("secHand").setAttribute("transform", `rotate(${secDeg} 60 60)`);
-      document.getElementById("minHand").setAttribute("transform", `rotate(${minDeg} 60 60)`);
-      document.getElementById("hourHand").setAttribute("transform", `rotate(${hrDeg} 60 60)`);
-
-      const dateStr = now.toLocaleDateString("en-IN", {
+      document.getElementById("watermarkDate").textContent = now.toLocaleDateString("en-IN", {
         weekday: "short",
         day: "2-digit",
         month: "short",
         year: "numeric"
       });
-      document.getElementById("watermarkDate").textContent = dateStr;
     }
 
     function toggleClockWatermark() {
@@ -888,9 +946,10 @@
     function closeModal() {
       document.getElementById("mainModal").classList.remove("open");
       document.getElementById("modalCardBox").classList.remove("qr-red-border");
+      clearInterval(window._tapGameTimer);
     }
 
-    // --- Calculator Logic + Undo ---
+    // --- Calculator Core + Undo ---
     function pushUndo() {
       undoStack.push(expression);
       if (undoStack.length > 40) undoStack.shift();
@@ -989,22 +1048,10 @@
     function openCurrencyRatesModal() {
       threeDotMenu.classList.remove("open");
       openModal("1 INR = Foreign Currency Rate", `
-        <div class="form-group">
-          <label>🇺🇸 USA Dollar (USD)</label>
-          <input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" />
-        </div>
-        <div class="form-group">
-          <label>🇨🇳 China Yuan (CNY)</label>
-          <input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" />
-        </div>
-        <div class="form-group">
-          <label>🇦🇪 Dubai Dirham (AED)</label>
-          <input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" />
-        </div>
-        <div class="form-group">
-          <label>🇷🇺 Russia Ruble (RUB)</label>
-          <input type="number" step="0.0001" id="inpRub" value="${fxRates.RUB}" />
-        </div>
+        <div class="form-group"><label>🇺🇸 USA Dollar (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
+        <div class="form-group"><label>🇨🇳 China Yuan (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
+        <div class="form-group"><label>🇦🇪 Dubai Dirham (AED)</label><input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" /></div>
+        <div class="form-group"><label>🇷🇺 Russia Ruble (RUB)</label><input type="number" step="0.0001" id="inpRub" value="${fxRates.RUB}" /></div>
         <button class="action-btn" onclick="saveFxRates()">Save Rates</button>
       `);
     }
@@ -1038,8 +1085,9 @@
       const res = evaluateExpression(expression);
       if (res !== "") {
         pushUndo();
-        calcHistory.unshift({ expr: expression, res });
-        if (calcHistory.length > 30) calcHistory.pop();
+        const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        calcHistory.unshift({ expr: expression, res, time: nowTime });
+        if (calcHistory.length > 50) calcHistory.pop();
         localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
         exprDisplay.textContent = expression;
         resultDisplay.textContent = res;
@@ -1053,13 +1101,11 @@
       document.getElementById("sciPanel").classList.toggle("active");
     }
 
-    // --- Copy & Share Full Calculation ---
+    // --- Copy & Share ---
     function buildSummaryText() {
       const expr = exprDisplay.textContent.trim();
       const total = resultDisplay.textContent.trim();
-      if (!expr || expr === total) {
-        return `Total: ${total}`;
-      }
+      if (!expr || expr === total) return `Total: ${total}`;
       return `Calculation:\n${expr}\n= ${total}`;
     }
 
@@ -1087,8 +1133,8 @@
       }
     }
 
-    // --- Audio: Speak Only Total in English Male Voice ---
-    function speakTotalMale() {
+    // --- Audio Playback ---
+    function speakTotal() {
       if (!("speechSynthesis" in window)) {
         showToast("Audio not supported");
         return;
@@ -1097,19 +1143,11 @@
       const totalStr = resultDisplay.textContent.trim();
       const utter = new SpeechSynthesisUtterance(totalStr);
       utter.lang = "en-IN";
-      utter.pitch = 0.85;
       utter.rate = 0.95;
-
-      const voices = window.speechSynthesis.getVoices();
-      const maleVoice = voices.find(v =>
-        /en/i.test(v.lang) && /(male|david|ravi|mark|daniel|george|google uk english male)/i.test(v.name)
-      ) || voices.find(v => /en/i.test(v.lang));
-
-      if (maleVoice) utter.voice = maleVoice;
       window.speechSynthesis.speak(utter);
     }
 
-    // --- UPI ID Setup & Red Border QR Code Window ---
+    // --- UPI ID & Red Border QR ---
     function openUpiModal(openQrAfterSave = false) {
       threeDotMenu.classList.remove("open");
       const savedUpi = localStorage.getItem("smart_calc_upi") || "";
@@ -1137,20 +1175,14 @@
       localStorage.setItem("smart_calc_upi", upi);
       localStorage.setItem("smart_calc_payee", payee);
       showToast("UPI ID saved!");
-      if (openQrAfterSave) {
-        showQrWindow();
-      } else {
-        closeModal();
-      }
+      if (openQrAfterSave) showQrWindow();
+      else closeModal();
     }
 
     function handleQrClick() {
       const savedUpi = localStorage.getItem("smart_calc_upi");
-      if (!savedUpi) {
-        openUpiModal(true);
-      } else {
-        showQrWindow();
-      }
+      if (!savedUpi) openUpiModal(true);
+      else showQrWindow();
     }
 
     function showQrWindow() {
@@ -1180,15 +1212,10 @@
         const blob = await res.blob();
         const file = new File([blob], "payment-qr.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: "Payment QR",
-            text: `Pay ₹${amt.toFixed(2)} via UPI`,
-            files: [file]
-          });
+          await navigator.share({ title: "Payment QR", text: `Pay ₹${amt.toFixed(2)} via UPI`, files: [file] });
           return;
         }
       } catch {}
-
       if (navigator.share) {
         navigator.share({ title: "Payment QR", text: `Pay ₹${amt.toFixed(2)}\n${upiLink}` }).catch(() => {});
       } else {
@@ -1196,111 +1223,205 @@
       }
     }
 
-    // --- Simple & Learning Math-Memory Match Game ---
-    let gameCards = [];
-    let flippedIndices = [];
-    let matchedCount = 0;
-
-    function openMathGame() {
-      const pairs = [
-        { id: 1, text: "7 × 8" }, { id: 1, text: "56" },
-        { id: 2, text: "15 + 27" }, { id: 2, text: "42" },
-        { id: 3, text: "9 × 6" }, { id: 3, text: "54" },
-        { id: 4, text: "100 ÷ 4" }, { id: 4, text: "25" },
-        { id: 5, text: "12 × 5" }, { id: 5, text: "60" },
-        { id: 6, text: "36 + 19" }, { id: 6, text: "55" }
-      ];
-      gameCards = pairs.sort(() => Math.random() - 0.5).map((item, idx) => ({
-        ...item,
-        idx,
-        revealed: false,
-        matched: false
-      }));
-      flippedIndices = [];
-      matchedCount = 0;
-      renderMathGame();
-    }
-
-    function renderMathGame() {
-      const tilesHtml = gameCards.map((c, i) => {
-        const cls = c.matched ? "game-tile matched" : (c.revealed ? "game-tile revealed" : "game-tile");
-        const label = (c.revealed || c.matched) ? c.text : "?";
-        return `<div class="${cls}" onclick="flipGameCard(${i})">${label}</div>`;
-      }).join("");
-
-      openModal("🧠 Math Match (Learning)", `
-        <div style="font-size:13px; color:#475569; margin-bottom:6px;">
-          Sawal aur uske sahi jawab ke card ko match karein:
+    // --- 5. Save Button & Saved Calculations Section ---
+    function openSavePrompt() {
+      const expr = exprDisplay.textContent.trim() || resultDisplay.textContent.trim();
+      const total = resultDisplay.textContent.trim();
+      openModal("📌 Save This Calculation", `
+        <div class="result-card" style="margin-top:0; margin-bottom:10px;">
+          <div style="font-size:12px; color:#64748b;">Hisab: ${expr}</div>
+          <div style="font-size:20px; font-weight:800; color:#166534;">Total: ${total}</div>
         </div>
-        <div class="game-grid">${tilesHtml}</div>
-        <button class="action-btn" style="margin-top:12px; background:#4f46e5;" onclick="openMathGame()">🔄 New Game</button>
+        <div class="form-group">
+          <label>Title / Note (e.g. Dukan Hisab, Ration, Party Name)</label>
+          <input type="text" id="saveNoteInp" placeholder="Enter note or title..." />
+        </div>
+        <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
+        <button class="action-btn" style="background:#f1f5f9; color:#0f172a; margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
       `);
     }
 
-    function flipGameCard(index) {
-      const card = gameCards[index];
-      if (card.revealed || card.matched || flippedIndices.length >= 2) return;
+    function confirmSaveCalc() {
+      const title = document.getElementById("saveNoteInp").value.trim() || "Saved Hisab";
+      const expr = exprDisplay.textContent.trim() || resultDisplay.textContent.trim();
+      const total = resultDisplay.textContent.trim();
+      const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
 
-      card.revealed = true;
-      flippedIndices.push(index);
-      renderMathGame();
+      savedCalcs.unshift({ title, expr, total, date: dateStr });
+      localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
+      showToast("Saved successfully!");
+      openSavedModal();
+    }
 
-      if (flippedIndices.length === 2) {
-        const [i1, i2] = flippedIndices;
-        if (gameCards[i1].id === gameCards[i2].id) {
-          gameCards[i1].matched = true;
-          gameCards[i2].matched = true;
-          flippedIndices = [];
-          matchedCount++;
-          renderMathGame();
-          if (matchedCount === 6) {
-            showToast("Ma sha Allah! Sab match ho gaya!");
-          }
+    function openSavedModal() {
+      threeDotMenu.classList.remove("open");
+      if (savedCalcs.length === 0) {
+        openModal("📌 Saved Calculations", "<p style='color:#64748b; font-size:14px;'>Abhi koi calculation save nahi hai. Keypad ke upar 'Save' button dabakar save karein.</p>");
+        return;
+      }
+      const listHtml = savedCalcs.map((item, idx) => `
+        <div class="list-item-row">
+          <div class="list-item-main" onclick="loadSavedCalc(${idx})">
+            <div style="font-size:13px; font-weight:800; color:#166534;">${item.title} <span style="font-weight:500; color:#64748b; font-size:11px;">(${item.date})</span></div>
+            <div style="font-size:12px; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.expr}</div>
+            <div style="font-size:16px; font-weight:800; color:#0f172a;">= ${item.total}</div>
+          </div>
+          <button class="del-item-btn" onclick="deleteSingleSaved(${idx})" title="Delete">🗑️</button>
+        </div>
+      `).join("");
+
+      openModal("📌 Saved Calculations", `
+        <button class="action-btn danger-btn" style="margin-bottom:8px; padding:9px;" onclick="deleteAllSaved()">🗑️ Delete All Saved</button>
+        ${listHtml}
+      `);
+    }
+
+    function loadSavedCalc(idx) {
+      pushUndo();
+      expression = savedCalcs[idx].total;
+      updateDisplay();
+      closeModal();
+      showToast("Loaded into calculator");
+    }
+
+    function deleteSingleSaved(idx) {
+      savedCalcs.splice(idx, 1);
+      localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
+      openSavedModal();
+    }
+
+    function deleteAllSaved() {
+      savedCalcs = [];
+      localStorage.removeItem("smart_calc_saved");
+      openSavedModal();
+      showToast("All saved items deleted");
+    }
+
+    // --- 4. History (Basic Info + Single Delete + Delete All) ---
+    function openHistory() {
+      threeDotMenu.classList.remove("open");
+      const infoBox = `
+        <div class="info-note">
+          <strong>History kaise save hoti hai?</strong><br/>
+          Jab bhi aap <b>"="</b> dabate hain, calculation aapke phone/browser ki local memory (<i>localStorage</i>) mein bina internet ke save ho jati hai.
+        </div>
+      `;
+
+      if (calcHistory.length === 0) {
+        openModal("📜 Calculation History", `${infoBox}<p style='color:#64748b; font-size:14px;'>Abhi koi history nahi hai.</p>`);
+        return;
+      }
+
+      const list = calcHistory.map((item, idx) => `
+        <div class="list-item-row">
+          <div class="list-item-main" onclick="useHistory('${item.res}')">
+            <div style="color:#64748b; font-size:12.5px;">${item.expr} <span style="font-size:11px;">${item.time ? "• " + item.time : ""}</span></div>
+            <div style="font-weight:800; font-size:17px; color:#0f172a;">= ${item.res}</div>
+          </div>
+          <button class="del-item-btn" onclick="deleteSingleHistory(${idx})" title="Delete">🗑️</button>
+        </div>
+      `).join("");
+
+      openModal("📜 Calculation History", `
+        ${infoBox}
+        <button class="action-btn danger-btn" style="margin-bottom:6px; padding:9px;" onclick="clearHistory()">🗑️ Delete All History</button>
+        ${list}
+      `);
+    }
+
+    function useHistory(val) {
+      pushUndo();
+      expression = val;
+      updateDisplay();
+      closeModal();
+    }
+
+    function deleteSingleHistory(idx) {
+      calcHistory.splice(idx, 1);
+      localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
+      openHistory();
+    }
+
+    function clearHistory() {
+      calcHistory = [];
+      localStorage.removeItem("smart_calc_history");
+      openHistory();
+      showToast("All history deleted");
+    }
+
+    // --- 2. Super Simple & Stress-Free Game (1 to 12 Fast Tap) ---
+    let nextTargetNum = 1;
+    let tapStartTime = 0;
+
+    function openTapGame() {
+      clearInterval(window._tapGameTimer);
+      nextTargetNum = 1;
+      tapStartTime = 0;
+      const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].sort(() => Math.random() - 0.5);
+
+      const gridHtml = nums.map(n => `
+        <button class="tap-num-btn" id="tapBtn_${n}" onclick="handleTapNum(${n})">${n}</button>
+      `).join("");
+
+      openModal("🎮 1 to 12 Fast Tap Game", `
+        <div class="info-note" style="margin-bottom:8px;">
+          <strong>Kaise Khelein:</strong> Screen par <b>1 se 12</b> tak numbers bikhre hain. Bas seedhi ginti (1, 2, 3... 12) mein jaldi-jaldi tap karein!
+        </div>
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-bottom:6px;">
+          <span>Next Number: <strong id="targetNumBadge" style="color:#2563eb; font-size:18px;">1</strong></span>
+          <span>Time: <strong id="tapTimerBadge">0.0s</strong></span>
+        </div>
+        <div class="tap-grid">${gridHtml}</div>
+        <button class="action-btn" style="margin-top:12px;" onclick="openTapGame()">🔄 Restart Game</button>
+      `);
+    }
+
+    function handleTapNum(num) {
+      const btn = document.getElementById(`tapBtn_${num}`);
+      if (!btn || btn.classList.contains("done")) return;
+
+      if (num === 1 && tapStartTime === 0) {
+        tapStartTime = Date.now();
+        window._tapGameTimer = setInterval(() => {
+          const elapsed = ((Date.now() - tapStartTime) / 1000).toFixed(1);
+          const badge = document.getElementById("tapTimerBadge");
+          if (badge) badge.textContent = elapsed + "s";
+        }, 100);
+      }
+
+      if (num === nextTargetNum) {
+        btn.classList.add("done");
+        nextTargetNum++;
+        if (nextTargetNum > 12) {
+          clearInterval(window._tapGameTimer);
+          const finalSec = ((Date.now() - tapStartTime) / 1000).toFixed(2);
+          document.getElementById("targetNumBadge").textContent = "Done! 🎉";
+          showToast(`Shabash! ${finalSec} seconds mein complete!`);
         } else {
-          setTimeout(() => {
-            gameCards[i1].revealed = false;
-            gameCards[i2].revealed = false;
-            flippedIndices = [];
-            renderMathGame();
-          }, 650);
+          document.getElementById("targetNumBadge").textContent = nextTargetNum;
         }
+      } else {
+        btn.classList.add("wrong");
+        setTimeout(() => btn.classList.remove("wrong"), 220);
       }
     }
 
-    // --- Tools Hub (Age, EMI, SIP, Currency Count, Scientific) ---
+    // --- Tools Hub (Age, EMI, SIP, Note Count, Scientific) ---
     function openToolsHub() {
       openModal("More Calculators", `
         <div class="tools-grid">
-          <div class="tool-card" onclick="openAgeCalc()">
-            <div class="tool-icon">🎂</div>
-            <div class="tool-name">Age</div>
-          </div>
-          <div class="tool-card" onclick="openEmiCalc()">
-            <div class="tool-icon">🏦</div>
-            <div class="tool-name">EMI / Loan</div>
-          </div>
-          <div class="tool-card" onclick="openSipCalc()">
-            <div class="tool-icon">📈</div>
-            <div class="tool-name">SIP</div>
-          </div>
-          <div class="tool-card" onclick="openCurrencyCalc()">
-            <div class="tool-icon">💵</div>
-            <div class="tool-name">Note Count</div>
-          </div>
-          <div class="tool-card" onclick="closeModal(); toggleScientific();">
-            <div class="tool-icon">🔬</div>
-            <div class="tool-name">Scientific</div>
-          </div>
+          <div class="tool-card" onclick="openAgeCalc()"><div class="tool-icon">🎂</div><div class="tool-name">Age</div></div>
+          <div class="tool-card" onclick="openEmiCalc()"><div class="tool-icon">🏦</div><div class="tool-name">EMI / Loan</div></div>
+          <div class="tool-card" onclick="openSipCalc()"><div class="tool-icon">📈</div><div class="tool-name">SIP</div></div>
+          <div class="tool-card" onclick="openCurrencyCalc()"><div class="tool-icon">💵</div><div class="tool-name">Note Count</div></div>
+          <div class="tool-card" onclick="closeModal(); toggleScientific();"><div class="tool-icon">🔬</div><div class="tool-name">Scientific</div></div>
         </div>
       `);
     }
 
     function openAgeCalc() {
       openModal("Age Calculator", `
-        <div class="form-group">
-          <label>Date of Birth</label>
-          <input type="date" id="dobInput" />
-        </div>
+        <div class="form-group"><label>Date of Birth</label><input type="date" id="dobInput" /></div>
         <button class="action-btn" onclick="calcAge()">Calculate Age</button>
         <div class="result-card" id="ageResult">Apni Date of Birth chunein.</div>
       `);
@@ -1314,14 +1435,8 @@
       let years = today.getFullYear() - dob.getFullYear();
       let months = today.getMonth() - dob.getMonth();
       let days = today.getDate() - dob.getDate();
-      if (days < 0) {
-        months--;
-        days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-      }
-      if (months < 0) {
-        years--;
-        months += 12;
-      }
+      if (days < 0) { months--; days += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+      if (months < 0) { years--; months += 12; }
       document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
     }
 
@@ -1407,45 +1522,13 @@
       `;
     }
 
-    function openHistory() {
-      threeDotMenu.classList.remove("open");
-      if (calcHistory.length === 0) {
-        openModal("History", "<p>Abhi koi history nahi hai.</p>");
-        return;
-      }
-      const list = calcHistory.map(item => `
-        <div class="result-card" style="margin-top:8px; cursor:pointer;" onclick="useHistory('${item.res}')">
-          <div style="color:#64748b; font-size:13px;">${item.expr}</div>
-          <div style="font-weight:800; font-size:18px;">= ${item.res}</div>
-        </div>
-      `).join("");
-      openModal("History", list);
-    }
-
-    function useHistory(val) {
-      pushUndo();
-      expression = val;
-      updateDisplay();
-      closeModal();
-    }
-
-    function clearHistory() {
-      calcHistory = [];
-      localStorage.removeItem("smart_calc_history");
-      threeDotMenu.classList.remove("open");
-      showToast("History cleared");
-    }
-
-    // Initialize on load
+    // Initialize
     loadProfile();
     initClockTicks();
     updateWallClock();
     setInterval(updateWallClock, 1000);
     if (localStorage.getItem("smart_calc_clock_hide") === "1") {
       document.getElementById("clockWatermark").classList.add("hidden");
-    }
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
     }
   </script>
 </body>
