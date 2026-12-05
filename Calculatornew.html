@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Calculator</title>
+  <style>
+    :root {
+      --bg-main: #f7f8fa;
+      --bg-card: #ffffff;
+      --text-primary: #1a1d24;
+      --text-secondary: #68707e;
+      --btn-num: #ffffff;
+      --btn-op: #eef2f7;
+      --btn-op-text: #2563eb;
+      --btn-green: #16a34a;
+      --btn-green-active: #15803d;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --radius-btn: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 16px;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      margin-bottom: 8px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--bg-card);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .mode-badge {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: #e9edf3;
+      padding: 5px 11px;
+      border-radius: 20px;
+    }
+
+    /* Bada Display Screen */
+    .display-box {
+      flex: 1;
+      min-height: 165px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+      border: 1px solid #edf0f5;
+    }
+
+    .expr-line {
+      width: 100%;
+      text-align: right;
+      font-size: 24px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      overflow-y: auto;
+      max-height: 95px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .result-line {
+      width: 100%;
+      text-align: right;
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow-x: auto;
+      line-height: 1.15;
+    }
+
+    /* Scientific Bar (Toggleable) */
+    .sci-panel {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .sci-panel.active {
+      display: grid;
+    }
+
+    .sci-btn {
+      height: 38px;
+      border: none;
+      border-radius: 11px;
+      background: #e8eef6;
+      color: #1e3a8a;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sci-btn:active {
+      opacity: 0.75;
+    }
+
+    /* 4 Extra Future Buttons (Violet, Red, Pink, Yellow) */
+    .extra-slots-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .slot-btn {
+      height: 44px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease;
+    }
+
+    .slot-btn:active {
+      transform: scale(0.95);
+    }
+
+    .slot-violet {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+
+    .slot-red {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .slot-pink {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+    }
+
+    .slot-yellow {
+      background: linear-gradient(135deg, #facc15, #eab308);
+    }
+
+    /* Main Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      height: 62px;
+      border: none;
+      border-radius: var(--radius-btn);
+      background: var(--btn-num);
+      color: var(--text-primary);
+      font-size: 24px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+      background: #f1f5f9;
+    }
+
+    .key-op {
+      background: var(--btn-op);
+      color: var(--btn-op-text);
+      font-size: 26px;
+    }
+
+    .key-clear {
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 21px;
+    }
+
+    .key-equal {
+      background: var(--btn-green);
+      color: #ffffff;
+      font-size: 30px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+    }
+
+    .key-equal:active {
+      background: var(--btn-green-active);
+    }
+
+    /* Dropdown & Modals */
+    .dropdown-menu {
+      position: absolute;
+      top: 58px;
+      left: 14px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      width: 195px;
+      display: none;
+      z-index: 50;
+      border: 1px solid #eef1f6;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .menu-item {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      background: #f3f6fa;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border-radius: 26px 26px 0 0;
+      padding: 20px 18px 28px;
+      max-height: 86dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      border: none;
+      background: #f1f5f9;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Tools Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .tool-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .tool-card:active {
+      background: #eef2ff;
+    }
+
+    .tool-icon {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .tool-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Sub-calculator Forms */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .result-card {
+      margin-top: 14px;
+      background: #f1f5f9;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .note-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .note-row span {
+      width: 75px;
+      font-weight: 700;
+    }
+
+    .note-row input {
+      width: 90px;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .note-row strong {
+      width: 95px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar: Three Dot + Baju mein Extra Calculators Grid Button -->
+    <div class="top-bar">
+      <div class="top-left">
+        <!-- Three Dot Menu -->
+        <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.2"/>
+            <circle cx="12" cy="12" r="2.2"/>
+            <circle cx="12" cy="19" r="2.2"/>
+          </svg>
+        </button>
+
+        <!-- Baju wala Baki Calculators Button (Grid Icon) -->
+        <button class="icon-btn" id="toolsGridBtn" title="Other Calculators" aria-label="Other Calculators">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <span class="mode-badge" id="modeBadge">Standard</span>
+    </div>
+
+    <!-- Three Dot Dropdown -->
+    <div class="dropdown-menu" id="threeDotMenu">
+      <button class="menu-item" onclick="toggleScientific()">Scientific Mode</button>
+      <button class="menu-item" onclick="openHistory()">Calculation History</button>
+      <button class="menu-item" onclick="clearHistory()">Clear History</button>
+    </div>
+
+    <!-- Bada Display Screen -->
+    <div class="display-box">
+      <div class="expr-line" id="exprDisplay"></div>
+      <div class="result-line" id="resultDisplay">0</div>
+    </div>
+
+    <!-- Scientific Keys (Hidden by default, opens from menu or tools) -->
+    <div class="sci-panel" id="sciPanel">
+      <button class="sci-btn" onclick="appendSci('sin(')">sin</button>
+      <button class="sci-btn" onclick="appendSci('cos(')">cos</button>
+      <button class="sci-btn" onclick="appendSci('tan(')">tan</button>
+      <button class="sci-btn" onclick="appendSci('log(')">log</button>
+      <button class="sci-btn" onclick="appendSci('√(')">√</button>
+      <button class="sci-btn" onclick="appendValue('(')">(</button>
+      <button class="sci-btn" onclick="appendValue(')')">)</button>
+      <button class="sci-btn" onclick="appendValue('^')">xʸ</button>
+      <button class="sci-btn" onclick="appendValue('π')">π</button>
+      <button class="sci-btn" onclick="appendValue('e')">e</button>
+    </div>
+
+    <!-- Keypad ke upar 4 Extra Khali Buttons (Violet, Red, Pink, Yellow) -->
+    <div class="extra-slots-row">
+      <button class="slot-btn slot-violet" id="extraBtn1" aria-label="Future Feature 1"></button>
+      <button class="slot-btn slot-red" id="extraBtn2" aria-label="Future Feature 2"></button>
+      <button class="slot-btn slot-pink" id="extraBtn3" aria-label="Future Feature 3"></button>
+      <button class="slot-btn slot-yellow" id="extraBtn4" aria-label="Future Feature 4"></button>
+    </div>
+
+    <!-- Main Keypad -->
+    <div class="keypad">
+      <button class="key-btn key-clear" onclick="clearAll()">AC</button>
+      <button class="key-btn key-op" onclick="backspace()">⌫</button>
+      <button class="key-btn key-op" onclick="appendValue('%')">%</button>
+      <button class="key-btn key-op" onclick="appendValue('÷')">÷</button>
+
+      <button class="key-btn" onclick="appendValue('7')">7</button>
+      <button class="key-btn" onclick="appendValue('8')">8</button>
+      <button class="key-btn" onclick="appendValue('9')">9</button>
+      <button class="key-btn key-op" onclick="appendValue('×')">×</button>
+
+      <button class="key-btn" onclick="appendValue('4')">4</button>
+      <button class="key-btn" onclick="appendValue('5')">5</button>
+      <button class="key-btn" onclick="appendValue('6')">6</button>
+      <button class="key-btn key-op" onclick="appendValue('-')">−</button>
+
+      <button class="key-btn" onclick="appendValue('1')">1</button>
+      <button class="key-btn" onclick="appendValue('2')">2</button>
+      <button class="key-btn" onclick="appendValue('3')">3</button>
+      <button class="key-btn key-op" onclick="appendValue('+')">+</button>
+
+      <button class="key-btn" onclick="appendValue('00')">00</button>
+      <button class="key-btn" onclick="appendValue('0')">0</button>
+      <button class="key-btn" onclick="appendValue('.')">.</button>
+      <button class="key-btn key-equal" onclick="calculateFinal()">=</button>
+    </div>
+  </div>
+
+  <!-- Tools Modal (Age, EMI Loan, SIP, Currency Count, Scientific) -->
+  <div class="modal-overlay" id="toolsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">Calculators</span>
+        <button class="close-btn" onclick="closeModal('toolsModal')">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let expression = "";
+    let calcHistory = JSON.parse(localStorage.getItem("oppo_calc_history") || "[]");
+
+    const exprDisplay = document.getElementById("exprDisplay");
+    const resultDisplay = document.getElementById("resultDisplay");
+    const threeDotBtn = document.getElementById("threeDotBtn");
+    const threeDotMenu = document.getElementById("threeDotMenu");
+    const toolsGridBtn = document.getElementById("toolsGridBtn");
+
+    threeDotBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      threeDotMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", () => {
+      threeDotMenu.classList.remove("open");
+    });
+
+    toolsGridBtn.addEventListener("click", () => {
+      openToolsHub();
+    });
+
+    function appendValue(val) {
+      const operators = ["+", "-", "×", "÷", "%", "^"];
+      const lastChar = expression.slice(-1);
+
+      if (operators.includes(val) && expression === "" && val !== "-") return;
+      if (operators.includes(val) && operators.includes(lastChar)) {
+        expression = expression.slice(0, -1) + val;
+      } else {
+        expression += val;
+      }
+      updateDisplay();
+    }
+
+    function appendSci(fn) {
+      expression += fn;
+      updateDisplay();
+    }
+
+    function clearAll() {
+      expression = "";
+      exprDisplay.textContent = "";
+      resultDisplay.textContent = "0";
+    }
+
+    function backspace() {
+      expression = expression.slice(0, -1);
+      updateDisplay();
+    }
+
+    function evaluateExpression(raw) {
+      if (!raw) return "";
+      try {
+        let formatted = raw
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/%/g, "/100")
+          .replace(/π/g, "Math.PI")
+          .replace(/\be\b/g, "Math.E")
+          .replace(/√\(/g, "Math.sqrt(")
+          .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
+          .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
+          .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
+          .replace(/log\(/g, "Math.log10(")
+          .replace(/\^/g, "**");
+
+        // Auto-close open parentheses for live preview
+        const openCount = (formatted.match(/\(/g) || []).length;
+        const closeCount = (formatted.match(/\)/g) || []).length;
+        if (openCount > closeCount) {
+          formatted += ")".repeat(openCount - closeCount);
+        }
+
+        const val = Function('"use strict";return (' + formatted + ')')();
+        if (typeof val === "number" && isFinite(val)) {
+          return Number(val.toFixed(8)).toString();
+        }
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    function updateDisplay() {
+      exprDisplay.textContent = expression;
+      if (!expression) {
+        resultDisplay.textContent = "0";
+        return;
+      }
+      const live = evaluateExpression(expression);
+      if (live !== "") {
+        resultDisplay.textContent = live;
+      }
+    }
+
+    function calculateFinal() {
+      const res = evaluateExpression(expression);
+      if (res !== "") {
+        calcHistory.unshift({ expr: expression, res });
+        if (calcHistory.length > 30) calcHistory.pop();
+        localStorage.setItem("oppo_calc_history", JSON.stringify(calcHistory));
+        exprDisplay.textContent = expression;
+        resultDisplay.textContent = res;
+        expression = res;
+      }
+    }
+
+    function toggleScientific() {
+      const panel = document.getElementById("sciPanel");
+      const badge = document.getElementById("modeBadge");
+      panel.classList.toggle("active");
+      badge.textContent = panel.classList.contains("active") ? "Scientific" : "Standard";
+      threeDotMenu.classList.remove("open");
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("toolsModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openToolsHub() {
+      const html = `
+        <div class="tools-grid">
+          <div class="tool-card" onclick="openAgeCalc()">
+            <div class="tool-icon">🎂</div>
+            <div class="tool-name">Age</div>
+          </div>
+          <div class="tool-card" onclick="openEmiCalc()">
+            <div class="tool-icon">🏦</div>
+            <div class="tool-name">EMI / Loan</div>
+          </div>
+          <div class="tool-card" onclick="openSipCalc()">
+            <div class="tool-icon">📈</div>
+            <div class="tool-name">SIP</div>
+          </div>
+          <div class="tool-card" onclick="openCurrencyCalc()">
+            <div class="tool-icon">💵</div>
+            <div class="tool-name">Currency Count</div>
+          </div>
+          <div class="tool-card" onclick="closeModal('toolsModal'); toggleScientific();">
+            <div class="tool-icon">🔬</div>
+            <div class="tool-name">Scientific</div>
+          </div>
+        </div>
+      `;
+      openModal("More Calculators", html);
+    }
+
+    function openAgeCalc() {
+      openModal("Age Calculator", `
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" id="dobInput" />
+        </div>
+        <button class="action-btn" onclick="calcAge()">Calculate Age</button>
+        <div class="result-card" id="ageResult">Apni Date of Birth chunein.</div>
+      `);
+    }
+
+    function calcAge() {
+      const dobVal = document.getElementById("dobInput").value;
+      if (!dobVal) return;
+      const dob = new Date(dobVal);
+      const today = new Date();
+      let years = today.getFullYear() - dob.getFullYear();
+      let months = today.getMonth() - dob.getMonth();
+      let days = today.getDate() - dob.getDate();
+
+      if (days < 0) {
+        months--;
+        days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
+    }
+
+    function openEmiCalc() {
+      openModal("EMI / Loan Calculator", `
+        <div class="form-group">
+          <label>Loan Amount (₹)</label>
+          <input type="number" id="loanAmt" placeholder="e.g. 100000" />
+        </div>
+        <div class="form-group">
+          <label>Interest Rate (% per year)</label>
+          <input type="number" id="loanRate" placeholder="e.g. 10.5" />
+        </div>
+        <div class="form-group">
+          <label>Tenure (Months)</label>
+          <input type="number" id="loanMonths" placeholder="e.g. 24" />
+        </div>
+        <button class="action-btn" onclick="calcEmi()">Calculate EMI</button>
+        <div class="result-card" id="emiResult">Details bharein aur EMI dekhein.</div>
+      `);
+    }
+
+    function calcEmi() {
+      const P = parseFloat(document.getElementById("loanAmt").value);
+      const annualR = parseFloat(document.getElementById("loanRate").value);
+      const N = parseInt(document.getElementById("loanMonths").value);
+      if (!P || !annualR || !N) return;
+      const r = annualR / 12 / 100;
+      const emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
+      const total = emi * N;
+      const interest = total - P;
+      document.getElementById("emiResult").innerHTML = `
+        Monthly EMI: <strong>₹${emi.toFixed(2)}</strong><br/>
+        Total Interest: <strong>₹${interest.toFixed(2)}</strong><br/>
+        Total Payment: <strong>₹${total.toFixed(2)}</strong>
+      `;
+    }
+
+    function openSipCalc() {
+      openModal("SIP Calculator", `
+        <div class="form-group">
+          <label>Monthly Investment (₹)</label>
+          <input type="number" id="sipAmt" placeholder="e.g. 5000" />
+        </div>
+        <div class="form-group">
+          <label>Expected Return (% per year)</label>
+          <input type="number" id="sipRate" placeholder="e.g. 12" />
+        </div>
+        <div class="form-group">
+          <label>Time Period (Years)</label>
+          <input type="number" id="sipYears" placeholder="e.g. 10" />
+        </div>
+        <button class="action-btn" onclick="calcSip()">Calculate SIP</button>
+        <div class="result-card" id="sipResult">SIP details bharein.</div>
+      `);
+    }
+
+    function calcSip() {
+      const P = parseFloat(document.getElementById("sipAmt").value);
+      const annualR = parseFloat(document.getElementById("sipRate").value);
+      const years = parseInt(document.getElementById("sipYears").value);
+      if (!P || !annualR || !years) return;
+      const i = annualR / 12 / 100;
+      const n = years * 12;
+      const futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+      const invested = P * n;
+      const gain = futureVal - invested;
+      document.getElementById("sipResult").innerHTML = `
+        Invested Amount: <strong>₹${invested.toFixed(0)}</strong><br/>
+        Est. Returns: <strong>₹${gain.toFixed(0)}</strong><br/>
+        Total Value: <strong>₹${futureVal.toFixed(0)}</strong>
+      `;
+    }
+
+    function openCurrencyCalc() {
+      const notes = [500, 200, 100, 50, 20, 10, 5, 2, 1];
+      let rows = notes.map(n => `
+        <div class="note-row">
+          <span>₹${n} ×</span>
+          <input type="number" min="0" data-denom="${n}" oninput="updateCurrencyTotal()" placeholder="0" />
+          <strong id="sub_${n}">₹0</strong>
+        </div>
+      `).join("");
+
+      openModal("Currency / Note Count", `
+        ${rows}
+        <div class="result-card" id="currencyTotal">
+          Total Notes/Coins: <strong>0</strong><br/>
+          Grand Total: <strong>₹0</strong>
+        </div>
+      `);
+    }
+
+    function updateCurrencyTotal() {
+      const inputs = document.querySelectorAll("#modalBody input[data-denom]");
+      let grandTotal = 0;
+      let totalCount = 0;
+      inputs.forEach(inp => {
+        const denom = parseInt(inp.dataset.denom);
+        const qty = parseInt(inp.value) || 0;
+        const sub = denom * qty;
+        document.getElementById(`sub_${denom}`).textContent = `₹${sub}`;
+        grandTotal += sub;
+        totalCount += qty;
+      });
+      document.getElementById("currencyTotal").innerHTML = `
+        Total Notes/Coins: <strong>${totalCount}</strong><br/>
+        Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
+      `;
+    }
+
+    function openHistory() {
+      threeDotMenu.classList.remove("open");
+      if (calcHistory.length === 0) {
+        openModal("History", "<p>Abhi koi history nahi hai.</p>");
+        return;
+      }
+      const list = calcHistory.map(item => `
+        <div class="result-card" style="margin-top:8px; cursor:pointer;" onclick="useHistory('${item.res}')">
+          <div style="color:#64748b; font-size:13px;">${item.expr}</div>
+          <div style="font-weight:700; font-size:18px;">= ${item.res}</div>
+        </div>
+      `).join("");
+      openModal("History", list);
+    }
+
+    function useHistory(val) {
+      expression = val;
+      updateDisplay();
+      closeModal("toolsModal");
+    }
+
+    function clearHistory() {
+      calcHistory = [];
+      localStorage.removeItem("oppo_calc_history");
+      threeDotMenu.classList.remove("open");
+    }
+  </script>
+</body>
+</html>
