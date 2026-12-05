@@ -45,6 +45,7 @@
       flex-direction: column;
       padding: 8px 12px 12px;
       position: relative;
+      overflow: hidden;
     }
 
     /* Compact Header Bar */
@@ -52,7 +53,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       min-height: 46px;
       margin-bottom: 6px;
     }
@@ -60,26 +61,37 @@
     .top-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border: none;
       background: var(--bg-card);
-      border-radius: 12px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       color: var(--text-primary);
       box-shadow: var(--shadow-sm);
+      font-size: 16px;
     }
 
     .icon-btn:active {
       transform: scale(0.94);
+    }
+
+    .icon-btn.sound-on {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .icon-btn.sound-off {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .user-center {
@@ -87,11 +99,11 @@
       min-width: 0;
       text-align: center;
       cursor: pointer;
-      padding: 2px 4px;
+      padding: 2px 3px;
     }
 
     .user-name {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       background: linear-gradient(90deg, #6d28d9, #db2777, #d97706);
       -webkit-background-clip: text;
@@ -103,7 +115,7 @@
     }
 
     .user-phone {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -112,8 +124,8 @@
     }
 
     .avatar-wrap {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       padding: 2.5px;
       background: conic-gradient(from 0deg, #8b5cf6, #ec4899, #f59e0b, #10b981, #8b5cf6);
@@ -140,7 +152,7 @@
       border-radius: 50%;
       background: linear-gradient(135deg, #ede9fe, #fce7f3);
       color: #5b21b6;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -219,21 +231,24 @@
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    /* Live 4-Country Currency Bar */
+    /* Live 4-Country Currency Bar (Locked Width + Internal Horizontal Scroll) */
     .currency-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 5px;
+      width: 100%;
       margin-bottom: 7px;
       cursor: pointer;
     }
 
     .curr-pill {
+      min-width: 0;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 4px 5px;
       text-align: center;
+      overflow: hidden;
     }
 
     .curr-label {
@@ -241,6 +256,7 @@
       font-weight: 700;
       color: #64748b;
       display: block;
+      white-space: nowrap;
     }
 
     .curr-val {
@@ -249,8 +265,12 @@
       color: #0f172a;
       display: block;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .curr-val::-webkit-scrollbar {
+      display: none;
     }
 
     /* Scientific Bar */
@@ -276,10 +296,10 @@
       cursor: pointer;
     }
 
-    /* 7 Light Pastel Action Buttons (Soft & Non-Distracting) */
+    /* 7 Light Pastel Action Buttons */
     .extra-slots-row {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 5px;
       margin-bottom: 8px;
     }
@@ -576,16 +596,55 @@
     .note-row input { width: 85px; padding: 7px; border: 1px solid #cbd5e1; border-radius: 9px; text-align: center; }
     .note-row strong { width: 90px; text-align: right; font-size: 14px; }
 
-    /* Simple 1-to-12 Fast Tap Game */
+    /* Game Switcher & Games */
+    .game-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .game-tab-btn {
+      padding: 9px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+    }
+
+    .game-tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .best-scores-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 11px;
+      padding: 7px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #854d0e;
+    }
+
     .tap-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .tap-num-btn {
-      height: 58px;
+      height: 54px;
       border-radius: 14px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
@@ -608,6 +667,35 @@
       border-color: #fca5a5;
     }
 
+    /* Stress-Free Bubble Pop Grid */
+    .bubble-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 10px;
+      background: #f0f9ff;
+      border-radius: 16px;
+      border: 1px solid #bae6fd;
+      margin-top: 8px;
+    }
+
+    .bubble-btn {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #38bdf8 60%, #0284c7);
+      box-shadow: 0 4px 8px rgba(2, 132, 199, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .bubble-btn.popped {
+      transform: scale(0.72);
+      background: #e0f2fe;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+      opacity: 0.6;
+    }
+
     .toast {
       position: fixed;
       bottom: 85px;
@@ -626,11 +714,11 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Top Bar: Menu + Tools | Colourful Name & Number | Glowing Avatar / Initial -->
+    <!-- Top Bar: Menu + Tools + Mute/Unmute | Colourful Name & Number | Glowing Avatar -->
     <div class="top-bar">
       <div class="top-left">
         <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <circle cx="12" cy="5" r="2.3"/>
             <circle cx="12" cy="12" r="2.3"/>
             <circle cx="12" cy="19" r="2.3"/>
@@ -638,13 +726,16 @@
         </button>
 
         <button class="icon-btn" id="toolsGridBtn" title="More Calculators" aria-label="More Calculators">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
             <rect x="3" y="14" width="7" height="7" rx="1.5"/>
             <rect x="14" y="14" width="7" height="7" rx="1.5"/>
           </svg>
         </button>
+
+        <!-- Mute / Unmute Key Voice Toggle (Default Unmuted = Sound ON) -->
+        <button class="icon-btn sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()" title="Key Sound On/Off">🔊</button>
       </div>
 
       <div class="user-center" onclick="openProfileModal()" title="Tap to edit profile">
@@ -719,7 +810,7 @@
       <button class="sci-btn" onclick="appendValue('e')">e</button>
     </div>
 
-    <!-- 7 Light Matching Action Buttons: Undo, Copy, Share, Audio, QR, Save, Game -->
+    <!-- 7 Light Matching Action Buttons -->
     <div class="extra-slots-row">
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
       <button class="slot-btn pastel-blue" onclick="copyFullCalc()">📋<span>Copy</span></button>
@@ -727,7 +818,7 @@
       <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
       <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
-      <button class="slot-btn pastel-slate" onclick="openTapGame()">🎮<span>Game</span></button>
+      <button class="slot-btn pastel-slate" onclick="openGameHub()">🎮<span>Game</span></button>
     </div>
 
     <!-- Main Keypad -->
@@ -778,6 +869,9 @@
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
     let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
 
+    // Key Sound State: Default Unmuted (true)
+    let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
+
     let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
       USD: 0.0118,
       CNY: 0.0855,
@@ -799,7 +893,70 @@
       window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
     }
 
-    // --- 1. Profile Header with Photo Remove & First-Letter Logo ---
+    // --- 1. Mute / Unmute Switch for Key Presses (Default Unmuted) ---
+    function updateKeySoundBtnUI() {
+      const btn = document.getElementById("keySoundToggleBtn");
+      if (isKeySoundOn) {
+        btn.textContent = "🔊";
+        btn.classList.add("sound-on");
+        btn.classList.remove("sound-off");
+      } else {
+        btn.textContent = "🔇";
+        btn.classList.add("sound-off");
+        btn.classList.remove("sound-on");
+      }
+    }
+
+    function toggleKeySound() {
+      isKeySoundOn = !isKeySoundOn;
+      localStorage.setItem("smart_calc_key_sound", isKeySoundOn ? "1" : "0");
+      updateKeySoundBtnUI();
+      if (!isKeySoundOn && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      showToast(isKeySoundOn ? "Unmuted: Key voice ON" : "Muted: Key voice OFF");
+    }
+
+    function speakKeyPress(val) {
+      if (!isKeySoundOn || !("speechSynthesis" in window)) return;
+      const wordMap = {
+        "0": "zero", "00": "double zero", "1": "one", "2": "two", "3": "three",
+        "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+        ".": "point", "+": "plus", "-": "minus", "×": "multiply", "÷": "divide",
+        "%": "percent", "(": "open bracket", ")": "close bracket", "^": "power",
+        "π": "pi", "e": "e", "sin(": "sin", "cos(": "cos", "tan(": "tan", "log(": "log", "√(": "root"
+      };
+      const spoken = wordMap[val] || val;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = "en-IN";
+      u.rate = 1.25;
+      window.speechSynthesis.speak(u);
+    }
+
+    // --- 2. Last Session Auto-Save & Restore ---
+    function saveLastSession() {
+      localStorage.setItem("smart_calc_last_expr", expression);
+      localStorage.setItem("smart_calc_last_res", resultDisplay.textContent);
+    }
+
+    function restoreLastSession() {
+      const lastExpr = localStorage.getItem("smart_calc_last_expr") || "";
+      const lastRes = localStorage.getItem("smart_calc_last_res") || "0";
+      if (lastExpr || (lastRes && lastRes !== "0")) {
+        expression = lastExpr;
+        exprDisplay.textContent = lastExpr;
+        resultDisplay.textContent = lastRes;
+        updateCurrencyStrip(parseFloat(lastRes) || 0);
+      }
+    }
+
+    window.addEventListener("beforeunload", saveLastSession);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveLastSession();
+    });
+
+    // --- Profile Header with Photo Remove & First-Letter Logo ---
     function loadProfile() {
       const savedName = localStorage.getItem("smart_calc_name") || "";
       const savedPhone = localStorage.getItem("smart_calc_phone") || "";
@@ -969,6 +1126,7 @@
       const lastChar = expression.slice(-1);
 
       if (operators.includes(val) && expression === "" && val !== "-") return;
+      speakKeyPress(val);
       pushUndo();
       if (operators.includes(val) && operators.includes(lastChar)) {
         expression = expression.slice(0, -1) + val;
@@ -979,6 +1137,7 @@
     }
 
     function appendSci(fn) {
+      speakKeyPress(fn);
       pushUndo();
       expression += fn;
       updateDisplay();
@@ -990,6 +1149,7 @@
       exprDisplay.textContent = "";
       resultDisplay.textContent = "0";
       updateCurrencyStrip(0);
+      saveLastSession();
     }
 
     function backspace() {
@@ -1072,6 +1232,7 @@
       if (!expression) {
         resultDisplay.textContent = "0";
         updateCurrencyStrip(0);
+        saveLastSession();
         return;
       }
       const live = evaluateExpression(expression);
@@ -1079,6 +1240,7 @@
         resultDisplay.textContent = live;
         updateCurrencyStrip(parseFloat(live));
       }
+      saveLastSession();
     }
 
     function calculateFinal() {
@@ -1093,6 +1255,7 @@
         resultDisplay.textContent = res;
         updateCurrencyStrip(parseFloat(res));
         expression = res;
+        saveLastSession();
       }
     }
 
@@ -1133,7 +1296,7 @@
       }
     }
 
-    // --- Audio Playback ---
+    // --- Audio Playback (Total Only) ---
     function speakTotal() {
       if (!("speechSynthesis" in window)) {
         showToast("Audio not supported");
@@ -1223,7 +1386,7 @@
       }
     }
 
-    // --- 5. Save Button & Saved Calculations Section ---
+    // --- Save Button & Saved Calculations Section ---
     function openSavePrompt() {
       const expr = exprDisplay.textContent.trim() || resultDisplay.textContent.trim();
       const total = resultDisplay.textContent.trim();
@@ -1297,7 +1460,7 @@
       showToast("All saved items deleted");
     }
 
-    // --- 4. History (Basic Info + Single Delete + Delete All) ---
+    // --- History ---
     function openHistory() {
       threeDotMenu.classList.remove("open");
       const infoBox = `
@@ -1349,30 +1512,66 @@
       showToast("All history deleted");
     }
 
-    // --- 2. Super Simple & Stress-Free Game (1 to 12 Fast Tap) ---
+    // --- 4. Game Hub: (A) 1-12 Fast Tap with Top 3 Best Times + (B) Stress-Free Bubble Pop ---
     let nextTargetNum = 1;
     let tapStartTime = 0;
+
+    function getBestTapTimes() {
+      return JSON.parse(localStorage.getItem("smart_calc_tap_best3") || "[]");
+    }
+
+    function recordTapTime(newSec) {
+      let scores = getBestTapTimes();
+      // Only add if fewer than 3 records OR strictly faster (less) than at least one saved record
+      if (scores.length < 3 || newSec < scores[scores.length - 1]) {
+        // Avoid replacing a faster time on exact tie if 3 already exist
+        if (!scores.includes(newSec)) {
+          scores.push(newSec);
+          scores.sort((a, b) => a - b);
+          scores = scores.slice(0, 3);
+          localStorage.setItem("smart_calc_tap_best3", JSON.stringify(scores));
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function openGameHub(activeTab = "tap") {
+      clearInterval(window._tapGameTimer);
+      if (activeTab === "bubble") {
+        openBubblePopGame();
+      } else {
+        openTapGame();
+      }
+    }
 
     function openTapGame() {
       clearInterval(window._tapGameTimer);
       nextTargetNum = 1;
       tapStartTime = 0;
+      const best = getBestTapTimes();
       const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].sort(() => Math.random() - 0.5);
 
       const gridHtml = nums.map(n => `
         <button class="tap-num-btn" id="tapBtn_${n}" onclick="handleTapNum(${n})">${n}</button>
       `).join("");
 
-      openModal("🎮 1 to 12 Fast Tap Game", `
-        <div class="info-note" style="margin-bottom:8px;">
-          <strong>Kaise Khelein:</strong> Screen par <b>1 se 12</b> tak numbers bikhre hain. Bas seedhi ginti (1, 2, 3... 12) mein jaldi-jaldi tap karein!
+      openModal("🎮 Stress-Free Games", `
+        <div class="game-tabs">
+          <button class="game-tab-btn active" onclick="openGameHub('tap')">⚡ 1-12 Fast Tap</button>
+          <button class="game-tab-btn" onclick="openGameHub('bubble')">🫧 Bubble Pop</button>
         </div>
-        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-bottom:6px;">
-          <span>Next Number: <strong id="targetNumBadge" style="color:#2563eb; font-size:18px;">1</strong></span>
+        <div class="best-scores-box">
+          <div>🥇 1st: ${best[0] !== undefined ? best[0].toFixed(2) + "s" : "--"}</div>
+          <div>🥈 2nd: ${best[1] !== undefined ? best[1].toFixed(2) + "s" : "--"}</div>
+          <div>🥉 3rd: ${best[2] !== undefined ? best[2].toFixed(2) + "s" : "--"}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:13.5px; margin-bottom:4px;">
+          <span>Next: <strong id="targetNumBadge" style="color:#2563eb; font-size:17px;">1</strong></span>
           <span>Time: <strong id="tapTimerBadge">0.0s</strong></span>
         </div>
         <div class="tap-grid">${gridHtml}</div>
-        <button class="action-btn" style="margin-top:12px;" onclick="openTapGame()">🔄 Restart Game</button>
+        <button class="action-btn" style="margin-top:12px;" onclick="openTapGame()">🔄 Restart</button>
       `);
     }
 
@@ -1394,9 +1593,10 @@
         nextTargetNum++;
         if (nextTargetNum > 12) {
           clearInterval(window._tapGameTimer);
-          const finalSec = ((Date.now() - tapStartTime) / 1000).toFixed(2);
-          document.getElementById("targetNumBadge").textContent = "Done! 🎉";
-          showToast(`Shabash! ${finalSec} seconds mein complete!`);
+          const finalSec = Number(((Date.now() - tapStartTime) / 1000).toFixed(2));
+          const isNewRecord = recordTapTime(finalSec);
+          showToast(isNewRecord ? `New Best Record: ${finalSec}s! 🏆` : `Completed in ${finalSec}s!`);
+          setTimeout(() => openTapGame(), 450);
         } else {
           document.getElementById("targetNumBadge").textContent = nextTargetNum;
         }
@@ -1406,7 +1606,39 @@
       }
     }
 
-    // --- Tools Hub (Age, EMI, SIP, Note Count, Scientific) ---
+    let poppedCount = 0;
+    function openBubblePopGame() {
+      poppedCount = 0;
+      let bubbles = "";
+      for (let i = 0; i < 20; i++) {
+        bubbles += `<button class="bubble-btn" onclick="popSingleBubble(this)"></button>`;
+      }
+      openModal("🎮 Stress-Free Games", `
+        <div class="game-tabs">
+          <button class="game-tab-btn" onclick="openGameHub('tap')">⚡ 1-12 Fast Tap</button>
+          <button class="game-tab-btn active" onclick="openGameHub('bubble')">🫧 Bubble Pop</button>
+        </div>
+        <div style="font-size:13px; color:#475569; text-align:center; font-weight:600;">
+          Sukoon se bubbles phodein • Popped: <strong id="popCountTxt" style="color:#0284c7;">0 / 20</strong>
+        </div>
+        <div class="bubble-grid">${bubbles}</div>
+        <button class="action-btn" style="margin-top:12px; background:#0284c7;" onclick="openBubblePopGame()">🫧 Fresh Bubbles</button>
+      `);
+    }
+
+    function popSingleBubble(el) {
+      if (el.classList.contains("popped")) return;
+      el.classList.add("popped");
+      poppedCount++;
+      const counter = document.getElementById("popCountTxt");
+      if (counter) counter.textContent = `${poppedCount} / 20`;
+      if (navigator.vibrate) navigator.vibrate(25);
+      if (poppedCount === 20) {
+        showToast("Sab bubbles pop ho gaye! ✨");
+      }
+    }
+
+    // --- Tools Hub ---
     function openToolsHub() {
       openModal("More Calculators", `
         <div class="tools-grid">
@@ -1524,6 +1756,8 @@
 
     // Initialize
     loadProfile();
+    updateKeySoundBtnUI();
+    restoreLastSession();
     initClockTicks();
     updateWallClock();
     setInterval(updateWallClock, 1000);
