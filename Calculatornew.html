@@ -1754,63 +1754,103 @@ function toggleDarkMode() {
       window.speechSynthesis.speak(utter);
     }
 
-    // --- UPI ID & Red Border QR ---
-    function openUpiModal(openQrAfterSave = false) {
-      threeDotMenu.classList.remove("open");
-      const savedUpi = escapeHTML(localStorage.getItem("smart_calc_upi") || "");
-      const savedPayee = escapeHTML(localStorage.getItem("smart_calc_payee") || localStorage.getItem("smart_calc_name") || "Merchant");
-      openModal(savedUpi ? "Edit UPI ID" : "Add UPI ID (First Time)", `
-        <div class="form-group">
-          <label>Your UPI ID (e.g. name@okaxis / mobile@ybl)</label>
-          <input type="text" id="upiIdInput" maxlength="60" value="${savedUpi}" placeholder="example@upi" />
-        </div>
-        <div class="form-group">
-          <label>Payee / Shop Name</label>
-          <input type="text" id="upiPayeeInput" maxlength="40" value="${savedPayee}" placeholder="Shop or Your Name" />
-        </div>
-        <button class="action-btn" onclick="saveUpiId(${openQrAfterSave})">Save UPI ID</button>
-      `);
-    }
+// --- Dual UPI ID Setup & Instant Switch QR ---
+let activeUpiSlot = 1;
 
-    function saveUpiId(openQrAfterSave) {
-      const upi = sanitizeText(document.getElementById("upiIdInput").value, 60);
-      const payee = sanitizeText(document.getElementById("upiPayeeInput").value, 40) || "Merchant";
-      if (!upi || !/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(upi)) {
-        showToast("Please enter a valid UPI ID");
-        return;
-      }
-      localStorage.setItem("smart_calc_upi", upi);
-      localStorage.setItem("smart_calc_payee", payee);
-      showToast("UPI ID saved!");
-      if (openQrAfterSave) showQrWindow();
-      else closeModal();
-    }
+function openUpiModal(openQrAfterSave = false) {
+  threeDotMenu.classList.remove("open");
+  const upi1 = escapeHTML(localStorage.getItem("smart_calc_upi") || "");
+  const upi2 = escapeHTML(localStorage.getItem("smart_calc_upi_2") || "");
+  const savedPayee = escapeHTML(localStorage.getItem("smart_calc_payee") || localStorage.getItem("smart_calc_name") || "Merchant");
 
-    function handleQrClick() {
-      const savedUpi = localStorage.getItem("smart_calc_upi");
-      if (!savedUpi) openUpiModal(true);
-      else showQrWindow();
-    }
+  openModal(upi1 ? "Manage UPI IDs" : "Add UPI ID (First Time)", `
+    <div class="form-group">
+      <label>Payee / Shop Name</label>
+      <input type="text" id="upiPayeeInput" maxlength="40" value="${savedPayee}" placeholder="Shop or Your Name" />
+    </div>
+    <div class="form-group">
+      <label>Primary UPI ID (UPI 1) *</label>
+      <input type="text" id="upiIdInput1" maxlength="60" value="${upi1}" placeholder="example@okaxis" />
+    </div>
+    <div class="form-group">
+      <label>Backup UPI ID (UPI 2 - Server Down ke liye)</label>
+      <input type="text" id="upiIdInput2" maxlength="60" value="${upi2}" placeholder="second@ybl" />
+    </div>
+    <button class="action-btn" onclick="saveUpiId(${openQrAfterSave})">Save UPI Details</button>
+  `);
+}
 
-    function showQrWindow() {
-      const upi = localStorage.getItem("smart_calc_upi") || "";
-      const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
-      const amt = Math.max(0, getCurrentTotalNumber());
-      const upiLink = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
-      const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
+function saveUpiId(openQrAfterSave) {
+  const upi1 = sanitizeText(document.getElementById("upiIdInput1").value, 60);
+  const upi2 = sanitizeText(document.getElementById("upiIdInput2").value, 60);
+  const payee = sanitizeText(document.getElementById("upiPayeeInput").value, 40) || "Merchant";
+  const upiRegex = /^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/;
 
-      openModal("Scan & Pay QR", `
-        <div style="text-align:center;">
-          <div style="font-size:13px; color:var(--text-secondary); font-weight:700;">${escapeHTML(payee)} (${escapeHTML(upi)})</div>
-          <div style="font-size:26px; font-weight:900; color:#dc2626; margin:4px 0 10px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-          <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2; background:#fff;" />
-          <div class="btn-row">
-            <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${escapeHTML(upiLink)}', ${amt})">📤 Share</button>
-            <button class="action-btn" style="background:#b91c1c;" onclick="closeModal()">✕ Close</button>
-          </div>
-        </div>
-      `, true);
-    }
+  if (!upi1 || !upiRegex.test(upi1)) {
+    showToast("Please enter a valid Primary UPI ID");
+    return;
+  }
+  if (upi2 && !upiRegex.test(upi2)) {
+    showToast("Backup UPI ID format galat hai");
+    return;
+  }
+
+  localStorage.setItem("smart_calc_upi", upi1);
+  if (upi2) {
+    localStorage.setItem("smart_calc_upi_2", upi2);
+  } else {
+    localStorage.removeItem("smart_calc_upi_2");
+    activeUpiSlot = 1;
+  }
+  localStorage.setItem("smart_calc_payee", payee);
+  showToast("UPI IDs saved!");
+
+  if (openQrAfterSave) showQrWindow(1);
+  else closeModal();
+}
+
+function handleQrClick() {
+  const savedUpi1 = localStorage.getItem("smart_calc_upi");
+  if (!savedUpi1) openUpiModal(true);
+  else showQrWindow(activeUpiSlot);
+}
+
+function showQrWindow(slot = 1) {
+  const upi1 = localStorage.getItem("smart_calc_upi") || "";
+  const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
+  activeUpiSlot = (slot === 2 && upi2) ? 2 : 1;
+
+  const currentUpi = activeUpiSlot === 2 ? upi2 : upi1;
+  const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
+  const amt = Math.max(0, getCurrentTotalNumber());
+  const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
+
+  const switcherHtml = upi2 ? `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+      <button onclick="showQrWindow(1)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 1 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 1 ? '#fff' : 'var(--text-primary)'};">
+        🏦 UPI 1 (Primary)
+      </button>
+      <button onclick="showQrWindow(2)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 2 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 2 ? '#fff' : 'var(--text-primary)'};">
+        🔄 UPI 2 (Backup)
+      </button>
+    </div>
+  ` : "";
+
+  openModal("Scan & Pay QR", `
+    <div style="text-align:center;">
+      ${switcherHtml}
+      <div style="font-size:13px; color:var(--text-secondary); font-weight:700;">${escapeHTML(payee)} (${escapeHTML(currentUpi)})</div>
+      <div style="font-size:26px; font-weight:900; color:#dc2626; margin:4px 0 10px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+      <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2; background:#fff;" />
+      <div class="btn-row">
+        <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${escapeHTML(upiLink)}', ${amt})">📤 Share</button>
+        <button class="action-btn" style="background:#b91c1c;" onclick="closeModal()">✕ Close</button>
+      </div>
+    </div>
+  `, true);
+}
+
 
     async function shareQrImage(upiLink, amt) {
       const img = document.getElementById("generatedQrImg");
