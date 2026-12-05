@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Smart Calculator - All-in-One Offline Calculator, Currency & UPI QR</title>
-  <meta name="description" content="Fast, lightweight offline Smart Calculator with Dark Mode, live 4-country currency converter, UPI QR generator, EMI, SIP, Age, Note Counter, and Balloon Pattern Game." />
+  <meta name="description" content="Fast, lightweight offline Smart Calculator with Dark Mode, live 4-country currency converter, UPI QR generator, EMI, SIP, Age, Note Counter, and 1-999 Balloon Pattern Game." />
   <meta name="keywords" content="Smart Calculator, Offline Calculator PWA, UPI QR Calculator, Currency Converter, EMI SIP Calculator, Balloon Pattern Game" />
   <meta name="theme-color" content="#16a34a" />
   <link rel="manifest" href="manifest.json" />
 
   <!-- Open Graph / Social Sharing Tags -->
   <meta property="og:title" content="Smart Calculator - Offline Calculator & UPI QR Tool" />
-  <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and 3-level balloon game." />
+  <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and 1-999 balloon learning game." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
 
@@ -23,7 +23,7 @@
     "name": "Smart Calculator",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Android, iOS, Web",
-    "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and brain-training balloon pattern game.",
+    "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and 1-999 stress-free balloon learning game.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -48,7 +48,6 @@
       --btn-clear-text: #dc2626;
       --btn-green: #16a34a;
       --btn-green-active: #15803d;
-      --clock-stroke: #0f172a;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --radius-btn: 16px;
     }
@@ -68,7 +67,6 @@
       --btn-clear-text: #f87171;
       --btn-green: #16a34a;
       --btn-green-active: #15803d;
-      --clock-stroke: #e2e8f0;
       --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
@@ -456,7 +454,9 @@
       border-radius: 16px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
       padding: 6px;
-      width: 225px;
+      width: 230px;
+      max-height: 78dvh;
+      overflow-y: auto;
       display: none;
       z-index: 60;
       border: 1px solid var(--border-color);
@@ -468,7 +468,7 @@
 
     .menu-item {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9.5px 12px;
       border: none;
       background: transparent;
       text-align: left;
@@ -481,6 +481,12 @@
 
     .menu-item:hover {
       background: var(--bg-soft);
+    }
+
+    .menu-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 8px;
     }
 
     /* Modals */
@@ -567,8 +573,7 @@
       margin-bottom: 4px;
     }
 
-    .form-group input,
-    .form-group select {
+    .form-group input {
       width: 100%;
       padding: 10px 12px;
       background: var(--bg-soft);
@@ -672,16 +677,16 @@
     .note-row input { width: 85px; padding: 7px; background: var(--bg-soft); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 9px; text-align: center; }
     .note-row strong { width: 90px; text-align: right; font-size: 14px; }
 
-    /* Game Switcher & 3-Level Balloon Pattern Draw Game */
+    /* Game Switcher & 1-999 Stress-Free Balloon Pattern Draw Game */
     .game-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .game-tab-btn {
-      padding: 9px;
+      padding: 8px;
       border-radius: 11px;
       border: 1px solid var(--border-color);
       background: var(--bg-soft);
@@ -705,12 +710,12 @@
     }
 
     .lvl-btn {
-      padding: 6px;
+      padding: 6px 4px;
       border-radius: 9px;
       border: 1px solid var(--border-color);
       background: var(--bg-soft);
       color: var(--text-primary);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -721,11 +726,42 @@
       border-color: #7c3aed;
     }
 
+    .digit-slots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .digit-chip {
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 900;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-secondary);
+    }
+
+    .digit-chip.active {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      transform: scale(1.08);
+    }
+
+    .digit-chip.done {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
     .balloon-board {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
-      padding: 12px;
+      padding: 11px;
       background: var(--bg-soft);
       border-radius: 16px;
       border: 1px solid var(--border-color);
@@ -739,16 +775,38 @@
       background: radial-gradient(circle at 30% 30%, #ffffff, #60a5fa 65%, #2563eb);
       box-shadow: 0 3px 6px rgba(37, 99, 235, 0.25);
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.14s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, background 0.14s ease, opacity 0.2s ease;
     }
 
-    /* Hint glow for target pattern on Level 1 & 2 */
     .balloon-cell.hint-target {
       border: 2.5px dashed #f59e0b;
       box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
     }
 
-    /* Correctly popped pattern balloon -> GREEN */
+    .balloon-cell.golden-target {
+      border: 2.5px solid #f59e0b;
+      background: radial-gradient(circle at 30% 30%, #fef9c3, #facc15 60%, #d97706);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+      color: #78350f;
+      text-shadow: none;
+    }
+
+    @keyframes gentleBlink {
+      0%, 100% { border-color: #f59e0b; box-shadow: 0 0 9px rgba(245, 158, 11, 0.65); }
+      50% { border-color: #93c5fd; box-shadow: none; }
+    }
+
+    .balloon-cell.blink-target {
+      animation: gentleBlink 1.5s infinite;
+    }
+
     .balloon-cell.pop-green {
       transform: scale(0.86);
       background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e 65%, #15803d);
@@ -756,7 +814,6 @@
       box-shadow: 0 0 10px rgba(22, 163, 74, 0.5);
     }
 
-    /* Wrongly popped balloon -> RED */
     .balloon-cell.pop-red {
       transform: scale(0.82);
       background: radial-gradient(circle at 30% 30%, #fecaca, #ef4444 65%, #b91c1c);
@@ -822,6 +879,8 @@
       font-weight: 600;
       z-index: 200;
       display: none;
+      text-align: center;
+      max-width: 90%;
     }
   </style>
 </head>
@@ -869,6 +928,9 @@
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item" onclick="installAppPrompt()">📲 Install as App</button>
+      <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
     </div>
 
     <!-- Large Display Screen with Analog Wall Clock Watermark -->
@@ -978,7 +1040,7 @@
   <div class="toast" id="toastMsg"></div>
 
   <script>
-    // --- 5. Strict XSS & Input Sanitization Helpers ---
+    // --- XSS & Input Sanitization Helpers ---
     function escapeHTML(str) {
       if (str === null || str === undefined) return "";
       return String(str)
@@ -999,6 +1061,7 @@
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
     let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
     let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
+    let deferredInstallPrompt = null;
 
     let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
       USD: 0.0118,
@@ -1018,10 +1081,61 @@
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
     }
 
-    // --- 1. Dark Mode Toggle ---
+    // --- PWA Install & Share App ---
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function installAppPrompt() {
+      threeDotMenu.classList.remove("open");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          showToast("App installing...");
+        }
+        deferredInstallPrompt = null;
+      } else {
+        openModal("📲 Install as App", `
+          <div class="info-note">
+            Is Smart Calculator ko apne phone par asli App ki tarah install karne ke liye neeche diye steps follow karein:
+          </div>
+          <div class="result-card" style="margin-top:0;">
+            <strong>Android (Chrome):</strong><br/>
+            1. Browser ke upar right side mein <b>3 dots (⋮)</b> par tap karein.<br/>
+            2. <b>"Add to Home screen"</b> ya <b>"Install app"</b> chunein.<br/><br/>
+            <strong>iPhone (Safari):</strong><br/>
+            1. Neeche <b>Share (⬆️)</b> button dabayein.<br/>
+            2. <b>"Add to Home Screen"</b> par tap karein.
+          </div>
+          <button class="action-btn" style="margin-top:10px;" onclick="closeModal()">Samajh Gaya</button>
+        `);
+      }
+    }
+
+    function shareAppLink() {
+      threeDotMenu.classList.remove("open");
+      const shareData = {
+        title: "Smart Calculator App",
+        text: "Yeh offline Smart Calculator try karein — Dark Mode, Live Currency, UPI QR, EMI/SIP aur 1-999 Balloon Game ke saath!",
+        url: window.location.href
+      };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`).then(() => {
+          showToast("App link copied! Ab share karein.");
+        });
+      } else {
+        showToast("Browser URL copy karke share karein");
+      }
+    }
+
+    // --- Dark Mode Toggle ---
     function initDarkMode() {
       const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
       document.body.classList.toggle("dark-mode", isDark);
@@ -1247,9 +1361,10 @@
       document.getElementById("mainModal").classList.remove("open");
       document.getElementById("modalCardBox").classList.remove("qr-red-border");
       clearInterval(window._tapGameTimer);
+      clearTimeout(window._balloonFlashTimer);
     }
 
-    // --- 3. Calculator Core + Smart Percentage (%) Logic + Undo ---
+    // --- Calculator Core + Smart Percentage (%) Logic + Undo ---
     function pushUndo() {
       undoStack.push(expression);
       if (undoStack.length > 40) undoStack.shift();
@@ -1311,10 +1426,7 @@
           .replace(/×/g, "*")
           .replace(/÷/g, "/");
 
-        // Handle standard calculator percentage:
-        // Case A: A + B%  => A + (A * B / 100),  A - B% => A - (A * B / 100)
         formatted = formatted.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, "($1 $2 ($1 * $3 / 100))");
-        // Case B: Remaining N% => (N / 100)
         formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
 
         formatted = formatted
@@ -1357,7 +1469,7 @@
       document.getElementById("rateRub").textContent = "₽" + (val * fxRates.RUB).toFixed(2);
     }
 
-    // --- 2. Edit Currency Rates with Clear Explanation (Wajahat) ---
+    // --- Edit Currency Rates with Clear Explanation (Wajahat) ---
     function openCurrencyRatesModal() {
       threeDotMenu.classList.remove("open");
       openModal("💱 Edit Currency Rates", `
@@ -1674,29 +1786,28 @@
       showToast("All history deleted");
     }
 
-    // --- 4. Game Hub: 3-Level Balloon Pattern Draw (Points Score) + 1-12 Fast Tap ---
-    // 5x6 Grid (30 cells: indices 0..29) digit patterns
+    // --- Stress-Free & Learning Balloon Pattern Draw Game (1 to 999) ---
+    // Ordered stroke paths on 5x6 Grid (indices 0..29) so Level 1 teaches tracing order
     const DIGIT_PATTERNS = {
-      0: [1,2,3, 5,9, 10,14, 15,19, 20,24, 26,27,28],
-      1: [2, 6,7, 12, 17, 22, 26,27,28],
-      2: [1,2,3, 5,9, 13, 17, 21, 25,26,27,28,29],
-      3: [1,2,3, 9, 12,13, 19, 21,22,23],
-      4: [3, 7,8, 11,13, 15,16,17,18,19, 23, 28],
-      5: [0,1,2,3,4, 5, 10,11,12,13, 19, 24, 25,26,27,28],
-      6: [1,2,3, 5, 10,11,12,13, 15,19, 20,24, 26,27,28],
+      0: [1,2,3, 9,14,19,24, 28,27,26, 20,15,10,5],
+      1: [6, 2,7,12,17,22,27, 26,28],
+      2: [5, 1,2,3, 9,13,17,21, 25,26,27,28,29],
+      3: [1,2,3, 9, 13,12, 19, 23,22,21],
+      4: [3, 7, 11, 15,16,17,18,19, 8,13,23,28],
+      5: [4,3,2,1,0, 5, 10,11,12,13, 19,24, 28,27,26,25],
+      6: [3,2,1, 5,10,15,20, 26,27,28, 24,19, 13,12,11],
       7: [0,1,2,3,4, 9, 13, 17, 22, 27],
       8: [1,2,3, 5,9, 11,12,13, 15,19, 20,24, 26,27,28],
-      9: [1,2,3, 5,9, 10,14, 16,17,18,19, 24, 26,27,28]
-    };
-
-    const LEVEL_DIGITS = {
-      1: [1, 7, 4],
-      2: [0, 2, 3, 5],
-      3: [6, 8, 9]
+      9: [14, 13,12,11, 5, 1,2,3, 9,19,24, 28,27,26]
     };
 
     let balloonLevel = 1;
-    let targetDigit = 1;
+    let targetFullNumber = 7;
+    let targetDigitsList = [7];
+    let currentDigitPos = 0;
+    let mathClueText = "";
+    let goldenCellIdx = -1;
+
     let balloonScore = parseInt(localStorage.getItem("smart_calc_balloon_score") || "0", 10);
     let balloonBestScore = parseInt(localStorage.getItem("smart_calc_balloon_best") || "0", 10);
     let poppedCorrectSet = new Set();
@@ -1705,78 +1816,154 @@
 
     function openGameHub(tab = "balloon") {
       clearInterval(window._tapGameTimer);
+      clearTimeout(window._balloonFlashTimer);
       if (tab === "tap") openTapGame();
       else startBalloonPatternRound(balloonLevel);
     }
 
-    function startBalloonPatternRound(lvl) {
-      balloonLevel = lvl;
-      const pool = LEVEL_DIGITS[lvl];
-      targetDigit = pool[Math.floor(Math.random() * pool.length)];
-      poppedCorrectSet = new Set();
-      poppedWrongSet = new Set();
-      hideLevel3Hint = false;
-      renderBalloonGame();
-
-      if (lvl === 3) {
-        setTimeout(() => {
-          hideLevel3Hint = true;
-          renderBalloonGame();
-        }, 2000);
+    function generateNumberAndClue(lvl) {
+      if (lvl === 1) {
+        const n = Math.floor(Math.random() * 9) + 1; // 1 to 9
+        return { num: n, clue: `Single Digit Tracing: ${n}` };
+      } else if (lvl === 2) {
+        const n = Math.floor(Math.random() * 90) + 10; // 10 to 99
+        const half = Math.floor(n / 2);
+        const rem = n - half;
+        return { num: n, clue: `Math Clue: ${half} + ${rem} = ?` };
+      } else {
+        const n = Math.floor(Math.random() * 900) + 100; // 100 to 999
+        const base = Math.floor(n / 10) * 10;
+        const ones = n % 10;
+        return { num: n, clue: `Memory Challenge: ${base} + ${ones}` };
       }
     }
 
+    function startBalloonPatternRound(lvl) {
+      clearTimeout(window._balloonFlashTimer);
+      balloonLevel = lvl;
+      const generated = generateNumberAndClue(lvl);
+      targetFullNumber = generated.num;
+      mathClueText = generated.clue;
+      targetDigitsList = String(targetFullNumber).split("").map(Number);
+      currentDigitPos = 0;
+      setupSingleDigitGrid();
+    }
+
+    function setupSingleDigitGrid() {
+      clearTimeout(window._balloonFlashTimer);
+      const digit = targetDigitsList[currentDigitPos];
+      const pattern = DIGIT_PATTERNS[digit];
+      poppedCorrectSet = new Set();
+      poppedWrongSet = new Set();
+      hideLevel3Hint = false;
+
+      // Pick 1 Golden Bonus Balloon on Level 1 & Level 2
+      if (balloonLevel === 1 || balloonLevel === 2) {
+        goldenCellIdx = pattern[Math.floor(Math.random() * pattern.length)];
+      } else {
+        goldenCellIdx = -1;
+      }
+
+      renderBalloonGame();
+
+      if (balloonLevel === 3) {
+        window._balloonFlashTimer = setTimeout(() => {
+          hideLevel3Hint = true;
+          renderBalloonGame();
+        }, 2500);
+      }
+    }
+
+    function peekLevel3Pattern() {
+      clearTimeout(window._balloonFlashTimer);
+      hideLevel3Hint = false;
+      renderBalloonGame();
+      window._balloonFlashTimer = setTimeout(() => {
+        hideLevel3Hint = true;
+        renderBalloonGame();
+      }, 1500);
+    }
+
     function renderBalloonGame() {
-      const targetCells = DIGIT_PATTERNS[targetDigit];
+      const currentDigit = targetDigitsList[currentDigitPos];
+      const targetCells = DIGIT_PATTERNS[currentDigit];
+
+      const chipsHtml = targetDigitsList.map((d, idx) => {
+        const cls = idx < currentDigitPos ? "digit-chip done" : (idx === currentDigitPos ? "digit-chip active" : "digit-chip");
+        return `<span class="${cls}">${d}</span>`;
+      }).join("");
+
       let cellsHtml = "";
       for (let i = 0; i < 30; i++) {
         let cls = "balloon-cell";
+        let label = "";
+
         if (poppedCorrectSet.has(i)) {
           cls += " pop-green";
+          label = "✓";
         } else if (poppedWrongSet.has(i)) {
           cls += " pop-red";
+          label = "✕";
         } else if (targetCells.includes(i) && !hideLevel3Hint) {
-          cls += " hint-target";
+          if (i === goldenCellIdx) {
+            cls += " golden-target";
+            label = "🌟";
+          } else {
+            cls += balloonLevel === 2 ? " hint-target blink-target" : " hint-target";
+            if (balloonLevel === 1) {
+              label = String(targetCells.indexOf(i) + 1);
+            }
+          }
         }
-        cellsHtml += `<button class="${cls}" onclick="popPatternBalloon(${i})" aria-label="Balloon ${i + 1}"></button>`;
+        cellsHtml += `<button class="${cls}" onclick="popPatternBalloon(${i})" aria-label="Balloon ${i + 1}">${label}</button>`;
       }
 
-      const lvlNote = balloonLevel === 3
-        ? "Level 3 (Hard): Pattern 2 sec dikhkar chhup jayega, yaad karke draw karein!"
-        : "Sahi pattern ke balloon phodein (Green = +10 pts, Galat = -5 pts)";
+      const peekBtnHtml = balloonLevel === 3
+        ? `<button class="action-btn" style="background:#f59e0b; color:#fff; margin-top:8px; padding:9px;" onclick="peekLevel3Pattern()">👀 Peek Pattern (1.5s)</button>`
+        : "";
 
-      openModal("🎈 Balloon Pattern Draw", `
+      openModal("🎈 1–999 Balloon Draw", `
         <div class="game-tabs">
           <button class="game-tab-btn active" onclick="openGameHub('balloon')">🎈 Balloon Draw</button>
           <button class="game-tab-btn" onclick="openGameHub('tap')">⚡ 1-12 Fast Tap</button>
         </div>
 
         <div class="level-pills">
-          <button class="lvl-btn ${balloonLevel === 1 ? 'active' : ''}" onclick="startBalloonPatternRound(1)">Level 1 (Easy)</button>
-          <button class="lvl-btn ${balloonLevel === 2 ? 'active' : ''}" onclick="startBalloonPatternRound(2)">Level 2 (Med)</button>
-          <button class="lvl-btn ${balloonLevel === 3 ? 'active' : ''}" onclick="startBalloonPatternRound(3)">Level 3 (Hard)</button>
+          <button class="lvl-btn ${balloonLevel === 1 ? 'active' : ''}" onclick="startBalloonPatternRound(1)">Lvl 1 (1–9)</button>
+          <button class="lvl-btn ${balloonLevel === 2 ? 'active' : ''}" onclick="startBalloonPatternRound(2)">Lvl 2 (10–99)</button>
+          <button class="lvl-btn ${balloonLevel === 3 ? 'active' : ''}" onclick="startBalloonPatternRound(3)">Lvl 3 (100–999)</button>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-soft); padding:8px 12px; border-radius:12px; border:1px solid var(--border-color); font-size:13px; font-weight:800;">
-          <span>Draw Digit: <strong style="font-size:20px; color:#2563eb;">${targetDigit}</strong></span>
-          <span>Points: <strong style="color:#16a34a;">${balloonScore}</strong> | Best: <strong>${balloonBestScore}</strong></span>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-soft); padding:7px 11px; border-radius:12px; border:1px solid var(--border-color); font-size:12.5px; font-weight:800;">
+          <span>${escapeHTML(mathClueText)}</span>
+          <span>Pts: <strong style="color:#16a34a;">${balloonScore}</strong> | Best: <strong>${balloonBestScore}</strong></span>
         </div>
 
-        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px;">${lvlNote}</div>
+        <div class="digit-slots-bar">
+          <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">Number:</span>
+          ${chipsHtml}
+        </div>
 
         <div class="balloon-board">${cellsHtml}</div>
 
-        <button class="action-btn" style="margin-top:10px;" onclick="startBalloonPatternRound(${balloonLevel})">🔄 Next Digit</button>
+        ${peekBtnHtml}
+        <button class="action-btn" style="margin-top:8px;" onclick="startBalloonPatternRound(${balloonLevel})">🔄 New Number</button>
       `);
     }
 
     function popPatternBalloon(idx) {
       if (poppedCorrectSet.has(idx) || poppedWrongSet.has(idx)) return;
-      const targetCells = DIGIT_PATTERNS[targetDigit];
+      const currentDigit = targetDigitsList[currentDigitPos];
+      const targetCells = DIGIT_PATTERNS[currentDigit];
 
       if (targetCells.includes(idx)) {
         poppedCorrectSet.add(idx);
-        balloonScore += 10;
+        if (idx === goldenCellIdx) {
+          balloonScore += 25;
+          showToast("🌟 Golden Balloon! +25 Bonus Points!");
+        } else {
+          balloonScore += 10;
+        }
         if (navigator.vibrate) navigator.vibrate(25);
       } else {
         poppedWrongSet.add(idx);
@@ -1793,8 +1980,23 @@
       renderBalloonGame();
 
       if (poppedCorrectSet.size === targetCells.length) {
-        showToast(`Ma sha Allah! Digit "${targetDigit}" complete! (+10)`);
-        setTimeout(() => startBalloonPatternRound(balloonLevel), 900);
+        if (currentDigitPos + 1 < targetDigitsList.length) {
+          currentDigitPos++;
+          showToast(`Digit "${currentDigit}" done! Ab next digit "${targetDigitsList[currentDigitPos]}" draw karein.`);
+          setTimeout(() => setupSingleDigitGrid(), 650);
+        } else {
+          const comboBonus = targetDigitsList.length > 1 ? 30 : 0;
+          if (comboBonus > 0) {
+            balloonScore += comboBonus;
+            if (balloonScore > balloonBestScore) {
+              balloonBestScore = balloonScore;
+              localStorage.setItem("smart_calc_balloon_best", String(balloonBestScore));
+            }
+            localStorage.setItem("smart_calc_balloon_score", String(balloonScore));
+          }
+          showToast(`Ma sha Allah! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
+          setTimeout(() => startBalloonPatternRound(balloonLevel), 950);
+        }
       }
     }
 
@@ -1822,6 +2024,7 @@
 
     function openTapGame() {
       clearInterval(window._tapGameTimer);
+      clearTimeout(window._balloonFlashTimer);
       nextTargetNum = 1;
       tapStartTime = 0;
       const best = getBestTapTimes();
