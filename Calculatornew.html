@@ -1071,6 +1071,15 @@
       <div class="menu-divider"></div>
       <button class="menu-item" onclick="installAppPrompt()">📲 Install as App</button>
       <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
+      <div class="menu-divider"></div>
+  <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openBuyPremiumModal()">👑 Buy Premium Fully Functional App</button>
+  <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
+  <button class="menu-item" onclick="installAppPrompt()">📲 Install as App</button>
+  <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
+  <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
+    <strong>HisabCalc v1.0</strong><br/>
+    100% Offline • Safe &amp; Local Storage
+  </div>
     </div>
 
     <!-- Large Display Screen with Analog Wall Clock Watermark -->
@@ -2443,6 +2452,54 @@ function showQrWindow(slot = 1) {
         Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
       `;
     }
+    // --- About Us / Licence Popup ---
+function openAboutLicenseModal() {
+  threeDotMenu.classList.remove("open");
+  openModal("ℹ️ About Us & App Licence", `
+    <div style="text-align:center; margin-bottom:12px;">
+      <div style="width:52px; height:52px; margin:0 auto 8px; border-radius:16px; background:linear-gradient(135deg,#16a34a,#2563eb); color:#fff; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(22,163,74,0.28);">
+        HC
+      </div>
+      <div style="font-size:17px; font-weight:900;">HisabCalc — Smart Utility App</div>
+      <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.0 • Build 2026 • Lightweight PWA</div>
+    </div>
+
+    <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
+      <strong>About This App:</strong><br/>
+      HisabCalc ko rozmarra ke hisab-kitab, dukandari, instant UPI QR payment, currency conversion aur brain-training ke liye banaya gaya hai.<br/><br/>
+      <strong>Software Licence &amp; Privacy:</strong><br/>
+      • Yeh software personal aur retail use ke liye licensed hai.<br/>
+      • Aapka sara data (Naam, Photo, UPI ID, Saved Hisab) 100% aapke apne phone mein safe rehta hai.<br/>
+      • Code copying, unauthorized redistribution ya tampering mana hai.
+    </div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='legal-faq.html'">📄 More / Legal</button>
+      <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
+    </div>
+  `);
+}
+
+// --- Buy Premium Fully Functional App Popup ---
+function openBuyPremiumModal() {
+  threeDotMenu.classList.remove("open");
+  openModal("👑 Premium Fully Functional App", `
+    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
+      <strong>Lifetime Unrestricted Access:</strong><br/>
+      Bina 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab, Custom Branding &amp; Priority Support) hamesha ke liye unlock karein!
+    </div>
+    <div class="result-card" style="margin-top:0; font-size:13.5px;">
+      ✅ <strong>Zero Offline Lock:</strong> Bina internet ke hamesha sabhi features chalu rahenge.<br/>
+      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
+      ✅ <strong>Custom Shop Branding:</strong> Apne business naam ke saath.
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="action-btn" style="background:#16a34a;" onclick="window.location.href='mailto:imadigitalplus@gmail.com?subject=Buy%20HisabCalc%20Premium%20App'">✉️ Request via Email</button>
+      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
 // --- Mobile Flashlight / Torch Control ---
 let torchStream = null;
 let isTorchOn = false;
