@@ -1675,6 +1675,8 @@ function debouncedSaveSession() {
 
 function evaluateExpression(raw) {
   if (!raw) return "";
+  raw = raw.replace(/[+\-×÷^]+$/, ""); // Aakhir mein chhoote operator ko hatayein
+  if (!raw) return "";
   try {
     let formatted = raw
       .replace(/×/g, "*")
@@ -2087,7 +2089,7 @@ function showQrWindow(slot = 1) {
 
       const list = calcHistory.map((item, idx) => `
         <div class="list-item-row">
-          <div class="list-item-main" onclick="useHistory('${escapeHTML(item.res)}')">
+             <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
             <div style="color:var(--text-secondary); font-size:12.5px;">${escapeHTML(item.expr)} <span style="font-size:11px;">${item.time ? "• " + escapeHTML(item.time) : ""}</span></div>
             <div style="font-weight:800; font-size:17px;">= ${escapeHTML(item.res)}</div>
           </div>
@@ -2102,12 +2104,16 @@ function showQrWindow(slot = 1) {
       `);
     }
 
-    function useHistory(val) {
-      pushUndo();
-      expression = val;
-      updateDisplay();
-      closeModal();
-    }
+    // openHistory() ke andar list mapping mein bas useHistoryByIdx(${idx}) kar dein:
+// <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
+// ye code ko: <div class="list-item-main" onclick="useHistory('${escapeHTML(item.res)}')">
+function useHistoryByIdx(idx) {
+  if (!calcHistory[idx]) return;
+  pushUndo();
+  expression = String(calcHistory[idx].res);
+  updateDisplay();
+  closeModal();
+}
 
     function deleteSingleHistory(idx) {
       calcHistory.splice(idx, 1);
