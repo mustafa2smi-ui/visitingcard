@@ -1587,21 +1587,59 @@ function debouncedSaveSession() {
     }
 
     function appendValue(val) {
-      const operators = ["+", "-", "×", "÷", "^"];
-      const lastChar = expression.slice(-1);
+  const operators = ["+", "-", "×", "÷", "^"];
+  const lastChar = expression.slice(-1);
 
-      if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
-      if (val === "%" && (lastChar === "%" || operators.includes(lastChar))) return;
+  // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
+  if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
+  if (val === "%" && (lastChar === "%" || lastChar === "." || operators.includes(lastChar))) return;
 
-      speakKeyPress(val);
-      pushUndo();
-      if (operators.includes(val) && operators.includes(lastChar)) {
-        expression = expression.slice(0, -1) + val;
-      } else {
-        expression += val;
-      }
-      updateDisplay();
+  // Current number segment nikalen (aakhiri operator ke baad wala hissa)
+  const parts = expression.split(/[+\-×÷^%(]/);
+  const currentNum = parts[parts.length - 1];
+
+  // 2. Leading Zero Validation: 00000 aur 005 ko rokein
+  if (val === "0" || val === "00") {
+    if (currentNum === "0") return; // Pehle se 0 hai to aur 0 nahi judega
+    if (currentNum === "" && val === "00") {
+      val = "0"; // Naye number ki shuruat 00 ke bajay single 0 se hogi
     }
+  }
+
+  // 3. Standalone '0' ke baad 1-9 dabane par '0' ko us digit se replace karein (05 -> 5)
+  if (/^[1-9]$/.test(val) && currentNum === "0") {
+    speakKeyPress(val);
+    pushUndo();
+    expression = expression.slice(0, -1) + val;
+    updateDisplay();
+    return;
+  }
+
+  // 4. Double Decimal Validation (e.g. 12.5.3 block karein, aur .5 ko 0.5 banayein)
+  if (val === ".") {
+    if (currentNum.includes(".")) return;
+    if (currentNum === "") val = "0.";
+  }
+
+  speakKeyPress(val);
+  pushUndo();
+
+  // 5. Agar number ke aakhir mein akela '.' chhoota ho aur operator dabaye to '.' hatayein
+  if (operators.includes(val) && lastChar === ".") {
+    expression = expression.slice(0, -1);
+  }
+
+  // Lagatar do operators dabane par purana operator replace karein
+  if (operators.includes(val) && operators.includes(expression.slice(-1))) {
+    if (expression.length === 1 && expression === "-") return;
+    expression = expression.slice(0, -1) + val;
+  } else {
+    expression += val;
+  }
+
+  updateDisplay();
+}
+
 
     function appendSci(fn) {
       speakKeyPress(fn);
