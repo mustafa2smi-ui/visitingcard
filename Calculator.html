@@ -1370,6 +1370,7 @@
           <button class="pos-pill-btn" onclick="saveDiaryNote()">💾 Save</button>
           <button class="pos-pill-btn orange" onclick="convertDiaryToBilling()">🧾 To Billing</button>
           <button class="pos-pill-btn" onclick="openQrShareModal(true)">📱 QR/Send</button>
+          <button class="pos-pill-btn primary" onclick="openQrImportScanner()">📷 Scan QR List</button>
         </div>
       </div>
 
@@ -1780,6 +1781,24 @@
       </p>
       <div id="qrCanvasBox" style="display:inline-block;padding:12px;background:#fff;border:2px solid var(--border-color);border-radius:16px;margin-bottom:10px;"></div>
       <button class="btn-primary" onclick="shareViaMobileBluetoothOrDocs()">📤 Send via Bluetooth / Docs / Apps</button>
+    </div>
+  </div>
+  <!-- MODAL 8: SCAN QR CODE TO IMPORT BILL / LIST -->
+  <div class="modal-backdrop" id="qrImportModal">
+    <div class="bottom-sheet" style="text-align:center;">
+      <div class="sheet-header">
+        <span class="sheet-title">📷 Scan Bill / List QR Code</span>
+        <button class="close-btn" onclick="closeQrImportScanner()">Close</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">
+        Doosre mobile par dikh rahe Bill ya List ke QR Code par camera rakhein:
+      </p>
+      <div style="position:relative; width:100%; max-width:300px; margin:0 auto 10px auto; border-radius:16px; overflow:hidden; border:2px solid var(--accent-blue); background:#000;">
+        <video id="qrScanVideo" playsinline autoplay muted style="width:100%; height:230px; object-fit:cover; display:block;"></video>
+      </div>
+      <div id="qrScanStatus" style="font-size:12.5px; font-weight:700; color:var(--accent-blue); margin-bottom:8px;">
+        Camera start ho raha hai...
+      </div>
     </div>
   </div>
 
@@ -3358,6 +3377,89 @@
     };
     reader.readAsText(file);
     e.target.value = "";
+  }
+  // ==================== SCAN QR CODE & AUTO-PASTE INTO APP ====================
+  let qrScanStream = null;
+  let qrScanTimer = null;
+
+  async function openQrImportScanner() {
+    closeModal("menuModal");
+    openModal("qrImportModal");
+    const statusEl = document.getElementById("qrScanStatus");
+    const videoEl = document.getElementById("qrScanVideo");
+
+    if (!("BarcodeDetector" in window)) {
+      statusEl.textContent = "Is browser mein direct QR scan support nahi hai. Google Chrome Android use karein.";
+      return;
+    }
+
+    try {
+      qrScanStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" }
+      });
+      videoEl.srcObject = qrScanStream;
+      await videoEl.play();
+      statusEl.textContent = "Scanning... QR Code camera ke saamne rakhein";
+
+      const detector = new BarcodeDetector({ formats: ["qr_code"] });
+
+      qrScanTimer = setInterval(async () => {
+        if (!videoEl || videoEl.readyState < 2) return;
+        try {
+          const barcodes = await detector.detect(videoEl);
+          if (barcodes && barcodes.length > 0) {
+            const scannedText = (barcodes[0].rawValue || "").trim();
+            if (scannedText) {
+              closeQrImportScanner();
+              applyScannedQrToApp(scannedText);
+            }
+          }
+        } catch {}
+      }, 350);
+    } catch (err) {
+      statusEl.textContent = "Camera permission denied ya camera busy hai: " + err.message;
+    }
+  }
+
+  function closeQrImportScanner() {
+    if (qrScanTimer) {
+      clearInterval(qrScanTimer);
+      qrScanTimer = null;
+    }
+    if (qrScanStream) {
+      qrScanStream.getTracks().forEach(t => t.stop());
+      qrScanStream = null;
+    }
+    closeModal("qrImportModal");
+  }
+
+  // Paste scanned QR text directly into Create List (Diary) & ask to convert to Billing
+  function applyScannedQrToApp(rawQrText) {
+    // Clean receipt header/footer lines if it came from a printed bill QR
+    const cleanLines = rawQrText
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l && !/^[-=]+$/.test(l) && !/thank you|grand total|subtotal|date:|bill no/i.test(l));
+
+    const finalText = sanitizePlainText(cleanLines.join("\n"), 4000);
+    if (!finalText) return alert("QR Code khali tha.");
+
+    // Open POS -> Create List (Diary) and paste the items
+    if (typeof openPosDashboard === "function") openPosDashboard("emoji");
+    if (typeof switchPosMainTab === "function") switchPosMainTab("diary");
+
+    const diaryBox = document.getElementById("diaryTextArea");
+    if (diaryBox) {
+      diaryBox.value = diaryBox.value.trim()
+        ? diaryBox.value.trim() + "\n" + finalText
+        : finalText;
+      if (typeof saveCurrentDiaryDraft === "function") saveCurrentDiaryDraft();
+    }
+
+    // Ask user if they want to immediately convert it into an editable Bill
+    if (confirm("QR List paste ho gayi hai! Kya aap ise abhi Customer Bill mein convert karna chahte hain?")) {
+      if (typeof convertDiaryToBilling === "function") convertDiaryToBilling();
+    }
   }
 
   // QR Code Generator & Native Bluetooth / Google Docs Share
