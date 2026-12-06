@@ -1243,7 +1243,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       if (!str) return "";
       return String(str).replace(/[<>]/g, "").trim().slice(0, maxLen);
     }
-
+    let justEvaluated = false;
     let expression = "";
     let undoStack = [];
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
@@ -1585,28 +1585,37 @@ function debouncedSaveSession() {
       expression = undoStack.pop();
       updateDisplay();
     }
-
     function appendValue(val) {
   const operators = ["+", "-", "×", "÷", "^"];
+
+  // Agar abhi '=' dabaya gaya tha:
+  if (justEvaluated) {
+    justEvaluated = false;
+    // Agar operator (+, -, ×, ÷, %) dabaye to pichhle result se aage hisab badhega
+    if (!operators.includes(val) && val !== "%") {
+      expression = "";
+    }
+  }
+
   const lastChar = expression.slice(-1);
 
   // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
   if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
   if (val === "%" && (lastChar === "%" || lastChar === "." || operators.includes(lastChar))) return;
 
-  // Current number segment nikalen (aakhiri operator ke baad wala hissa)
+  // Current number segment nikalen
   const parts = expression.split(/[+\-×÷^%(]/);
   const currentNum = parts[parts.length - 1];
 
   // 2. Leading Zero Validation: 00000 aur 005 ko rokein
   if (val === "0" || val === "00") {
-    if (currentNum === "0") return; // Pehle se 0 hai to aur 0 nahi judega
+    if (currentNum === "0") return;
     if (currentNum === "" && val === "00") {
-      val = "0"; // Naye number ki shuruat 00 ke bajay single 0 se hogi
+      val = "0";
     }
   }
 
-  // 3. Standalone '0' ke baad 1-9 dabane par '0' ko us digit se replace karein (05 -> 5)
+  // 3. Standalone '0' ke baad 1-9 dabane par '0' replace karein (05 -> 5)
   if (/^[1-9]$/.test(val) && currentNum === "0") {
     speakKeyPress(val);
     pushUndo();
@@ -1615,7 +1624,7 @@ function debouncedSaveSession() {
     return;
   }
 
-  // 4. Double Decimal Validation (e.g. 12.5.3 block karein, aur .5 ko 0.5 banayein)
+  // 4. Double Decimal Validation (5.5.5 block, .5 -> 0.5)
   if (val === ".") {
     if (currentNum.includes(".")) return;
     if (currentNum === "") val = "0.";
@@ -1624,12 +1633,12 @@ function debouncedSaveSession() {
   speakKeyPress(val);
   pushUndo();
 
-  // 5. Agar number ke aakhir mein akela '.' chhoota ho aur operator dabaye to '.' hatayein
+  // 5. Aakhir mein akela '.' ho aur operator dabaye to '.' hatayein
   if (operators.includes(val) && lastChar === ".") {
     expression = expression.slice(0, -1);
   }
 
-  // Lagatar do operators dabane par purana operator replace karein
+  // Lagatar do operators par purana replace karein
   if (operators.includes(val) && operators.includes(expression.slice(-1))) {
     if (expression.length === 1 && expression === "-") return;
     expression = expression.slice(0, -1) + val;
@@ -1647,7 +1656,7 @@ function debouncedSaveSession() {
       expression += fn;
       updateDisplay();
     }
-
+/*
     function clearAll() {
       if (expression !== "") pushUndo();
       expression = "";
@@ -1664,18 +1673,38 @@ function debouncedSaveSession() {
       expression = expression.slice(0, -1);
       updateDisplay();
     }
+    */
+function clearAll() {
+  if (expression !== "") pushUndo();
+  expression = "";
+  justEvaluated = false;
+  exprDisplay.textContent = "";
+  resultDisplay.textContent = "0";
+  updateCurrencyStrip(0);
+  updateExprCount();
+  saveLastSession();
+}
 
+function backspace() {
+  if (!expression) return;
+  justEvaluated = false;
+  pushUndo();
+  expression = expression.slice(0, -1);
+  updateDisplay();
+}
     function formatCalculatorNumber(num) {
-  if (!isFinite(num)) return "Infinity";
+  if (isNaN(num)) return "Error";
+  if (!isFinite(num)) return "Cannot divide by 0";
+  if (Object.is(num, -0) || num === 0) return "0"; // -0 ko 0 banayein
   if (Math.abs(num) >= 1e15 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
     return num.toExponential(6).replace(/\.?0+e/, "e");
   }
-  return Number(num.toFixed(6)).toString();
+  return Number(num.toFixed(10)).toString(); // 0.1+0.2 = 0.3 & chhote decimals dono safe
 }
 
 function evaluateExpression(raw) {
   if (!raw) return "";
-  raw = raw.replace(/[+\-×÷^]+$/, ""); // Aakhir mein chhoote operator ko hatayein
+  raw = raw.replace(/[+\-×÷^]+$/, "");
   if (!raw) return "";
   try {
     let formatted = raw
@@ -1686,8 +1715,8 @@ function evaluateExpression(raw) {
     formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
 
     formatted = formatted
-      .replace(/π/g, "Math.PI")
-      .replace(/\be\b/g, "Math.E")
+      .replace(/π/g, String(Math.PI))
+      .replace(/\be\b/g, String(Math.E))
       .replace(/√\(/g, "Math.sqrt(")
       .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
       .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
@@ -1701,9 +1730,14 @@ function evaluateExpression(raw) {
       formatted += ")".repeat(openCount - closeCount);
     }
 
+    // Security Whitelist: Sirf safe math tokens allow karein (localStorage injection blocked)
+    const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10|PI)/g, "");
+    if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) {
+      return "Error";
+    }
+
     const val = Function('"use strict";return (' + formatted + ')')();
     if (typeof val === "number") {
-      if (isNaN(val)) return "Error";
       return formatCalculatorNumber(val);
     }
     return "";
@@ -1711,7 +1745,6 @@ function evaluateExpression(raw) {
     return "";
   }
 }
-
 function adjustExpressionZoomAndScroll() {
   const len = expression.length;
   if (len > 65) {
@@ -1808,9 +1841,9 @@ function updateExprCount() {
 
 function calculateFinal() {
   const res = evaluateExpression(expression);
-  if (res === "Infinity" || res === "Error") {
-    resultDisplay.textContent = res === "Infinity" ? "Infinity (Too Large)" : "Error";
-    showToast("Number limit se zyada bada hai!");
+  if (res === "Cannot divide by 0" || res === "Error") {
+    resultDisplay.textContent = res;
+    showToast(res);
     return;
   }
   if (res !== "") {
@@ -1823,6 +1856,7 @@ function calculateFinal() {
     resultDisplay.textContent = res;
     updateCurrencyStrip(parseFloat(res));
     expression = res;
+    justEvaluated = true;
     updateExprCount();
     adjustExpressionZoomAndScroll();
     saveLastSession();
@@ -2741,6 +2775,42 @@ async function toggleTorch() {
     showToast("Camera permission dein ya HTTPS par chalayein");
   }
 }
+// --- Physical Keyboard Input Support ---
+document.addEventListener("keydown", (e) => {
+  // Agar koi modal ya input box khula hai to keyboard calculator ko disturb na kare
+  if (document.getElementById("mainModal").classList.contains("open")) return;
+  if (document.getElementById("gameFullScreenView").classList.contains("open")) return;
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+  if (/^[0-9.]$/.test(e.key)) {
+    e.preventDefault();
+    appendValue(e.key);
+  } else if (e.key === "+") {
+    e.preventDefault();
+    appendValue("+");
+  } else if (e.key === "-") {
+    e.preventDefault();
+    appendValue("-");
+  } else if (e.key === "*") {
+    e.preventDefault();
+    appendValue("×");
+  } else if (e.key === "/") {
+    e.preventDefault();
+    appendValue("÷");
+  } else if (e.key === "%") {
+    e.preventDefault();
+    appendValue("%");
+  } else if (e.key === "Enter" || e.key === "=") {
+    e.preventDefault();
+    calculateFinal();
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    backspace();
+  } else if (e.key === "Escape" || e.key === "Delete") {
+    e.preventDefault();
+    clearAll();
+  }
+});
 
     // Initialize App
     initDarkMode();
