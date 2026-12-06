@@ -2482,17 +2482,30 @@ function useHistoryByIdx(idx) {
     }
 
     function calcAge() {
-      const dobVal = document.getElementById("dobInput").value;
-      if (!dobVal) return;
-      const dob = new Date(dobVal);
-      const today = new Date();
-      let years = today.getFullYear() - dob.getFullYear();
-      let months = today.getMonth() - dob.getMonth();
-      let days = today.getDate() - dob.getDate();
-      if (days < 0) { months--; days += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
-      if (months < 0) { years--; months += 12; }
-      document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
-    }
+  const dobVal = document.getElementById("dobInput").value;
+  if (!dobVal) return;
+  const dob = new Date(dobVal);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (dob > today) {
+    document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Aane wali (Future) date valid nahi hai!</span>`;
+    return;
+  }
+
+  let years = today.getFullYear() - dob.getFullYear();
+  let months = today.getMonth() - dob.getMonth();
+  let days = today.getDate() - dob.getDate();
+  if (days < 0) {
+    months--;
+    days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+  document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
+}
 
     function openEmiCalc() {
       openModal("EMI / Loan Calculator", `
@@ -2505,19 +2518,31 @@ function useHistoryByIdx(idx) {
     }
 
     function calcEmi() {
-      const P = parseFloat(document.getElementById("loanAmt").value);
-      const annualR = parseFloat(document.getElementById("loanRate").value);
-      const N = parseInt(document.getElementById("loanMonths").value);
-      if (!P || !annualR || !N) return;
-      const r = annualR / 12 / 100;
-      const emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
-      const total = emi * N;
-      document.getElementById("emiResult").innerHTML = `
-        Monthly EMI: <strong>₹${emi.toFixed(2)}</strong><br/>
-        Total Interest: <strong>₹${(total - P).toFixed(2)}</strong><br/>
-        Total Payment: <strong>₹${total.toFixed(2)}</strong>
-      `;
-    }
+  const P = parseFloat(document.getElementById("loanAmt").value);
+  const annualR = parseFloat(document.getElementById("loanRate").value);
+  const N = parseInt(document.getElementById("loanMonths").value, 10);
+
+  if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !N || N <= 0) {
+    document.getElementById("emiResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive amount, rate aur months bharein.</span>`;
+    return;
+  }
+
+  let emi = 0;
+  if (annualR === 0) {
+    emi = P / N;
+  } else {
+    const r = annualR / 12 / 100;
+    emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
+  }
+  const total = emi * N;
+  const fmt = (num) => num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  document.getElementById("emiResult").innerHTML = `
+    Monthly EMI: <strong>₹${fmt(emi)}</strong><br/>
+    Total Interest: <strong>₹${fmt(total - P)}</strong><br/>
+    Total Payment: <strong>₹${fmt(total)}</strong>
+  `;
+}
 
     function openSipCalc() {
       openModal("SIP Calculator", `
@@ -2530,20 +2555,31 @@ function useHistoryByIdx(idx) {
     }
 
     function calcSip() {
-      const P = parseFloat(document.getElementById("sipAmt").value);
-      const annualR = parseFloat(document.getElementById("sipRate").value);
-      const years = parseInt(document.getElementById("sipYears").value);
-      if (!P || !annualR || !years) return;
-      const i = annualR / 12 / 100;
-      const n = years * 12;
-      const futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
-      const invested = P * n;
-      document.getElementById("sipResult").innerHTML = `
-        Invested: <strong>₹${invested.toFixed(0)}</strong><br/>
-        Est. Returns: <strong>₹${(futureVal - invested).toFixed(0)}</strong><br/>
-        Total Value: <strong>₹${futureVal.toFixed(0)}</strong>
-      `;
-    }
+  const P = parseFloat(document.getElementById("sipAmt").value);
+  const annualR = parseFloat(document.getElementById("sipRate").value);
+  const years = parseInt(document.getElementById("sipYears").value, 10);
+
+  if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !years || years <= 0) {
+    document.getElementById("sipResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive SIP amount, return aur years bharein.</span>`;
+    return;
+  }
+
+  const n = years * 12;
+  const invested = P * n;
+  let futureVal = invested;
+
+  if (annualR > 0) {
+    const i = annualR / 12 / 100;
+    futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+  }
+  const fmt = (num) => Math.round(num).toLocaleString("en-IN");
+
+  document.getElementById("sipResult").innerHTML = `
+    Invested: <strong>₹${fmt(invested)}</strong><br/>
+    Est. Returns: <strong>₹${fmt(futureVal - invested)}</strong><br/>
+    Total Value: <strong>₹${fmt(futureVal)}</strong>
+  `;
+}
 
     function openCurrencyCalc() {
       const notes = [500, 200, 100, 50, 20, 10, 5, 2, 1];
@@ -2561,20 +2597,24 @@ function useHistoryByIdx(idx) {
     }
 
     function updateCurrencyTotal() {
-      let grandTotal = 0, totalCount = 0;
-      document.querySelectorAll("#modalBody input[data-denom]").forEach(inp => {
-        const denom = parseInt(inp.dataset.denom);
-        const qty = parseInt(inp.value) || 0;
-        const sub = denom * qty;
-        document.getElementById(`sub_${denom}`).textContent = `₹${sub}`;
-        grandTotal += sub;
-        totalCount += qty;
-      });
-      document.getElementById("currencyTotal").innerHTML = `
-        Total Notes: <strong>${totalCount}</strong><br/>
-        Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
-      `;
+  let grandTotal = 0, totalCount = 0;
+  document.querySelectorAll("#modalBody input[data-denom]").forEach(inp => {
+    const denom = parseInt(inp.dataset.denom, 10);
+    let qty = parseInt(inp.value, 10) || 0;
+    if (qty < 0) {
+      qty = 0;
+      inp.value = "";
     }
+    const sub = denom * qty;
+    document.getElementById(`sub_${denom}`).textContent = `₹${sub.toLocaleString("en-IN")}`;
+    grandTotal += sub;
+    totalCount += qty;
+  });
+  document.getElementById("currencyTotal").innerHTML = `
+    Total Notes: <strong>${totalCount}</strong><br/>
+    Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
+  `;
+}
     // --- About Us / Licence Popup ---
 function openAboutLicenseModal() {
   threeDotMenu.classList.remove("open");
