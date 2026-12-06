@@ -68,6 +68,7 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -294,6 +295,10 @@
       white-space: nowrap;
       min-height: 46px;
     }
+    .res-line.err-msg {
+      font-size: 22px;
+      color: #dc2626;
+    }
 
     .list-view {
       display: none;
@@ -315,8 +320,8 @@
     .v-item-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 7px;
+      gap: 8px;
+      padding: 6px 8px;
       border-radius: 10px;
       background: var(--bg-main);
       border: 1px solid var(--border-color);
@@ -325,8 +330,8 @@
     .v-op-amt {
       font-family: "Courier New", monospace;
       font-weight: 700;
-      font-size: calc(14.5px * var(--calc-font-scale));
-      min-width: 74px;
+      font-size: calc(15px * var(--calc-font-scale));
+      min-width: 78px;
     }
     .v-op-amt.neg { color: #dc2626; }
     .v-sub-badge { display: block; font-size: 10.5px; color: var(--text-secondary); }
@@ -334,28 +339,13 @@
     .v-item-name {
       flex: 1;
       min-width: 0;
-      height: 30px;
-      padding: 0 8px;
-      border-radius: 7px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
-      font-size: 13.5px;
+      font-size: 14px;
     }
-
-    .v-cam-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .v-cam-btn img { width: 100%; height: 100%; object-fit: cover; }
 
     .list-footer-total {
       display: flex;
@@ -386,7 +376,9 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      user-select: none;
     }
+    .sci-btn:active { transform: scale(0.93); background: #e9eef5; }
 
     .keypad-grid {
       display: grid;
@@ -410,12 +402,14 @@
       cursor: pointer;
       box-shadow: var(--shadow-sm);
       user-select: none;
+      transition: transform 0.04s ease, background-color 0.04s ease;
     }
-    .key-btn:active { transform: scale(0.93); background: #e9eef5; }
+    .key-btn:active, .key-btn.pressed { transform: scale(0.93); background: #e2e8f0; }
     .key-btn.top-fn { background: var(--btn-top); color: var(--accent-blue); font-size: 21px; font-weight: 700; }
     .key-btn.clear-btn { color: #dc2626; }
     .key-btn.operator { background: var(--btn-op); color: var(--accent-orange); font-size: 27px; font-weight: 700; }
     .key-btn.equals { background: var(--accent-orange); border-color: var(--accent-orange); color: #fff; font-size: 30px; font-weight: 700; }
+    .key-btn.equals:active, .key-btn.equals.pressed { background: var(--accent-orange-dark); }
 
     /* ================= VISUAL POS & DIARY DASHBOARD ================= */
     .pos-dashboard {
@@ -488,7 +482,6 @@
       color: #dc2626;
     }
 
-    /* Billing Section inside POS Dashboard */
     .pos-billing-pane {
       display: flex;
       flex-direction: column;
@@ -560,7 +553,6 @@
       color: #fff;
     }
 
-    /* Fixed Non-Overlapping Square Grid Cards */
     .pos-items-grid {
       flex: 1.3;
       overflow-y: auto;
@@ -832,18 +824,8 @@
       color: #1f2937;
       padding: 0 4px;
     }
-/*
+
     .diary-actions-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      padding-top: 6px;
-      border-top: 1px solid #fde68a;
-      flex-shrink: 0;
-    }
-*/
-        .diary-actions-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
@@ -855,6 +837,7 @@
       padding: 8px 6px;
       font-size: 12px;
     }
+
     .saved-notes-section {
       flex: 1;
       overflow-y: auto;
@@ -1127,7 +1110,8 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-        /* ================= BIKRI & KHATA FULL DASHBOARD ================= */
+
+    /* ================= BIKRI & KHATA FULL DASHBOARD ================= */
     .sales-dashboard {
       display: none;
       flex-direction: column;
@@ -1185,6 +1169,29 @@
       flex: 1;
       overflow-y: auto;
       padding: 8px;
+    }
+
+    /* 72-Hour Watchdog Guard Overlay */
+    .watchdog-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 99;
+    }
+    .watchdog-overlay.show { display: flex; }
+    .watchdog-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px 18px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      border: 2px solid var(--accent-orange);
     }
   </style>
 </head>
@@ -1367,15 +1374,16 @@
           <button class="pos-pill-btn" onclick="clearDiaryEditor()" title="Clear editor to write a new list">🆕 New</button>
         </div>
 
-        <textarea class="diary-textarea" id="diaryTextArea" oninput="persistLiveSession()" placeholder="Fatafat list likhein, bolein ya paste karein (@ likh kar price de sakte hain):&#10;Cheeni 5kg @45&#10;Chai Patti @120&#10;Sabun"></textarea>
-      <!-- Smart Quick '@' Insert Bar (No Keyboard Switching Needed) -->
-      <div id="diaryAtSuggestBar" style="display:flex; align-items:center; gap:6px; padding:5px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; margin-top:5px;">
-        <span style="font-size:11.5px; color:#1e40af; font-weight:700;">Quick Rate:</span>
-        <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('@');" style="padding:4px 12px; border-radius:8px; border:1.5px solid #2563eb; background:#2563eb; color:#fff; font-weight:800; font-size:13px; cursor:pointer;">@</button>
-        <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('pkt@');" style="padding:4px 9px; border-radius:8px; border:1px solid #93c5fd; background:#fff; color:#1e3a8a; font-weight:700; font-size:12px; cursor:pointer;">pkt@</button>
-        <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('kg@');" style="padding:4px 9px; border-radius:8px; border:1px solid #93c5fd; background:#fff; color:#1e3a8a; font-weight:700; font-size:12px; cursor:pointer;">kg@</button>
-        <span id="diaryAtHint" style="font-size:11px; color:#647084; margin-left:auto;">e.g. 5pkt@50</span>
-      </div>
+        <textarea class="diary-textarea" id="diaryTextArea" oninput="persistLiveSession()" placeholder="Fatafat list likhein, bolein ya paste karein (@ likh kar price de sakte hain):&#10;Cheeni 5kg @45&#10;Shakkar 5pkt@50&#10;Sabun"></textarea>
+
+        <!-- Smart Quick '@' Insert Bar -->
+        <div id="diaryAtSuggestBar" style="display:flex; align-items:center; gap:6px; padding:5px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; margin-top:5px;">
+          <span style="font-size:11.5px; color:#1e40af; font-weight:700;">Quick Rate:</span>
+          <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('@');" style="padding:4px 12px; border-radius:8px; border:1.5px solid #2563eb; background:#2563eb; color:#fff; font-weight:800; font-size:13px; cursor:pointer;">@</button>
+          <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('pkt@');" style="padding:4px 9px; border-radius:8px; border:1px solid #93c5fd; background:#fff; color:#1e3a8a; font-weight:700; font-size:12px; cursor:pointer;">pkt@</button>
+          <button type="button" onmousedown="event.preventDefault(); insertDiaryAtSymbol('kg@');" style="padding:4px 9px; border-radius:8px; border:1px solid #93c5fd; background:#fff; color:#1e3a8a; font-weight:700; font-size:12px; cursor:pointer;">kg@</button>
+          <span id="diaryAtHint" style="font-size:11px; color:#647084; margin-left:auto;">e.g. 5pkt@50</span>
+        </div>
 
         <div class="diary-actions-bar">
           <button class="pos-pill-btn" onclick="copyDiaryText()">📋 Copy</button>
@@ -1383,13 +1391,14 @@
           <button class="pos-pill-btn orange" onclick="convertDiaryToBilling()">🧾 To Billing</button>
           <button class="pos-pill-btn primary" onclick="openQrImportScanner()">📷 Scan QR List</button>
           <button class="pos-pill-btn" onclick="openQrShareModal(true)">📱 QR/Send</button>
-           </div>
+        </div>
       </div>
 
       <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">Saved Diary Lists (Tap to Open):</div>
       <div class="saved-notes-section" id="savedDiaryList"></div>
     </div>
   </div>
+
   <!-- ==================== 3. BIKRI & CUSTOMER KHATA DASHBOARD ==================== -->
   <div class="sales-dashboard" id="salesDashboard">
     <div class="pos-sub-bar">
@@ -1398,7 +1407,6 @@
       <button class="pos-pill-btn primary" onclick="openPosDashboard('emoji')">🛍️ POS</button>
     </div>
 
-    <!-- 3 Live Summary Cards -->
     <div class="sales-kpi-grid">
       <div class="kpi-card today">
         <div class="kpi-label">Aaj Ki Bikri</div>
@@ -1415,7 +1423,6 @@
       </div>
     </div>
 
-    <!-- Filter Tabs & Search -->
     <div class="sales-filter-bar">
       <button class="cat-chip active" data-sfilter="all" onclick="setSalesFilter('all', this)">All</button>
       <button class="cat-chip" data-sfilter="today" onclick="setSalesFilter('today', this)">Today</button>
@@ -1427,12 +1434,10 @@
       <input type="text" class="pos-scan-input" id="savedSearchInp" placeholder="Customer naam ya amount search karein..." oninput="renderSavedBills()" />
     </div>
 
-    <!-- Spacious Customer Khata List -->
     <div class="sales-scroll-area" id="savedBillsList"></div>
   </div>
 
-  <!-- Hidden File Pickers -->
-  <input type="file" id="itemPhotoPicker" accept="image/*" capture="environment" style="display:none;" />
+  <!-- Hidden File Picker for Grid Master Items -->
   <input type="file" id="masterItemPhotoPicker" accept="image/*" capture="environment" style="display:none;" />
 
   <!-- MODAL: ADD / EDIT MASTER ITEM -->
@@ -1470,7 +1475,7 @@
       <div class="form-row-2">
         <div>
           <label class="form-label">Price (₹) *</label>
-          <input type="number" class="field-input" id="fItemPrice" placeholder="0" />
+          <input type="number" min="0" class="field-input" id="fItemPrice" placeholder="0" />
         </div>
         <div>
           <label class="form-label">Unit (Default: pcs)</label>
@@ -1533,17 +1538,17 @@
       <div class="form-row-2">
         <div>
           <label class="form-label">Purana Baaki (+ ₹)</label>
-          <input type="number" class="field-input" id="inpLastBal" placeholder="0" />
+          <input type="number" min="0" class="field-input" id="inpLastBal" placeholder="0" />
         </div>
         <div>
           <label class="form-label">Jama Amount (- ₹)</label>
-          <input type="number" class="field-input" id="inpJamaAmt" placeholder="0" />
+          <input type="number" min="0" class="field-input" id="inpJamaAmt" placeholder="0" />
         </div>
       </div>
 
       <label class="form-label">Discount (% ya ₹)</label>
       <div style="display:flex; gap:8px;">
-        <input type="number" class="field-input" id="inpDiscVal" placeholder="0" />
+        <input type="number" min="0" class="field-input" id="inpDiscVal" placeholder="0" />
         <select class="field-select" id="inpDiscType" style="width:110px;">
           <option value="pct">% Percent</option>
           <option value="flat">₹ Flat</option>
@@ -1551,7 +1556,7 @@
       </div>
 
       <label class="form-label">Tax / GST (%)</label>
-      <input type="number" class="field-input" id="inpTaxPct" placeholder="0 (e.g. 5, 12, 18)" />
+      <input type="number" min="0" class="field-input" id="inpTaxPct" placeholder="0 (e.g. 5, 12, 18)" />
 
       <button class="btn-primary" onclick="applyAdjustments()">Apply to Total</button>
       <button class="btn-secondary" onclick="resetAdjustments()">Reset Adjustments</button>
@@ -1599,33 +1604,33 @@
       </div>
 
       <div id="tool_notes" class="grid-tool-pane">
-        <div class="note-row"><span>₹500 ×</span><input type="number" data-denom="500" oninput="calcNotes()" placeholder="0" /><b id="n500">₹0</b></div>
-        <div class="note-row"><span>₹200 ×</span><input type="number" data-denom="200" oninput="calcNotes()" placeholder="0" /><b id="n200">₹0</b></div>
-        <div class="note-row"><span>₹100 ×</span><input type="number" data-denom="100" oninput="calcNotes()" placeholder="0" /><b id="n100">₹0</b></div>
-        <div class="note-row"><span>₹50 ×</span><input type="number" data-denom="50" oninput="calcNotes()" placeholder="0" /><b id="n50">₹0</b></div>
-        <div class="note-row"><span>₹20 ×</span><input type="number" data-denom="20" oninput="calcNotes()" placeholder="0" /><b id="n20">₹0</b></div>
-        <div class="note-row"><span>₹10 ×</span><input type="number" data-denom="10" oninput="calcNotes()" placeholder="0" /><b id="n10">₹0</b></div>
-        <div class="note-row"><span>Coins ₹</span><input type="number" id="coinTotal" oninput="calcNotes()" placeholder="0" /><b id="nCoin">₹0</b></div>
+        <div class="note-row"><span>₹500 ×</span><input type="number" min="0" data-denom="500" oninput="calcNotes()" placeholder="0" /><b id="n500">₹0</b></div>
+        <div class="note-row"><span>₹200 ×</span><input type="number" min="0" data-denom="200" oninput="calcNotes()" placeholder="0" /><b id="n200">₹0</b></div>
+        <div class="note-row"><span>₹100 ×</span><input type="number" min="0" data-denom="100" oninput="calcNotes()" placeholder="0" /><b id="n100">₹0</b></div>
+        <div class="note-row"><span>₹50 ×</span><input type="number" min="0" data-denom="50" oninput="calcNotes()" placeholder="0" /><b id="n50">₹0</b></div>
+        <div class="note-row"><span>₹20 ×</span><input type="number" min="0" data-denom="20" oninput="calcNotes()" placeholder="0" /><b id="n20">₹0</b></div>
+        <div class="note-row"><span>₹10 ×</span><input type="number" min="0" data-denom="10" oninput="calcNotes()" placeholder="0" /><b id="n10">₹0</b></div>
+        <div class="note-row"><span>Coins ₹</span><input type="number" min="0" id="coinTotal" oninput="calcNotes()" placeholder="0" /><b id="nCoin">₹0</b></div>
         <div class="result-card" id="notesResult">Total Cash: <b>₹0</b> (Notes: 0)</div>
       </div>
 
       <div id="tool_gst" class="grid-tool-pane" style="display:none;">
-        <input type="number" class="field-input" id="gAmt" placeholder="Amount (₹)" oninput="calcExtraGST()" />
-        <input type="number" class="field-input" id="gRate" value="18" placeholder="GST %" style="margin-top:8px;" oninput="calcExtraGST()" />
+        <input type="number" min="0" class="field-input" id="gAmt" placeholder="Amount (₹)" oninput="calcExtraGST()" />
+        <input type="number" min="0" class="field-input" id="gRate" value="18" placeholder="GST %" style="margin-top:8px;" oninput="calcExtraGST()" />
         <div class="result-card" id="gstResBox">Amount aur GST % daalein.</div>
       </div>
 
       <div id="tool_emi" class="grid-tool-pane" style="display:none;">
-        <input type="number" class="field-input" id="emiP" placeholder="Loan Amount (₹)" oninput="calcEMI()" />
-        <input type="number" class="field-input" id="emiR" placeholder="Interest Rate (% yearly)" style="margin-top:8px;" oninput="calcEMI()" />
-        <input type="number" class="field-input" id="emiM" placeholder="Months (e.g. 12, 24)" style="margin-top:8px;" oninput="calcEMI()" />
+        <input type="number" min="0" class="field-input" id="emiP" placeholder="Loan Amount (₹)" oninput="calcEMI()" />
+        <input type="number" min="0" class="field-input" id="emiR" placeholder="Interest Rate (% yearly)" style="margin-top:8px;" oninput="calcEMI()" />
+        <input type="number" min="0" class="field-input" id="emiM" placeholder="Months (e.g. 12, 24)" style="margin-top:8px;" oninput="calcEMI()" />
         <div class="result-card" id="emiResBox">Loan details daalein.</div>
       </div>
 
       <div id="tool_sip" class="grid-tool-pane" style="display:none;">
-        <input type="number" class="field-input" id="sipM" placeholder="Monthly SIP (₹)" oninput="calcSIP()" />
-        <input type="number" class="field-input" id="sipR" placeholder="Expected Return (% yearly)" style="margin-top:8px;" oninput="calcSIP()" />
-        <input type="number" class="field-input" id="sipY" placeholder="Years (e.g. 5, 10)" style="margin-top:8px;" oninput="calcSIP()" />
+        <input type="number" min="0" class="field-input" id="sipM" placeholder="Monthly SIP (₹)" oninput="calcSIP()" />
+        <input type="number" min="0" class="field-input" id="sipR" placeholder="Expected Return (% yearly)" style="margin-top:8px;" oninput="calcSIP()" />
+        <input type="number" min="0" class="field-input" id="sipY" placeholder="Years (e.g. 5, 10)" style="margin-top:8px;" oninput="calcSIP()" />
         <div class="result-card" id="sipResBox">SIP details daalein.</div>
       </div>
 
@@ -1636,7 +1641,7 @@
           <option value="m_ft">Meter (m) → Feet (ft)</option>
           <option value="l_ml">Liter (L) → Milliliter (ml)</option>
         </select>
-        <input type="number" class="field-input" id="unitVal" placeholder="Value daalein" style="margin-top:8px;" oninput="calcUnit()" />
+        <input type="number" min="0" class="field-input" id="unitVal" placeholder="Value daalein" style="margin-top:8px;" oninput="calcUnit()" />
         <div class="result-card" id="unitResBox">Result yahan dikhega.</div>
       </div>
 
@@ -1648,7 +1653,7 @@
 
       <div id="tool_pct" class="grid-tool-pane" style="display:none;">
         <input type="number" class="field-input" id="pctBase" placeholder="Total Value" oninput="calcPctTool()" />
-        <input type="number" class="field-input" id="pctPart" placeholder="Percentage % (ya Part)" style="margin-top:8px;" oninput="calcPctTool()" />
+        <input type="number" class="field-input" id="pctPart" placeholder="Percentage %" style="margin-top:8px;" oninput="calcPctTool()" />
         <div class="result-card" id="pctResBox">Value aur % daalein.</div>
       </div>
     </div>
@@ -1664,8 +1669,8 @@
 
       <div class="menu-action-grid">
         <button class="menu-tile highlight-tile" style="grid-column: 1 / -1; background:#f0fdf4; border-color:#86efac; color:#15803d;" onclick="openSalesDashboard()">
-  📊 Bikri &amp; Customer Khata Dashboard
-</button>
+          📊 Bikri &amp; Customer Khata Dashboard
+        </button>
         <button class="menu-tile highlight-tile" onclick="openPosDashboard('emoji')">😊 Emoji Items Grid</button>
         <button class="menu-tile highlight-tile" onclick="openPosDashboard('photo')">📷 Photo Items Grid</button>
         <button class="menu-tile" onclick="undoLastAction()">↩️ Undo Step</button>
@@ -1680,6 +1685,7 @@
       <button class="btn-primary" id="btnInstallPWA" style="display:none; margin-bottom:10px;" onclick="installPWA()">
         📲 Install App on Home Screen
       </button>
+
       <label class="form-label">Soft Light Theme</label>
       <select class="field-select" id="themeSelect" onchange="setTheme(this.value)">
         <option value="default">Classic Oppo White</option>
@@ -1693,6 +1699,7 @@
 
       <label class="form-label">Shop Phone / Address</label>
       <input type="text" class="field-input" id="shopSubInp" placeholder="e.g. Mob: 9876543210 | Bacheli" onchange="saveSettings()" />
+
       <label class="form-label">Shop UPI ID (Exact Bill Amount QR ke liye)</label>
       <input type="text" class="field-input" id="shopUpiInp" placeholder="e.g. khanshop@okaxis ya 9876543210@ybl" onchange="saveSettings()" />
 
@@ -1733,22 +1740,17 @@
           </select>
         </div>
       </div>
-<!--
-      <label class="form-label" style="margin-top:14px;">Customer Khata & Saved History (Tap to Expand)</label>
-      <input type="text" class="field-input" id="savedSearchInp" placeholder="Customer name ya Cash/Baaki search..." oninput="renderSavedBills()" />
-      <div id="savedBillsList" style="margin-top:8px;"></div>
 
-      <button class="btn-danger" onclick="resetAllTrialData()">⚠️ Reset All Trial Data (Clear Storage)</button>
--->
-         <button class="btn-danger" onclick="resetAllTrialData()">🔒 Factory Reset (Clear All Data)</button>
+      <button class="btn-danger" onclick="resetAllTrialData()">🔒 Factory Reset (Clear All Data)</button>
 
       <div class="result-card" style="margin-top:12px; font-size:12.5px;">
-        <b>Help & About:</b> Smart Calc & Visual POS PWA v4.0 Final — XSS-Sanitized, Auto-Session Recovery, Voice-to-Lines Diary, Emoji & Photo POS + 2" Bluetooth Print.
+        <b>Help & About:</b> Smart Calc & Visual POS PWA v4.2 — Verified Math Engine, Zero-Delay Keypad, 72-Hr Offline Watchdog + 2" Bluetooth Print.<br/>
+        <span id="watchdogStatusLabel" style="color:var(--accent-blue);font-weight:700;"></span>
       </div>
     </div>
   </div>
 
-    <!-- MODAL 5: THERMAL & DESKTOP PRINT PREVIEW -->
+  <!-- MODAL 5: THERMAL & DESKTOP PRINT PREVIEW -->
   <div class="modal-backdrop" id="printModal">
     <div class="bottom-sheet">
       <div class="sheet-header">
@@ -1758,15 +1760,13 @@
 
       <div class="receipt-preview" id="receiptBox"></div>
 
-      <!-- UPI QR ON/OFF Switch -->
       <div id="upiToggleBar" style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; margin-bottom:10px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px;">
         <span style="font-size:13px; font-weight:700; color:#1e293b;">📱 Print UPI QR Code</span>
         <input type="checkbox" id="chkIncludeUpi" checked onchange="toggleUpiQrPrint(this.checked)" style="width:20px; height:20px; accent-color:#2563eb; cursor:pointer;" />
       </div>
 
-      <!-- Dynamic Exact-Amount UPI QR Box -->
       <div id="receiptUpiSection" style="display:none; text-align:center; margin-bottom:12px; padding:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px;">
-        <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:6px;" id="upiQrAmountLabel">Scan &amp; Pay: ₹0</div>
+        <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:6px;" id="upiQrAmountLabel">Scan &amp; Pay</div>
         <div id="receiptUpiQrBox" style="display:inline-block; padding:8px; background:#fff; border-radius:10px; border:1px solid #e2e8f0;"></div>
         <div style="font-size:11px; color:#647084; margin-top:4px;" id="upiIdSubLabel"></div>
       </div>
@@ -1791,6 +1791,7 @@
       <button class="btn-primary" onclick="shareViaMobileBluetoothOrDocs()">📤 Send via Bluetooth / Docs / Apps</button>
     </div>
   </div>
+
   <!-- MODAL 8: SCAN QR CODE TO IMPORT BILL / LIST -->
   <div class="modal-backdrop" id="qrImportModal">
     <div class="bottom-sheet" style="text-align:center;">
@@ -1810,7 +1811,123 @@
     </div>
   </div>
 
+  <!-- 72-HOUR OFFLINE WATCHDOG & ANTI-TAMPER GUARD OVERLAY -->
+  <div class="watchdog-overlay" id="watchdogOverlay">
+    <div class="watchdog-card">
+      <div style="font-size:38px;margin-bottom:8px;">⏳</div>
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;" id="wdOverlayTitle">72-Hour Offline Pass Expired</h3>
+      <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px;" id="wdOverlayMsg">
+        Aapka saara data aur bills 100% safe hain. App ko agle 72 ghante ke liye renew karne ke liye bas <b>1 second</b> ke liye Mobile Data ya Wi-Fi ON karke neeche button dabayein.
+      </p>
+      <button class="btn-primary" onclick="verifyOnlineNow()">🔄 Check Internet &amp; Renew 72 Hrs</button>
+    </div>
+  </div>
+</div>
+
 <script>
+  // ==================== 72-HOUR OFFLINE WATCHDOG & ANTI-TAMPER GUARD ====================
+  const WD_OFFLINE_LIMIT_MS = 72 * 60 * 60 * 1000; // 72 Hours
+  const WD_SALT = "QH_POS_V4_GUARD_9921";
+
+  function computeWdSignature(syncTs, maxTs) {
+    const raw = `${WD_SALT}|${syncTs}|${maxTs}`;
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function refreshWatchdogOnline() {
+    const now = Date.now();
+    const prevMax = Number(localStorage.getItem("sc_wd_max") || 0);
+    const safeNow = Math.max(now, prevMax);
+    localStorage.setItem("sc_wd_sync", String(safeNow));
+    localStorage.setItem("sc_wd_max", String(safeNow));
+    localStorage.setItem("sc_wd_sig", computeWdSignature(safeNow, safeNow));
+    document.getElementById("watchdogOverlay").classList.remove("show");
+    updateWatchdogLabel();
+  }
+
+  function checkOfflineWatchdog() {
+    const now = Date.now();
+
+    // Even 1 second of internet connection immediately renews the 72-hour pass
+    if (navigator.onLine) {
+      refreshWatchdogOnline();
+      return true;
+    }
+
+    const syncTs = Number(localStorage.getItem("sc_wd_sync") || 0);
+    const maxTs = Number(localStorage.getItem("sc_wd_max") || 0);
+    const savedSig = localStorage.getItem("sc_wd_sig") || "";
+
+    // First-time offline launch initialization
+    if (!syncTs && !maxTs && !savedSig) {
+      localStorage.setItem("sc_wd_sync", String(now));
+      localStorage.setItem("sc_wd_max", String(now));
+      localStorage.setItem("sc_wd_sig", computeWdSignature(now, now));
+      updateWatchdogLabel();
+      return true;
+    }
+
+    // Anti-tamper: detect manual localStorage editing or backward device clock tampering (> 5 mins)
+    if (savedSig !== computeWdSignature(syncTs, maxTs)) {
+      document.getElementById("wdOverlayTitle").textContent = "Security Verification Needed";
+      document.getElementById("wdOverlayMsg").innerHTML = "App security state refresh karne ke liye <b>1 second</b> ke liye Internet ON karke Renew button dabayein. Aapka saara data safe hai.";
+      document.getElementById("watchdogOverlay").classList.add("show");
+      return false;
+    }
+
+    if (now + 300000 < maxTs) {
+      document.getElementById("wdOverlayTitle").textContent = "Device Date/Time Changed";
+      document.getElementById("wdOverlayMsg").innerHTML = "Mobile ki tarikh/samay peeche kiya gaya hai. Sahi time set karein ya <b>1 second</b> ke liye Internet ON karke Renew dabayein.";
+      document.getElementById("watchdogOverlay").classList.add("show");
+      return false;
+    }
+
+    // Advance monotonic timestamp
+    const newMax = Math.max(maxTs, now);
+    localStorage.setItem("sc_wd_max", String(newMax));
+    localStorage.setItem("sc_wd_sig", computeWdSignature(syncTs, newMax));
+
+    // Check if 72 hours have passed since last online sync
+    if (now - syncTs > WD_OFFLINE_LIMIT_MS) {
+      document.getElementById("wdOverlayTitle").textContent = "72-Hour Offline Pass Expired";
+      document.getElementById("wdOverlayMsg").innerHTML = "Aapka saara data aur bills 100% safe hain. App ko agle 72 ghante ke liye renew karne ke liye bas <b>1 second</b> ke liye Mobile Data ya Wi-Fi ON karke neeche button dabayein.";
+      document.getElementById("watchdogOverlay").classList.add("show");
+      return false;
+    }
+
+    updateWatchdogLabel();
+    return true;
+  }
+
+  function verifyOnlineNow() {
+    if (navigator.onLine) {
+      refreshWatchdogOnline();
+      alert("Connected! Agle 72 ghante ke liye offline pass renew ho gaya hai.");
+    } else {
+      alert("Abhi internet band hai. Kripya 1 second ke liye Mobile Data ya Wi-Fi ON karein.");
+    }
+  }
+
+  function updateWatchdogLabel() {
+    const el = document.getElementById("watchdogStatusLabel");
+    if (!el) return;
+    const syncTs = Number(localStorage.getItem("sc_wd_sync") || Date.now());
+    const remMs = Math.max(0, WD_OFFLINE_LIMIT_MS - (Date.now() - syncTs));
+    const remHrs = Math.ceil(remMs / (1000 * 60 * 60));
+    el.textContent = navigator.onLine
+      ? "🟢 Online Synced (72h Offline Pass Active)"
+      : `🟡 Offline Mode (${remHrs} hrs remaining)`;
+  }
+
+  window.addEventListener("online", refreshWatchdogOnline);
+  window.addEventListener("offline", checkOfflineWatchdog);
+  setInterval(checkOfflineWatchdog, 30000);
+
   // ==================== XSS SANITIZATION & SECURITY HELPERS ====================
   function escapeHTML(str) {
     if (str === null || str === undefined) return "";
@@ -1834,14 +1951,13 @@
   // ==================== CORE CALCULATOR STATE ====================
   let currentWorkspace = "calc";
   let rawExpression = "";
+  let justEvaluated = false;
   let undoStack = [];
   let itemMetaList = [];
   let isListMode = false;
   let isKeypadHidden = false;
   let isSciMode = false;
-  let activePhotoIndex = null;
   let expandedCustomerKey = null;
-  let btChar = null;
   let deferredPrompt = null;
   let adjustments = { lastBal: 0, jamaAmt: 0, discVal: 0, discType: "pct", taxPct: 0 };
 
@@ -1871,16 +1987,15 @@
 
   // Persistent Storage
   const defaultDict = { "Cheeni": 45, "Chai Patti": 120, "Chawal": 55, "Atta": 40, "Tel": 140, "Sabun": 30 };
-  let settings = JSON.parse(localStorage.getItem("sc_settings") || '{"shopName":"","shopSub":"","paperCols":"30","desktopPaper":"58mm","printFormat":"auto","printLang":"english_auto","theme":"default","fontScale":1}');
+  let settings = JSON.parse(localStorage.getItem("sc_settings") || '{"shopName":"","shopSub":"","upiId":"","paperCols":"30","desktopPaper":"58mm","printFormat":"auto","printLang":"english_auto","theme":"default","fontScale":1}');
   let savedBills = JSON.parse(localStorage.getItem("sc_saved_bills") || "[]");
   let itemDictionary = JSON.parse(localStorage.getItem("sc_item_dict") || JSON.stringify(defaultDict));
 
-  setTheme(settings.theme, false);
-  document.getElementById("adminPinInp").value = settings.adminPin || "";
+  setTheme(settings.theme || "default", false);
   document.documentElement.style.setProperty("--calc-font-scale", settings.fontScale || 1);
   document.getElementById("shopNameInp").value = settings.shopName || "";
   document.getElementById("shopSubInp").value = settings.shopSub || "";
-    document.getElementById("shopUpiInp").value = settings.upiId || "";
+  document.getElementById("shopUpiInp").value = settings.upiId || "";
   document.getElementById("paperSizeSel").value = settings.paperCols || "30";
   document.getElementById("desktopPaperSel").value = settings.desktopPaper || "58mm";
   document.getElementById("printFormatSel").value = settings.printFormat || "auto";
@@ -1940,7 +2055,6 @@
     } catch {}
   }
 
-  // Prevent accidental hardware Back button on Android from losing unsaved work
   window.history.pushState({ appGuard: true }, "");
   window.addEventListener("popstate", () => {
     persistLiveSession();
@@ -1948,7 +2062,7 @@
   });
   window.addEventListener("beforeunload", persistLiveSession);
 
-  let salesFilterMode = "all"; // "all" | "today" | "Cash" | "Baaki"
+  let salesFilterMode = "all";
 
   function switchWorkspace(target, shouldSave = true) {
     currentWorkspace = target;
@@ -1971,7 +2085,6 @@
     btnEl.classList.add("active");
     renderSavedBills();
   }
-
 
   function openPosDashboard(styleMode) {
     posGridStyle = styleMode;
@@ -2081,60 +2194,17 @@
     persistLiveSession();
     renderSavedDiaryNotes();
   }
-  // 1. Insert '@' at cursor without closing mobile keyboard
+
   function insertDiaryAtSymbol(token) {
     const ta = document.getElementById("diaryTextArea");
     if (!ta) return;
     const start = ta.selectionStart ?? ta.value.length;
     const end = ta.selectionEnd ?? ta.value.length;
-    const before = ta.value.slice(0, start);
-    const after = ta.value.slice(end);
-
-    ta.value = before + token + after;
+    ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
     const newPos = start + token.length;
     ta.focus();
     ta.setSelectionRange(newPos, newPos);
-    if (typeof saveCurrentDiaryDraft === "function") saveCurrentDiaryDraft();
-  }
-
-  // 2. Smart Diary Line Parser: Multiplies ONLY the number attached directly before '@' (with optional unit like pkt/kg)
-  function parseDiaryLineItem(rawLine) {
-    let line = String(rawLine || "").trim();
-    if (!line) return null;
-
-    let qty = 1;
-    let price = 0;
-    let itemName = line;
-
-    // Case A: Number (+ optional unit letters) attached directly before '@price' after start or space
-    // Matches: "5pkt@50" -> qty=5, price=50 | "1@50" -> qty=1, price=50
-    const attachedMatch = line.match(/(?:^|\s)(\d+(?:\.\d+)?)[a-zA-Z]*@(\d+(?:\.\d+)?)(?:\s|$)/);
-
-    if (attachedMatch) {
-      qty = parseFloat(attachedMatch[1]) || 1;
-      price = parseFloat(attachedMatch[2]) || 0;
-      // Remove only "@price" from display name so "Shakkar 1kg me 5pkt" stays clean
-      itemName = line.replace(/@\d+(?:\.\d+)?/, "").trim();
-    } else {
-      // Case B: Space before '@price' (e.g., "Shakkar 1kg @50" or "Shakkar 1kg 5 @50") -> qty stays 1
-      const standaloneMatch = line.match(/(?:^|\s)@(\d+(?:\.\d+)?)(?:\s|$)/);
-      if (standaloneMatch) {
-        qty = 1;
-        price = parseFloat(standaloneMatch[1]) || 0;
-        itemName = line.replace(/(?:^|\s)@\d+(?:\.\d+)?/, "").trim();
-      } else if (typeof itemDictionary === "object") {
-        // Fallback: Check if item price exists in saved Master Items dictionary
-        const foundKey = Object.keys(itemDictionary).find(k => k.toLowerCase() === line.toLowerCase());
-        if (foundKey) price = Number(itemDictionary[foundKey]) || 0;
-      }
-    }
-
-    return {
-      name: itemName || line,
-      qty: qty,
-      price: price,
-      lineTotal: +(qty * price).toFixed(2)
-    };
+    persistLiveSession();
   }
 
   function convertDiaryToBilling() {
@@ -2145,25 +2215,19 @@
     const convertedItems = [];
 
     lines.forEach((line, idx) => {
-      // Remove serial number like "1. " or "2) "
       let cleanLine = line.replace(/^\d+[\.\)\-]\s*/, "").trim();
 
       let qty = 1;
       let price = 0;
       let parsedUnit = "";
 
-      // Case A: Number (+ optional unit) directly attached before '@price' after start or space
-      // Examples: "Shakkar 1kg me 5pkt@50" -> qty=5, price=50 | "Shakkar 1@50" -> qty=1, price=50
       const attachedMatch = cleanLine.match(/(?:^|\s)(\d+(?:\.\d+)?)([a-zA-Z]*)@(\d+(?:\.\d+)?)(?:\s|$)/);
-
-      // Case B: Space before '@price' (e.g., "Shakkar 1kg @50" or "Shakkar 1kg 5 @50") -> qty=1, price=50
       const standaloneMatch = !attachedMatch ? cleanLine.match(/(?:^|\s)@(\d+(?:\.\d+)?)(?:\s|$)/) : null;
 
       if (attachedMatch) {
         qty = parseFloat(attachedMatch[1]) || 1;
         parsedUnit = (attachedMatch[2] || "").trim();
         price = parseFloat(attachedMatch[3]) || 0;
-        // Remove only "@price" so "Shakkar 1kg me 5pkt" stays intact in item name
         cleanLine = cleanLine.replace(/@\d+(?:\.\d+)?/, "").trim();
       } else if (standaloneMatch) {
         qty = 1;
@@ -2195,15 +2259,12 @@
     persistLiveSession();
   }
 
-
-  // Smart Voice Input: Automatically breaks spoken words into separate vertical lines
   function formatSpokenWordsToLines(spokenText) {
     const words = spokenText.trim().split(/\s+/).filter(Boolean);
     const lines = [];
     for (let i = 0; i < words.length; i++) {
       const curr = words[i];
       const next = words[i + 1] || "";
-      // Keep quantity/unit/price attached to the item word (e.g. "aalu 5kg" stays on one line)
       if (/^(\d+(?:\.\d+)?(?:kg|gm|g|ltr|l|ml|pkt|pcs|box)?|@\d+)$/i.test(next) && lines.length > 0) {
         lines[lines.length - 1] += " " + next;
         i++;
@@ -2249,11 +2310,11 @@
     alert("List Copy ho gayi!");
   }
 
-  // ==================== MASTER ITEM CRUD (MUTUAL EXCLUSIVE EMOJI vs PHOTO) ====================
+  // ==================== MASTER ITEM CRUD ====================
   function generateNextItemCode() {
     let maxNum = 100;
     masterItems.forEach(it => {
-      const n = parseInt(it.code);
+      const n = parseInt(it.code, 10);
       if (!isNaN(n) && n > maxNum) maxNum = n;
     });
     return String(maxNum + 1);
@@ -2302,7 +2363,6 @@
 
   function pickEmoji(em) {
     document.getElementById("fItemEmoji").value = em;
-    // If picking an emoji, clear photo so both don't mix
     tempFormPhoto = "";
     updateFormPhotoPreview();
   }
@@ -2319,7 +2379,6 @@
         canvas.height = 120;
         canvas.getContext("2d").drawImage(img, 0, 0, 120, 120);
         tempFormPhoto = canvas.toDataURL("image/jpeg", 0.75);
-        // Automatically clear default 📦 emoji when a camera photo is captured
         document.getElementById("fItemEmoji").value = "";
         updateFormPhotoPreview();
       };
@@ -2353,7 +2412,7 @@
     const code = sanitizePlainText(document.getElementById("fItemCode").value.trim(), 30) || generateNextItemCode();
     const category = sanitizePlainText(document.getElementById("fItemCat").value.trim(), 30) || "General";
     const name = sanitizePlainText(document.getElementById("fItemName").value.trim(), 50);
-    const price = parseFloat(document.getElementById("fItemPrice").value) || 0;
+    const price = Math.max(0, parseFloat(document.getElementById("fItemPrice").value) || 0);
     const unit = sanitizePlainText(document.getElementById("fItemUnit").value, 10) || "pcs";
     const safePhoto = isSafeDataImage(tempFormPhoto) ? tempFormPhoto : "";
     const emoji = safePhoto ? "" : (sanitizePlainText(document.getElementById("fItemEmoji").value.trim(), 8) || "📦");
@@ -2370,7 +2429,7 @@
     }
 
     if (linkCartIdxStr !== "") {
-      const cIdx = parseInt(linkCartIdxStr);
+      const cIdx = parseInt(linkCartIdxStr, 10);
       if (posCart[cIdx]) {
         posCart[cIdx].itemId = savedId;
         posCart[cIdx].name = name;
@@ -2406,7 +2465,7 @@
     openItemFormModal(id);
   }
 
-  // ==================== RENDER POS CATEGORIES & STRICT EMOJI vs PHOTO GRID ====================
+  // ==================== RENDER POS CATEGORIES & GRID ====================
   function renderPosCategories() {
     const baseItems = posGridStyle === "photo"
       ? masterItems.filter(i => isSafeDataImage(i.photo))
@@ -2565,7 +2624,7 @@
   }
 
   // ==================== POS BILLING CART ====================
-    let lastTouchedCartItemId = null;
+  let lastTouchedCartItemId = null;
 
   function addItemToPosCart(itemId) {
     const it = masterItems.find(x => x.id === itemId);
@@ -2616,7 +2675,7 @@
       totalQty += Number(c.qty);
       const isZero = !c.price || c.price <= 0;
 
-            return `
+      return `
         <div class="bill-line-row" data-cart-item-id="${Number(c.itemId)}">
           <div style="flex:1;min-width:0;">
             <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(c.name)}</div>
@@ -2649,17 +2708,17 @@
     }
   }
 
-
   function savePosBill() {
     if (posCart.length === 0) return alert("Pehle koi item select karein.");
     rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
-    itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})`, img: "" }));
+    itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})` }));
+    justEvaluated = false;
     updateAllViews();
     document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
     openModal("saveModal");
   }
 
-  // ==================== CALCULATOR LOGIC (XSS & MATH SANITIZED) ====================
+  // ==================== VERIFIED CORE CALCULATOR LOGIC & ZERO-DELAY KEYPAD ====================
   function parseTerms(exp) {
     if (!exp) return [];
     const tokens = exp.match(/[+\-]?[^+\-]+/g) || [];
@@ -2670,10 +2729,10 @@
         op = tok[0];
         numStr = tok.slice(1);
       }
-      const meta = itemMetaList[idx] || { name: "", img: "" };
+      const meta = itemMetaList[idx] || { name: "" };
       const isCompound = numStr.includes("×") || numStr.includes("÷");
       const lineValue = isCompound ? evaluateBaseMath(numStr) : null;
-      return { op, numStr, isCompound, lineValue, name: meta.name, img: meta.img };
+      return { op, numStr, isCompound, lineValue, name: meta.name };
     });
   }
 
@@ -2692,59 +2751,144 @@
     rawExpression = prev.rawExpression;
     itemMetaList = prev.itemMetaList;
     adjustments = prev.adjustments;
+    justEvaluated = false;
     updateAllViews();
     closeModal("menuModal");
   }
 
-  document.querySelectorAll("[data-val]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      pushUndo();
-      const val = btn.getAttribute("data-val");
-      const ops = ["+", "-", "×", "÷", "%", "^"];
-      const last = rawExpression.slice(-1);
-      if (ops.includes(val) && ops.includes(last)) {
-        rawExpression = rawExpression.slice(0, -1) + val;
-      } else {
-        rawExpression = (rawExpression === "0" && !isNaN(val)) ? val : rawExpression + val;
-      }
-      updateAllViews();
-    });
-  });
+  function handleCalcTokenInput(val) {
+    pushUndo();
+    const binaryOps = ["+", "-", "×", "÷", "%", "^"];
+    const isDigitOrDot = /^[0-9.]$/.test(val) || val === "00";
+    const isFuncOrOpen = /^(sin\(|cos\(|tan\(|log\(|ln\(|√\(|\()$/.test(val);
 
-  document.querySelectorAll("[data-act]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const act = btn.getAttribute("data-act");
-      if (act === "clear") {
-        pushUndo();
+    // Post-'=' behavior: typing a digit/decimal/function starts a fresh calculation; operator continues with result
+    if (justEvaluated) {
+      if (isDigitOrDot || isFuncOrOpen) {
         rawExpression = "";
         itemMetaList = [];
-        document.getElementById("topCustInput").value = "";
+      }
+      justEvaluated = false;
+    }
+
+    // Extract active number segment after the last operator
+    const parts = rawExpression.split(/([+\-×÷*/%^()])/);
+    const lastNum = parts[parts.length - 1] || "";
+
+    // 1. Block multiple decimals in the same number (fixes 2.3.4 / 0.0.0)
+    if (val === ".") {
+      if (lastNum.includes(".")) return;
+      rawExpression += (lastNum === "" ? "0." : ".");
+      updateAllViews();
+      return;
+    }
+
+    // 2. Block leading multiple zeros (fixes 0+00000 -> stays 0+0; typing 1-9 replaces leading 0)
+    if (val === "0" || val === "00") {
+      if (lastNum === "0") return;
+      if (lastNum === "" && val === "00") {
+        rawExpression += "0";
+        updateAllViews();
+        return;
+      }
+      rawExpression += val;
+      updateAllViews();
+      return;
+    }
+
+    if (/^[1-9]$/.test(val)) {
+      if (lastNum === "0") {
+        parts[parts.length - 1] = val;
+        rawExpression = parts.join("");
+        updateAllViews();
+        return;
+      }
+      rawExpression += val;
+      updateAllViews();
+      return;
+    }
+
+    // 3. Operator handling
+    if (binaryOps.includes(val)) {
+      if (rawExpression === "" && val !== "-") return;
+      const lastChar = rawExpression.slice(-1);
+      if (binaryOps.includes(lastChar)) {
+        rawExpression = rawExpression.slice(0, -1) + val;
+      } else {
+        rawExpression += val;
+      }
+      updateAllViews();
+      return;
+    }
+
+    rawExpression += val;
+    updateAllViews();
+  }
+
+  function handleCalcAction(act) {
+    if (act === "clear") {
+      pushUndo();
+      rawExpression = "";
+      itemMetaList = [];
+      justEvaluated = false;
+      document.getElementById("topCustInput").value = "";
+      resetAdjustments(false);
+      updateAllViews();
+    } else if (act === "back") {
+      pushUndo();
+      justEvaluated = false;
+      rawExpression = rawExpression.slice(0, -1);
+      updateAllViews();
+    } else if (act === "equals") {
+      const res = computeFinalTotal();
+      if (res.error) {
+        updateAllViews();
+        return;
+      }
+      if (res.final !== null) {
+        pushUndo();
+        rawExpression = String(res.final);
+        itemMetaList = [];
+        justEvaluated = true;
         resetAdjustments(false);
         updateAllViews();
-      } else if (act === "back") {
-        pushUndo();
-        rawExpression = rawExpression.slice(0, -1);
-        updateAllViews();
-      } else if (act === "equals") {
-        const res = computeFinalTotal();
-        if (res.final !== null) {
-          pushUndo();
-          rawExpression = String(res.final);
-          itemMetaList = [];
-          resetAdjustments(false);
-          updateAllViews();
-        }
       }
-    });
-  });
+    }
+  }
 
-  function evaluateBaseMath(exp) {
-    if (!exp) return 0;
+  // Zero-Delay Pointer Binding (Eliminates 300ms tap delay & rapid-tap drops on mobile)
+  function bindZeroDelayButtons(selector, callback) {
+    document.querySelectorAll(selector).forEach(btn => {
+      let handledByPointer = false;
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        handledByPointer = true;
+        btn.classList.add("pressed");
+        setTimeout(() => btn.classList.remove("pressed"), 90);
+        callback(btn);
+      });
+      btn.addEventListener("click", (e) => {
+        if (handledByPointer) {
+          handledByPointer = false;
+          return;
+        }
+        callback(btn);
+      });
+    });
+  }
+
+  bindZeroDelayButtons("[data-val]", (btn) => handleCalcTokenInput(btn.getAttribute("data-val")));
+  bindZeroDelayButtons("[data-act]", (btn) => handleCalcAction(btn.getAttribute("data-act")));
+
+  function evaluateMathDetailed(exp) {
+    if (!exp) return { value: 0, error: null };
     try {
       let s = String(exp)
         .replace(/×/g, "*")
         .replace(/÷/g, "/")
-        .replace(/(\d+(\.\d+)?)%/g, "($1/100)")
+        .replace(/−/g, "-")
+        .replace(/(\d+(?:\.\d+)?)%/g, "($1/100)")
         .replace(/√\(/g, "Math.sqrt(")
         .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
         .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
@@ -2756,26 +2900,50 @@
       const open = (s.match(/\(/g) || []).length;
       const close = (s.match(/\)/g) || []).length;
       if (open > close) s += ")".repeat(open - close);
-      s = s.replace(/[\+\-\*\/\.]+$/, "");
-      if (!s) return 0;
+      s = s.replace(/[\+\-\*\/\.]+$/, "").trim();
+      if (!s) return { value: 0, error: null };
 
-      // Strict XSS whitelist check: allow ONLY numbers, math operators, parentheses, and Math.* tokens
+      // Strict XSS whitelist check
       const strippedCheck = s.replace(/Math\.(sqrt|sin|cos|tan|log10|log|PI)/g, "");
-      if (/[^0-9+\-*/().\s]/.test(strippedCheck)) return 0;
+      if (/[^0-9+\-*/().\s]/.test(strippedCheck)) {
+        return { value: 0, error: "Invalid Expression" };
+      }
+
+      // Explicit Divide by Zero detection (/0, /0.0, /000)
+      if (/\/0+(?:\.0+)?(?![0-9.])/.test(s)) {
+        return { value: null, error: "Can't divide by 0" };
+      }
 
       const val = Function('"use strict";return (' + s + ')')();
-      return (typeof val === "number" && isFinite(val)) ? Number(val.toFixed(4)) : 0;
+      if (typeof val !== "number" || Number.isNaN(val) || !Number.isFinite(val)) {
+        return { value: null, error: "Can't divide by 0" };
+      }
+
+      // Fix JS floating-point precision (e.g. 0.1+0.2 = 0.3) & eliminate -0
+      let fixed = Number(val.toFixed(10));
+      if (Object.is(fixed, -0) || fixed === 0) fixed = 0;
+      return { value: fixed, error: null };
     } catch {
-      return 0;
+      return { value: 0, error: null };
     }
   }
 
+  function evaluateBaseMath(exp) {
+    const res = evaluateMathDetailed(exp);
+    return res.error ? 0 : res.value;
+  }
+
   function computeFinalTotal() {
-    const subTotal = evaluateBaseMath(rawExpression);
     if (!rawExpression) {
-      return { subTotal: 0, discAmt: 0, taxAmt: 0, lastBal: adjustments.lastBal || 0, jamaAmt: adjustments.jamaAmt || 0, final: null };
+      return { subTotal: 0, discAmt: 0, taxAmt: 0, lastBal: adjustments.lastBal || 0, jamaAmt: adjustments.jamaAmt || 0, final: null, error: null };
     }
 
+    const baseRes = evaluateMathDetailed(rawExpression);
+    if (baseRes.error) {
+      return { subTotal: 0, discAmt: 0, taxAmt: 0, lastBal: 0, jamaAmt: 0, final: null, error: baseRes.error };
+    }
+
+    const subTotal = baseRes.value;
     let discAmt = 0;
     if (adjustments.discVal > 0) {
       discAmt = adjustments.discType === "pct" ? (subTotal * adjustments.discVal) / 100 : adjustments.discVal;
@@ -2783,14 +2951,17 @@
     const afterDisc = Math.max(0, subTotal - discAmt);
     const taxAmt = adjustments.taxPct > 0 ? (afterDisc * adjustments.taxPct) / 100 : 0;
     const netTotal = afterDisc + taxAmt + (adjustments.lastBal || 0) - (adjustments.jamaAmt || 0);
-    const final = Number(netTotal.toFixed(2));
+    let final = Number(netTotal.toFixed(6));
+    if (Object.is(final, -0) || final === 0) final = 0;
+
     return {
       subTotal,
       discAmt,
       taxAmt,
       lastBal: adjustments.lastBal || 0,
       jamaAmt: adjustments.jamaAmt || 0,
-      final
+      final,
+      error: null
     };
   }
 
@@ -2807,8 +2978,17 @@
     if (totals.jamaAmt) adjParts.push(`Jama: -₹${totals.jamaAmt}`);
     adjSummary.textContent = adjParts.join(" | ");
 
-    resLine.textContent = totals.final !== null ? "= " + totals.final : "";
-    document.getElementById("listTotalDisplay").textContent = "₹" + (totals.final !== null ? totals.final : 0);
+    if (totals.error) {
+      resLine.classList.add("err-msg");
+      resLine.textContent = totals.error;
+    } else {
+      resLine.classList.remove("err-msg");
+      resLine.textContent = totals.final !== null ? "= " + totals.final : "";
+    }
+
+    document.getElementById("listTotalDisplay").textContent = totals.error
+      ? totals.error
+      : ("₹" + (totals.final !== null ? totals.final : 0));
 
     const expWrap = document.getElementById("expScrollWrap");
     expWrap.scrollLeft = expWrap.scrollWidth;
@@ -2842,6 +3022,7 @@
     document.getElementById("btnSciMode").classList.toggle("active", isSciMode);
   });
 
+  // Clean Vertical List View (Photo icon removed as requested)
   function renderVerticalList() {
     const container = document.getElementById("verticalItemsContainer");
     const terms = parseTerms(rawExpression);
@@ -2854,9 +3035,6 @@
       const isLast = idx === terms.length - 1;
       const prefix = (idx === 0 && t.op === "+" && t.isCompound) ? "" : t.op;
       const subBadge = t.isCompound ? `<span class="v-sub-badge">= ₹${escapeHTML(t.lineValue)}</span>` : "";
-      const imgTag = isSafeDataImage(t.img)
-        ? `<img src="${escapeHTML(t.img)}" alt="item" />`
-        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`;
 
       return `
         <div class="v-item-row">
@@ -2866,7 +3044,6 @@
             onfocus="showSuggestions(this.value, ${idx})"
             oninput="onItemNameChange(${idx}, this.value)"
             onkeydown="handleItemKeyNav(event, ${idx})" />
-          <button class="v-cam-btn" onclick="triggerItemPhoto(${idx})" title="Photo Icon">${imgTag}</button>
         </div>
       `;
     }).join("");
@@ -2883,7 +3060,7 @@
 
   function onItemNameChange(idx, val) {
     const cleanVal = sanitizePlainText(val, 50);
-    if (!itemMetaList[idx]) itemMetaList[idx] = { name: "", img: "" };
+    if (!itemMetaList[idx]) itemMetaList[idx] = { name: "" };
     itemMetaList[idx].name = cleanVal;
     showSuggestions(cleanVal, idx);
     const terms = parseTerms(rawExpression);
@@ -2917,7 +3094,7 @@
   }
 
   function applySuggestion(idx, name, price) {
-    if (!itemMetaList[idx]) itemMetaList[idx] = { name: "", img: "" };
+    if (!itemMetaList[idx]) itemMetaList[idx] = { name: "" };
     itemMetaList[idx].name = name;
     const terms = parseTerms(rawExpression);
     if (terms[idx] && (!terms[idx].numStr || terms[idx].numStr === "0")) {
@@ -2987,33 +3164,6 @@
     persistLiveSession();
   }
 
-  function triggerItemPhoto(idx) {
-    activePhotoIndex = idx;
-    document.getElementById("itemPhotoPicker").click();
-  }
-
-  document.getElementById("itemPhotoPicker").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file || activePhotoIndex === null) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 64;
-        canvas.height = 64;
-        canvas.getContext("2d").drawImage(img, 0, 0, 64, 64);
-        if (!itemMetaList[activePhotoIndex]) itemMetaList[activePhotoIndex] = { name: "", img: "" };
-        itemMetaList[activePhotoIndex].img = canvas.toDataURL("image/jpeg", 0.7);
-        renderVerticalList();
-        persistLiveSession();
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  });
-
   document.getElementById("btnVoice").addEventListener("click", () => {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) return alert("Aapke browser mein Voice Input supported nahi hai.");
@@ -3029,7 +3179,7 @@
         .replace(/into|multiply|guna/g, "×")
         .replace(/divide|bhag/g, "÷")
         .replace(/[^0-9+\-×÷.]/g, "");
-      if (spoken) { pushUndo(); rawExpression += spoken; updateAllViews(); }
+      if (spoken) { pushUndo(); rawExpression += spoken; justEvaluated = false; updateAllViews(); }
     };
     rec.onend = () => btn.classList.remove("mic-listening");
     rec.start();
@@ -3045,11 +3195,11 @@
   });
 
   function applyAdjustments() {
-    adjustments.lastBal = parseFloat(document.getElementById("inpLastBal").value) || 0;
-    adjustments.jamaAmt = parseFloat(document.getElementById("inpJamaAmt").value) || 0;
-    adjustments.discVal = parseFloat(document.getElementById("inpDiscVal").value) || 0;
+    adjustments.lastBal = Math.max(0, parseFloat(document.getElementById("inpLastBal").value) || 0);
+    adjustments.jamaAmt = Math.max(0, parseFloat(document.getElementById("inpJamaAmt").value) || 0);
+    adjustments.discVal = Math.max(0, parseFloat(document.getElementById("inpDiscVal").value) || 0);
     adjustments.discType = document.getElementById("inpDiscType").value;
-    adjustments.taxPct = parseFloat(document.getElementById("inpTaxPct").value) || 0;
+    adjustments.taxPct = Math.max(0, parseFloat(document.getElementById("inpTaxPct").value) || 0);
     updateAllViews();
     closeModal("adjModal");
   }
@@ -3068,12 +3218,14 @@
   });
 
   function saveCurrentBill() {
+    const totals = computeFinalTotal();
+    if (totals.error) return alert("Pehle invalid calculation theek karein.");
+
     const rawName = sanitizePlainText(document.getElementById("inpCustName").value.trim(), 50) || "Walk-in Customer";
     const existingExact = getUniqueCustomerNames().find(n => n.toLowerCase() === rawName.toLowerCase());
     const custName = existingExact || rawName;
     document.getElementById("topCustInput").value = custName;
     const payTag = document.getElementById("inpPayTag").value === "Baaki" ? "Baaki" : "Cash";
-    const totals = computeFinalTotal();
     const terms = parseTerms(rawExpression);
 
     savedBills.unshift({
@@ -3094,7 +3246,7 @@
   }
 
   document.getElementById("btnThreeDot").addEventListener("click", () => {
-    renderSavedBills();
+    updateWatchdogLabel();
     openModal("menuModal");
   });
 
@@ -3108,7 +3260,6 @@
     const box = document.getElementById("savedBillsList");
     const todayDateStr = new Date().toLocaleDateString("en-IN");
 
-    // Calculate Aaj Ki Bikri, Total Cash & Total Baaki
     let todayTotal = 0, todayBillsCount = 0, totalCash = 0, totalBaaki = 0;
     savedBills.forEach(b => {
       const amt = Number(b.total || 0);
@@ -3128,7 +3279,6 @@
       document.getElementById("kpiBaakiAmt").textContent = "₹" + totalBaaki.toFixed(0);
     }
 
-    // Filter bills by selected tab (All / Today / Cash / Baaki)
     const filteredBills = savedBills.filter(b => {
       if (salesFilterMode === "today" && !String(b.date || "").startsWith(todayDateStr)) return false;
       if (salesFilterMode === "Cash" && b.payTag !== "Cash") return false;
@@ -3136,7 +3286,6 @@
       return true;
     });
 
-    // Group by Customer Name
     const groupsMap = new Map();
     filteredBills.forEach(b => {
       const key = (b.custName || "Walk-in Customer").trim().toLowerCase();
@@ -3215,8 +3364,8 @@
     itemMetaList = bill.itemMetaList || [];
     adjustments = bill.adjustments || { lastBal: 0, jamaAmt: 0, discVal: 0, discType: "pct", taxPct: 0 };
     document.getElementById("topCustInput").value = bill.custName || "";
+    justEvaluated = false;
     updateAllViews();
-    closeModal("menuModal");
   }
 
   function resetAllTrialData() {
@@ -3236,14 +3385,13 @@
   }
 
   function saveSettings() {
-    settings.adminPin = sanitizePlainText(document.getElementById("adminPinInp").value.trim(), 4);
     settings.shopName = sanitizePlainText(document.getElementById("shopNameInp").value.trim(), 60);
     settings.shopSub = sanitizePlainText(document.getElementById("shopSubInp").value.trim(), 80);
     settings.paperCols = document.getElementById("paperSizeSel").value;
     settings.desktopPaper = document.getElementById("desktopPaperSel").value;
     settings.printFormat = document.getElementById("printFormatSel").value;
     settings.printLang = document.getElementById("printLangSel").value;
-      settings.upiId = sanitizePlainText(document.getElementById("shopUpiInp").value.trim(), 60);
+    settings.upiId = sanitizePlainText(document.getElementById("shopUpiInp").value.trim(), 60);
     localStorage.setItem("sc_settings", JSON.stringify(settings));
   }
 
@@ -3268,7 +3416,6 @@
     a.click();
   }
 
-    // Upgraded Import: Supports both Full .JSON Backup AND Google Sheet .CSV Items
   function importBackup(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -3295,7 +3442,7 @@
             const code = sanitizePlainText(getCol("code"), 30) || generateNextItemCode();
             const category = sanitizePlainText(getCol("category"), 30) || "General";
             const emoji = sanitizePlainText(getCol("emoji"), 8) || "📦";
-            const price = parseFloat(getCol("price")) || 0;
+            const price = Math.max(0, parseFloat(getCol("price")) || 0);
             const unit = sanitizePlainText(getCol("unit"), 10) || "pcs";
 
             masterItems.unshift({ id: Date.now() + i, code, category, name, emoji, photo: "", price, unit });
@@ -3351,6 +3498,7 @@
     reader.readAsText(file);
     e.target.value = "";
   }
+
   // ==================== SCAN QR CODE & AUTO-PASTE INTO APP ====================
   let qrScanStream = null;
   let qrScanTimer = null;
@@ -3406,9 +3554,7 @@
     closeModal("qrImportModal");
   }
 
-  // Paste scanned QR text directly into Create List (Diary) & ask to convert to Billing
   function applyScannedQrToApp(rawQrText) {
-    // Clean receipt header/footer lines if it came from a printed bill QR
     const cleanLines = rawQrText
       .split(/\r?\n/)
       .map(l => l.trim())
@@ -3417,25 +3563,23 @@
     const finalText = sanitizePlainText(cleanLines.join("\n"), 4000);
     if (!finalText) return alert("QR Code khali tha.");
 
-    // Open POS -> Create List (Diary) and paste the items
-    if (typeof openPosDashboard === "function") openPosDashboard("emoji");
-    if (typeof switchPosMainTab === "function") switchPosMainTab("diary");
+    openPosDashboard("emoji");
+    switchPosMainTab("diary");
 
     const diaryBox = document.getElementById("diaryTextArea");
     if (diaryBox) {
       diaryBox.value = diaryBox.value.trim()
         ? diaryBox.value.trim() + "\n" + finalText
         : finalText;
-      if (typeof saveCurrentDiaryDraft === "function") saveCurrentDiaryDraft();
+      persistLiveSession();
     }
 
-    // Ask user if they want to immediately convert it into an editable Bill
     if (confirm("QR List paste ho gayi hai! Kya aap ise abhi Customer Bill mein convert karna chahte hain?")) {
-      if (typeof convertDiaryToBilling === "function") convertDiaryToBilling();
+      convertDiaryToBilling();
     }
   }
 
-  // QR Code Generator & Native Bluetooth / Google Docs Share
+  // ==================== QR SHARE & WHATSAPP ====================
   let latestShareableText = "";
 
   function openQrShareModal(fromDiary = false) {
@@ -3452,7 +3596,7 @@
     box.innerHTML = "";
     if (typeof QRCode !== "undefined") {
       new QRCode(box, {
-        text: latestShareableText.slice(0, 900), // Safe QR data capacity
+        text: latestShareableText.slice(0, 900),
         width: 210,
         height: 210,
         correctLevel: QRCode.CorrectLevel.M
@@ -3462,7 +3606,7 @@
     }
     openModal("qrShareModal");
   }
-  // Share App Link & Show QR Code for Direct PWA Install on Another Phone
+
   function openAppInstallQrModal() {
     closeModal("menuModal");
     const appUrl = window.location.href.split("#")[0];
@@ -3498,13 +3642,12 @@
     }
   }
 
-
   function shareWhatsApp() {
     const text = encodeURIComponent(generateReceiptText(false));
     window.open(`https://wa.me/?text=${text}`, "_blank");
   }
 
-    // Grid Calculators
+  // ==================== EXTRA GRID CALCULATORS ====================
   document.getElementById("btnGridTools").addEventListener("click", () => openModal("gridModal"));
 
   function showGridTool(toolKey, btnEl) {
@@ -3635,13 +3778,7 @@
     document.getElementById("pctResBox").innerHTML = `${p}% of ${b} = <b>${((b * p) / 100).toFixed(2)}</b>`;
   }
 
-/*
-  // ==================== THERMAL ESC/POS ASCII SANITIZER & 30-COL ALIGNMENT ====================
-  document.getElementById("btnOpenPrint").addEventListener("click", () => {
-    document.getElementById("receiptBox").textContent = generateReceiptText(true);
-    openModal("printModal");
-  });
-*/
+  // ==================== THERMAL ESC/POS PRINT & DYNAMIC UPI QR ====================
   function sanitizeToEnglishASCII(str) {
     if (!str) return "";
     return String(str)
@@ -3670,7 +3807,7 @@
   }
 
   function generateReceiptText(forceThermalAscii = true) {
-    const cols = parseInt(settings.paperCols || "30");
+    const cols = parseInt(settings.paperCols || "30", 10);
     const line = "-".repeat(cols);
     const now = new Date();
     const dt = now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
@@ -3751,7 +3888,6 @@
     return out.join("\n");
   }
 
-    // Helper: Send data to 58mm Bluetooth printer in safe 20-byte chunks
   async function sendBytesInChunks(characteristic, uint8Array) {
     const chunkSize = 20;
     for (let i = 0; i < uint8Array.length; i += chunkSize) {
@@ -3765,7 +3901,6 @@
     }
   }
 
-  // Helper: Build Native ESC/POS QR Code Bytes for 58mm Thermal Printer
   function buildEscPosQrBytes(qrText) {
     const encoder = new TextEncoder();
     const dataBytes = encoder.encode(qrText);
@@ -3774,26 +3909,20 @@
     const pH = (len >> 8) & 0xff;
 
     return new Uint8Array([
-      0x1B, 0x61, 0x01, // Center align
-      // 1. Select QR Model 2
+      0x1B, 0x61, 0x01,
       0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00,
-      // 2. Set QR Module Size (5 = crisp & easy to scan on 58mm)
       0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, 0x05,
-      // 3. Set Error Correction Level M
       0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x45, 0x31,
-      // 4. Store QR Data
       0x1D, 0x28, 0x6B, pL, pH, 0x31, 0x50, 0x30,
       ...dataBytes,
-      // 5. Print QR Code
       0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30,
       0x0A,
-      0x1B, 0x61, 0x00  // Reset to Left align
+      0x1B, 0x61, 0x00
     ]);
   }
 
   let cachedBleCharacteristic = null;
 
-  // 1. 2-Inch Bluetooth Thermal Printer (Tight Spacing + Clean "Scan & Pay")
   async function printBluetoothThermal() {
     if (!navigator.bluetooth) {
       alert("Is browser mein Web Bluetooth support nahi hai. Kripya Google Chrome Android use karein ya 'Desktop / System Print' dabayein.");
@@ -3833,6 +3962,7 @@
         return;
       }
 
+      document.getElementById("btDot").classList.add("connected");
       const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
       const receiptText = generateReceiptText(useEnglishOnly);
       const encoder = new TextEncoder();
@@ -3841,11 +3971,9 @@
       const amount = getCurrentBillGrandTotal();
       const shouldPrintQr = upiId && amount > 0 && (settings.showUpiQr !== false) && !(currentWorkspace === "pos" && posMainTab === "diary");
 
-      // Initialize Printer
       await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x40]));
 
       if (shouldPrintQr) {
-        // Remove extra trailing blank lines so QR prints right below "Thank You! Visit Again"
         const tightReceipt = receiptText.replace(/\n+$/, "\n");
         await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(tightReceipt));
 
@@ -3854,23 +3982,22 @@
         const qrBytes = buildEscPosQrBytes(upiUri);
         await sendBytesInChunks(cachedBleCharacteristic, qrBytes);
 
-        // Print ONLY centered "Scan & Pay" below QR
-        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x01])); // Center
+        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x01]));
         await sendBytesInChunks(cachedBleCharacteristic, encoder.encode("Scan & Pay\n\n\n"));
-        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x00])); // Reset Left
+        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x00]));
       } else {
         await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText + "\n\n"));
       }
 
     } catch (err) {
       cachedBleCharacteristic = null;
+      document.getElementById("btDot").classList.remove("connected");
       if (err.name !== "NotFoundError") {
         alert("Bluetooth Print Error: " + err.message);
       }
     }
   }
-  
-    // Helper to get current Grand Total amount for UPI QR
+
   function getCurrentBillGrandTotal() {
     if (currentWorkspace === "pos" && posCart.length > 0) {
       return posCart.reduce((sum, c) => sum + (Number(c.price) * Number(c.qty)), 0);
@@ -3885,8 +4012,6 @@
     renderReceiptUpiQr();
   }
 
-
-    // Render Dynamic Exact-Amount UPI QR Code inside Print Modal
   function renderReceiptUpiQr() {
     const toggleBar = document.getElementById("upiToggleBar");
     const chk = document.getElementById("chkIncludeUpi");
@@ -3928,15 +4053,12 @@
     }
   }
 
-
   document.getElementById("btnOpenPrint").addEventListener("click", () => {
     document.getElementById("receiptBox").textContent = generateReceiptText(true);
     renderReceiptUpiQr();
     openModal("printModal");
   });
 
-
-  // 2. Desktop / System Print & PDF (Tight Gap + Clean "Scan & Pay")
   function printSystemFallback() {
     const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
     const content = generateReceiptText(useEnglishOnly).replace(/\n+$/, "");
@@ -3980,10 +4102,11 @@
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  // Restore Previous Session on Load
+  // Initialize Watchdog & Restore Previous Session on Load
+  checkOfflineWatchdog();
   restoreLiveSession();
 
-  // PWA Setup
+  // PWA Manifest Setup
   const manifestObj = {
     name: "Smart Calc & Visual POS",
     short_name: "SmartCalc",
@@ -4011,11 +4134,6 @@
     await deferredPrompt.userChoice;
     deferredPrompt = null;
     document.getElementById("btnInstallPWA").style.display = "none";
-  }
-
-  if ("serviceWorker" in navigator) {
-    const swCode = `self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });`;
-    navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }))).catch(() => {});
   }
 </script>
 </body>
