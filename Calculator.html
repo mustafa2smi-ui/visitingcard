@@ -1341,7 +1341,7 @@
           onfocus="showCustomerSuggestions(this.value, 'topCustInput')"
           oninput="onTopCustomerChange(this.value)"
           onblur="setTimeout(() => hideCustomerSuggestions(), 180)" />
-        <button class="micro-btn" id="btnSaveModal" title="Save Record">💾</button>
+        <button class="micro-btn" id="btnSaveModal" onclick="openSaveModalSafe()" title="Save Record">💾</button>
         <button class="micro-btn" id="btnMicroPrint" onclick="openPrintModalSafe()" title="Print Receipt" style="display:none;">🖨️</button>
         <button class="micro-btn" id="btnToggleKeypad" title="Hide/Show Keypad">⌄</button>
       </div>
@@ -3500,7 +3500,7 @@
     adjustments = { lastBal: 0, jamaAmt: 0, discVal: 0, discType: "pct", taxPct: 0 };
     if (refresh) { updateAllViews(); closeModal("adjModal"); }
   }
-
+/*
   document.getElementById("btnSaveModal").addEventListener("click", () => {
     if (!requireProPass("Save Hisab / Record")) return;
     if (!rawExpression) return alert("Pehle koi hisab type karein.");
@@ -3509,6 +3509,30 @@
     showModalCustSuggest(topName);
     openModal("saveModal");
   });
+  */
+  function openSaveModalSafe() {
+    if (!isProPassActive()) {
+      updateWatchdogUI();
+      openModal("menuModal");
+      return;
+    }
+    if (!rawExpression || !rawExpression.trim()) {
+      const summaryEl = document.getElementById("adjSummary");
+      if (summaryEl) {
+        summaryEl.style.color = "#dc2626";
+        summaryEl.textContent = "Pehle koi hisab type karein, phir Save dabayein.";
+        setTimeout(() => {
+          summaryEl.style.color = "";
+          updateAllViews(false);
+        }, 2200);
+      }
+      return;
+    }
+    const topName = (document.getElementById("topCustInput")?.value || "").trim();
+    document.getElementById("inpCustName").value = topName;
+    showModalCustSuggest(topName);
+    openModal("saveModal");
+  }
 
   function saveCurrentBill() {
     if (!requireProPass("Save Hisab / Record")) return;
