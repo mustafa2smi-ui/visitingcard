@@ -1982,23 +1982,21 @@
     return (h >>> 0).toString(16);
   }
 
-  function refreshWatchdogOnline() {
+    function refreshWatchdogOnline(skipUi = false) {
     const now = Date.now();
     const prevMax = Number(localStorage.getItem("sc_wd_max") || 0);
     const safeNow = Math.max(now, prevMax);
     localStorage.setItem("sc_wd_sync", String(safeNow));
     localStorage.setItem("sc_wd_max", String(safeNow));
     localStorage.setItem("sc_wd_sig", computeWdSignature(safeNow, safeNow));
-    updateWatchdogUI();
+    if (!skipUi) updateWatchdogUI();
   }
 
-  // Returns true if Pro features (Print, UPI QR, Save) are unlocked; Basic Calculator NEVER blocks
   function isProPassActive() {
     const now = Date.now();
 
-    // Even 1 second of internet renews the 72-hour pass immediately
     if (navigator.onLine) {
-      refreshWatchdogOnline();
+      refreshWatchdogOnline(true); // true = do not re-trigger updateWatchdogUI loop
       return true;
     }
 
@@ -2006,42 +2004,18 @@
     const maxTs = Number(localStorage.getItem("sc_wd_max") || 0);
     const savedSig = localStorage.getItem("sc_wd_sig") || "";
 
-    // If user never connected to internet once, keep Pro features locked while basic calculator works
-    if (!syncTs || !maxTs || !savedSig) {
-      return false;
-    }
-
-    // Anti-tamper check
-    if (savedSig !== computeWdSignature(syncTs, maxTs)) {
-      return false;
-    }
-
-    // Backward device clock tamper check (> 5 mins)
-    if (now + 300000 < maxTs) {
-      return false;
-    }
+    if (!syncTs || !maxTs || !savedSig) return false;
+    if (savedSig !== computeWdSignature(syncTs, maxTs)) return false;
+    if (now + 300000 < maxTs) return false;
 
     const newMax = Math.max(maxTs, now);
     localStorage.setItem("sc_wd_max", String(newMax));
     localStorage.setItem("sc_wd_sig", computeWdSignature(syncTs, newMax));
 
-    if (now - syncTs > WD_OFFLINE_LIMIT_MS) {
-      return false;
-    }
-
-    return true;
+    return (now - syncTs) <= WD_OFFLINE_LIMIT_MS;
   }
 
-  function requireProPass(featureName = "Print & UPI QR") {
-    if (isProPassActive()) return true;
-    updateWatchdogUI();
-    alert(
-      `🔒 ${featureName} abhi Offline Lock mein hai (Basic Calculator chalta rahega).\n\n` +
-      `Ise agle 72 ghante ke liye unlock karne ke liye bas 1 second ke liye Mobile Data ya Wi-Fi ON karein.`
-    );
-    return false;
-  }
-
+/*
     function updateWatchdogUI() {
     const active = isProPassActive();
     const printBtn = document.getElementById("btnOpenPrint");
@@ -2069,6 +2043,7 @@
       el.textContent = "🔒 Print/Save Lock • 1s Net ON karke Sync karein";
     }
   }
+  */
   function verifyOnlineNow() {
     if (navigator.onLine) {
       refreshWatchdogOnline();
