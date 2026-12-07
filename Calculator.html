@@ -1545,11 +1545,11 @@
       <div class="form-row-2">
         <div>
           <label class="form-label">Code / Barcode (Auto if blank)</label>
-          <input type="text" class="field-input" id="fItemCode" placeholder="Auto (e.g. 101)" />
+          <input type="text" class="field-input" id="fItemCode" maxlength="20" placeholder="Auto (e.g. 101)" />
         </div>
         <div>
           <label class="form-label">Category (Default: General)</label>
-          <input type="text" class="field-input" id="fItemCat" placeholder="General" list="catDatalist" />
+          <input type="text" class="field-input" id="fItemCat" maxlength="20" placeholder="General" list="catDatalist" />
           <datalist id="catDatalist">
             <option value="General"></option>
             <option value="Grocery"></option>
@@ -1561,7 +1561,7 @@
       </div>
 
       <label class="form-label">Item Name *</label>
-      <input type="text" class="field-input" id="fItemName" placeholder="e.g. Sugar / Parle-G / Cement" />
+      <input type="text" class="field-input" id="fItemName" maxlength="35" placeholder="e.g. Sugar / Parle-G / Cement" />
 
       <div class="form-row-2">
         <div>
@@ -3266,7 +3266,7 @@
       return `
         <div class="v-item-row" id="vRow_${idx}">
           <div class="v-op-amt ${isNeg ? 'neg' : ''}">${escapeHTML(prefix + t.numStr)}${subBadge}</div>
-          <input type="text" class="v-item-name" id="itemInp_${idx}" value="${escapeHTML(t.name)}" placeholder="Item name..."
+          <input type="text" class="v-item-name" id="itemInp_${idx}" maxlength="30" value="${escapeHTML(t.name)}" placeholder="Item name..."
             enterkeyhint="${isLast ? 'done' : 'next'}"
             onfocus="onItemInputFocus(${idx}, this.value)"
             oninput="onItemNameChange(${idx}, this.value)"
@@ -3492,7 +3492,7 @@
       return;
     }
 
-    const rawName = sanitizePlainText(document.getElementById("inpCustName").value.trim(), 50) || "Walk-in Customer";
+    const rawName = sanitizePlainText(document.getElementById("inpCustName").value.trim(), 30) || "Walk-in Customer";
     const existingExact = getUniqueCustomerNames().find(n => n.toLowerCase() === rawName.toLowerCase());
     const custName = existingExact || rawName;
     document.getElementById("topCustInput").value = custName;
@@ -3660,7 +3660,7 @@
 
   function saveSettings() {
     settings.shopName = sanitizePlainText(document.getElementById("shopNameInp").value.trim(), 60);
-    settings.shopSub = sanitizePlainText(document.getElementById("shopSubInp").value.trim(), 80);
+    settings.shopSub = sanitizePlainText(document.getElementById("shopSubInp").value.trim(), 60);
     settings.paperCols = document.getElementById("paperSizeSel").value;
     settings.desktopPaper = document.getElementById("desktopPaperSel").value;
     settings.printFormat = document.getElementById("printFormatSel").value;
