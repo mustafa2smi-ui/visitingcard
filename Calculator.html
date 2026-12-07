@@ -301,7 +301,7 @@
 
     .inline-cust-input {
       flex: 1;
-      min-width: 70px;
+      min-width: 45px;
       height: 29px;
       padding: 0 8px;
       border-radius: 8px;
@@ -1759,9 +1759,10 @@
       </div>
 
       <!-- Offline / Watchdog Status Pill -->
-      <div id="watchdogBannerBox" style="padding:8px 10px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; font-size:12px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span id="watchdogStatusLabel" style="font-weight:700; color:#1e40af;">Checking sync...</span>
-        <button type="button" onclick="verifyOnlineNow()" style="padding:4px 9px; border-radius:8px; border:none; background:#2563eb; color:#fff; font-size:11px; font-weight:700; cursor:pointer;">Sync</button>
+            <!-- Soft Red 1-Line Offline Sync Status -->
+      <div id="watchdogBannerBox" style="padding:7px 10px; border-radius:11px; background:#fef2f2; border:1px solid #fecaca; font-size:11.5px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+        <span id="watchdogStatusLabel" style="font-weight:700; color:#b91c1c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">⚠️ Offline mode: 1s net ON karke Sync karein</span>
+        <button type="button" onclick="verifyOnlineNow()" style="padding:4px 10px; border-radius:8px; border:none; background:#dc2626; color:#fff; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;">Sync</button>
       </div>
 
       <div class="menu-action-grid">
@@ -2041,7 +2042,7 @@
     return false;
   }
 
-  function updateWatchdogUI() {
+    function updateWatchdogUI() {
     const active = isProPassActive();
     const printBtn = document.getElementById("btnOpenPrint");
     const printLabel = document.getElementById("printBtnLabel");
@@ -2054,26 +2055,20 @@
     const box = document.getElementById("watchdogBannerBox");
     if (!el || !box) return;
 
+    box.style.background = "#fef2f2";
+    box.style.borderColor = "#fecaca";
+    el.style.color = "#b91c1c";
+
     if (navigator.onLine) {
-      box.style.background = "#f0fdf4";
-      box.style.borderColor = "#bbf7d0";
-      el.style.color = "#15803d";
-      el.textContent = "🟢 Online Synced (72h Pass Active)";
+      el.textContent = "🟢 Online Active • 72h Offline Pass Ready";
     } else if (active) {
       const syncTs = Number(localStorage.getItem("sc_wd_sync") || Date.now());
       const remHrs = Math.max(1, Math.ceil((WD_OFFLINE_LIMIT_MS - (Date.now() - syncTs)) / (1000 * 60 * 60)));
-      box.style.background = "#eff6ff";
-      box.style.borderColor = "#bfdbfe";
-      el.style.color = "#1e40af";
-      el.textContent = `🟡 Offline Pass Active (${remHrs} hrs left)`;
+      el.textContent = `🟡 Offline Pass: ${remHrs} ghante bache hain`;
     } else {
-      box.style.background = "#fef2f2";
-      box.style.borderColor = "#fecaca";
-      el.style.color = "#dc2626";
-      el.textContent = "🔒 Basic Calc Only — 1s Net ON karein Print/Save ke liye";
+      el.textContent = "🔒 Print/Save Lock • 1s Net ON karke Sync karein";
     }
   }
-
   function verifyOnlineNow() {
     if (navigator.onLine) {
       refreshWatchdogOnline();
@@ -2963,14 +2958,14 @@
         return;
       }
     }
-/*
+    // 1. Block multiple decimals in the same number (fixes 2.3.4 / 0.0.0)
     if (val === ".") {
       if (lastNum.includes(".")) return;
       rawExpression += (lastNum === "" ? "0." : ".");
       updateAllViews(true);
       return;
     }
-*/
+
     // 2. Block leading multiple zeros (fixes 0+00000 -> stays 0+0; typing 1-9 replaces leading 0)
     if (val === "0" || val === "00") {
       if (lastNum === "0") return;
@@ -3510,22 +3505,15 @@
     openModal("saveModal");
   });
   */
-  function openSaveModalSafe() {
+    function openSaveModalSafe() {
     if (!isProPassActive()) {
       updateWatchdogUI();
+      alert("🔒 Save karne ke liye bas 1 second ke liye Internet ON karke Menu me 'Sync' dabayein.");
       openModal("menuModal");
       return;
     }
     if (!rawExpression || !rawExpression.trim()) {
-      const summaryEl = document.getElementById("adjSummary");
-      if (summaryEl) {
-        summaryEl.style.color = "#dc2626";
-        summaryEl.textContent = "Pehle koi hisab type karein, phir Save dabayein.";
-        setTimeout(() => {
-          summaryEl.style.color = "";
-          updateAllViews(false);
-        }, 2200);
-      }
+      alert("Pehle koi hisab ya list type karein, uske baad 💾 Save dabayein.");
       return;
     }
     const topName = (document.getElementById("topCustInput")?.value || "").trim();
@@ -3533,6 +3521,7 @@
     showModalCustSuggest(topName);
     openModal("saveModal");
   }
+
 
   function saveCurrentBill() {
     if (!requireProPass("Save Hisab / Record")) return;
@@ -3562,11 +3551,6 @@
     closeModal("saveModal");
     alert(existingExact ? `Merged into existing customer: ${custName} (${payTag})` : `Saved new customer: ${custName} (${payTag})`);
   }
-
-  document.getElementById("btnThreeDot").addEventListener("click", () => {
-    updateWatchdogUI();
-    openModal("menuModal");
-  });
 
   function toggleCustomerExpand(key) {
     expandedCustomerKey = expandedCustomerKey === key ? null : key;
@@ -4288,19 +4272,6 @@
     const chosen = Number(settings.activeUpiSlot) === 2 ? 2 : 1;
     return chosen === 2 ? { slot: 2, upi: u2 } : { slot: 1, upi: u1 };
   }
-
-  
-
-/*
-  function getConfiguredUpiList() {
-    const list = [];
-    const u1 = (settings.upiId || "").trim();
-    const u2 = (settings.upiId2 || "").trim();
-    if (isValidUpiId(u1)) list.push({ label: isValidUpiId(u2) ? "Bank 1 - Scan & Pay" : "Scan & Pay", upi: u1 });
-    if (isValidUpiId(u2)) list.push({ label: "Bank 2 - Scan & Pay", upi: u2 });
-    return list;
-  }
-*/
   async function sendBytesInChunks(characteristic, uint8Array) {
     const chunkSize = 20;
     for (let i = 0; i < uint8Array.length; i += chunkSize) {
@@ -4481,15 +4452,6 @@
       });
     }
   }
-
-  document.getElementById("btnOpenPrint").addEventListener("click", () => {
-    if (!requireProPass("2\" Print & UPI QR")) return;
-    document.getElementById("receiptBox").textContent = generateReceiptText(true);
-    renderReceiptUpiQr();
-    openModal("printModal");
-  });
-
-    
 
   // 4. Desktop / System Print & PDF (Updated for Single Active Bank UPI QR)
   function printSystemFallback() {
