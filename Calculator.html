@@ -1337,7 +1337,7 @@
         <button class="micro-btn" id="btnToggleList" title="Vertical List View">≡ List</button>
         <button class="micro-btn" id="btnAdjModal" title="Discount, Tax, Baaki & Jama">%±</button>
         <button class="micro-btn" id="btnVoice" title="Voice Input">🎤</button>
-        <input type="text" class="inline-cust-input" id="topCustInput" placeholder="Customer..."
+        <input type="text" class="inline-cust-input" id="topCustInput" maxlength="30" placeholder="Customer..."
           onfocus="showCustomerSuggestions(this.value, 'topCustInput')"
           oninput="onTopCustomerChange(this.value)"
           onblur="setTimeout(() => hideCustomerSuggestions(), 180)" />
@@ -1460,7 +1460,7 @@
     <div class="diary-pane" id="posDiaryPane">
       <div class="diary-card">
         <div class="diary-top-row">
-          <input type="text" class="diary-title-inp" id="diaryTitleInp" placeholder="List Title (e.g. Ghar Ration)..." oninput="persistLiveSession()" />
+          <input type="text" class="diary-title-inp" id="diaryTitleInp" maxlength="35" placeholder="List Title (e.g. Ghar Ration)..." oninput="persistLiveSession()" />
           <button class="pos-pill-btn" id="btnDiaryVoice" onclick="startDiaryVoice()">🎤 Voice</button>
           <button class="pos-pill-btn" onclick="clearDiaryEditor()" title="Clear editor to write a new list">🆕 New</button>
         </div>
@@ -1662,8 +1662,8 @@
         <button class="close-btn" onclick="closeModal('saveModal')">Close</button>
       </div>
       <label class="form-label">Customer Name (Exact match hone par usi me merge hoga)</label>
-      <input type="text" class="field-input" id="inpCustName" placeholder="Customer ka naam likhein..."
-        oninput="showModalCustSuggest(this.value)" />
+      <input type="text" class="field-input" id="inpCustName" maxlength="30" placeholder="Customer ka naam likhein..."
+       oninput="showModalCustSuggest(this.value)" />
       <div class="cust-suggest-strip" id="modalCustSuggestStrip" style="margin-top:6px;"></div>
 
       <label class="form-label">Payment Status Tag</label>
@@ -1772,8 +1772,9 @@
                 <button class="menu-tile highlight-tile" style="grid-column: 1 / -1; background:#fffbeb; border-color:#fcd34d; color:#b45309;" onclick="openQuickCreateList()">
           ⚡ Quick Create List / Order
         </button>
-        <button class="menu-tile highlight-tile" onclick="openPosDashboard('emoji')">😊 Emoji Items Grid</button>
-        <button class="menu-tile highlight-tile" onclick="openPosDashboard('photo')">📷 Photo Items Grid</button>
+                <button class="menu-tile highlight-tile" style="grid-column: 1 / -1;" onclick="openPosDashboard('emoji')">
+          🛍️ Quick Item-Wise Bill &amp; My Products
+        </button>
         <button class="menu-tile" onclick="undoLastAction()">↩️ Undo Step</button>
         <button class="menu-tile" onclick="shareWhatsApp()">📲 Share Bill</button>
         <button class="menu-tile" onclick="changeFontSize(-0.08)">🔡 Font Small (A-)</button>
@@ -1796,22 +1797,23 @@
         <option value="cream">Warm Cream Light</option>
       </select>
 
-      <label class="form-label">Shop Header Name (Print ke liye)</label>
-      <input type="text" class="field-input" id="shopNameInp" placeholder="e.g. Khan General Store" onchange="saveSettings()" />
+      <label class="form-label">Shop Header Name (Max 30 chars)</label>
+<input type="text" class="field-input" id="shopNameInp" maxlength="30" placeholder="e.g. Khan General Store" onchange="saveSettings()" />
 
-      <label class="form-label">Shop Phone / Address</label>
-      <input type="text" class="field-input" id="shopSubInp" placeholder="e.g. Mob: 9876543210 | Bacheli" onchange="saveSettings()" />
+<label class="form-label">Shop Phone / Address (Max 60 chars)</label>
+<input type="text" class="field-input" id="shopSubInp" maxlength="60" placeholder="e.g. Mob: 9876543210 | Bacheli" onchange="saveSettings()" />
 
-      <div class="form-row-2" style="margin-top:4px;">
-        <div>
-          <label class="form-label">Bank 1 UPI ID (Primary QR)</label>
-          <input type="text" class="field-input" id="shopUpiInp" placeholder="e.g. khanshop@okaxis" onchange="saveSettings()" />
-        </div>
-        <div>
-          <label class="form-label">Bank 2 UPI ID (Backup QR)</label>
-          <input type="text" class="field-input" id="shopUpiInp2" placeholder="e.g. khanshop@ybl" onchange="saveSettings()" />
-        </div>
-      </div>
+<div class="form-row-2" style="margin-top:4px;">
+  <div>
+    <label class="form-label">Bank 1 UPI ID (Primary QR)</label>
+    <input type="text" class="field-input" id="shopUpiInp" maxlength="50" placeholder="e.g. khanshop@okaxis" onchange="saveSettings()" />
+  </div>
+  <div>
+    <label class="form-label">Bank 2 UPI ID (Backup QR)</label>
+    <input type="text" class="field-input" id="shopUpiInp2" maxlength="50" placeholder="e.g. khanshop@ybl" onchange="saveSettings()" />
+  </div>
+</div>
+
 
       <div class="form-row-2" style="margin-top:6px;">
         <div>
@@ -2851,18 +2853,7 @@
       lastTouchedCartItemId = null;
     }
   }
-/*
-  function savePosBill() {
-    if (!requireProPass("Save Bill")) return;
-    if (posCart.length === 0) return alert("Pehle koi item select karein.");
-    rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
-    itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})` }));
-    justEvaluated = false;
-    updateAllViews();
-    document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
-    openModal("saveModal");
-  }
-*/
+
   // ==================== VERIFIED CORE CALCULATOR LOGIC & ZERO-DELAY KEYPAD ====================
   function parseTerms(exp) {
     if (!exp) return [];
@@ -3469,16 +3460,6 @@
     adjustments = { lastBal: 0, jamaAmt: 0, discVal: 0, discType: "pct", taxPct: 0 };
     if (refresh) { updateAllViews(); closeModal("adjModal"); }
   }
-/*
-  document.getElementById("btnSaveModal").addEventListener("click", () => {
-    if (!requireProPass("Save Hisab / Record")) return;
-    if (!rawExpression) return alert("Pehle koi hisab type karein.");
-    const topName = document.getElementById("topCustInput").value.trim();
-    document.getElementById("inpCustName").value = topName;
-    showModalCustSuggest(topName);
-    openModal("saveModal");
-  });
-  */
       // On-Screen Toast Message (Works 100% even where mobile WebView blocks alert())
   function showAppToast(msg, isError = false) {
     let toast = document.getElementById("qhAppToast");
@@ -3495,47 +3476,7 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => { toast.style.opacity = "0"; }, 2600);
   }
-/*
-  // Save Button 1: Calculator Top Bar Save (💾)
-  function openSaveModalSafe() {
-    if (!isProPassActive()) {
-      updateWatchdogUI();
-      showAppToast("🔒 Save lock hai: 1s Net ON karke Menu me 'Sync' dabayein", true);
-      openModal("menuModal");
-      return;
-    }
-    if (!rawExpression || !rawExpression.trim()) {
-      showAppToast("Pehle koi hisab type karein, phir 💾 Save dabayein.", true);
-      return;
-    }
-    const topName = (document.getElementById("topCustInput")?.value || "").trim();
-    document.getElementById("inpCustName").value = topName;
-    showModalCustSuggest(topName);
-    openModal("saveModal");
-  }
 
-  // Save Button 2: POS Billing Drawer Save (💾 Save Bill)
-  function savePosBill() {
-    if (!isProPassActive()) {
-      updateWatchdogUI();
-      showAppToast("🔒 Save lock hai: 1s Net ON karke Menu me 'Sync' dabayein", true);
-      openModal("menuModal");
-      return;
-    }
-    if (!Array.isArray(posCart) || posCart.length === 0) {
-      showAppToast("Pehle koi item select karein, phir Save Bill dabayein.", true);
-      return;
-    }
-    rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
-    itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})` }));
-    justEvaluated = false;
-    updateAllViews();
-    const topName = (document.getElementById("topCustInput")?.value || "").trim();
-    document.getElementById("inpCustName").value = topName;
-    showModalCustSuggest(topName);
-    openModal("saveModal");
-  }
-*/
   // Final Save Action inside Save Modal
   function saveCurrentBill() {
     if (!isProPassActive()) {
@@ -3916,32 +3857,7 @@
 
   // ==================== QR SHARE & WHATSAPP ====================
   let latestShareableText = "";
-/*
-  function openQrShareModal(fromDiary = false) {
-    closeModal("printModal");
-    if (fromDiary) {
-      const title = document.getElementById("diaryTitleInp").value.trim();
-      const content = document.getElementById("diaryTextArea").value.trim();
-      latestShareableText = (title ? title + "\n" : "") + (content || "Empty List");
-    } else {
-      latestShareableText = generateReceiptText(false).trim();
-    }
 
-    const box = document.getElementById("qrCanvasBox");
-    box.innerHTML = "";
-    if (typeof QRCode !== "undefined") {
-      new QRCode(box, {
-        text: latestShareableText.slice(0, 900),
-        width: 210,
-        height: 210,
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    } else {
-      box.innerHTML = "<div style='padding:12px;font-size:12px;'>QR Library load nahi hui (Internet check karein).</div>";
-    }
-    openModal("qrShareModal");
-  }
-*/
   function openAppInstallQrModal() {
     closeModal("menuModal");
     const appUrl = OFFICIAL_WEBSITE_URL;
@@ -3976,12 +3892,7 @@
       alert("Text copy ho gaya! Ab aap ise Bluetooth, Google Docs ya Notes mein paste kar sakte hain.");
     }
   }
-/*
-  function shareWhatsApp() {
-    const text = encodeURIComponent(generateReceiptText(false));
-    window.open(`https://wa.me/?text=${text}`, "_blank");
-  }
-*/
+
   // Helper: Check karega ki Calc, Billing Cart, ya Create List mein kuch likha hai ya nahi
   function hasActiveContent(forceDiary = false) {
     if (forceDiary || (currentWorkspace === "pos" && posMainTab === "diary")) {
@@ -4627,6 +4538,49 @@
       alert("POS Save Error: " + err.message);
     }
   }
+  // ==================== COMPUTER & BLUETOOTH KEYBOARD SUPPORT ====================
+  document.addEventListener("keydown", (e) => {
+    // Agar user kisi input box ya diary mein type kar raha hai, toh calculator keys na dabayein
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    // Agar koi modal popup khula hai ya calculator workspace active nahi hai toh ignore karein
+    if (document.querySelector(".modal-backdrop.open")) return;
+    if (typeof currentWorkspace !== "undefined" && currentWorkspace !== "calc") return;
+
+    const k = e.key;
+    if (/^[0-9.]$/.test(k)) {
+      e.preventDefault();
+      handleCalcTokenInput(k);
+    } else if (k === "+") {
+      e.preventDefault();
+      handleCalcTokenInput("+");
+    } else if (k === "-") {
+      e.preventDefault();
+      handleCalcTokenInput("-");
+    } else if (k === "*" || k.toLowerCase() === "x") {
+      e.preventDefault();
+      handleCalcTokenInput("×");
+    } else if (k === "/") {
+      e.preventDefault();
+      handleCalcTokenInput("÷");
+    } else if (k === "%") {
+      e.preventDefault();
+      handleCalcTokenInput("%");
+    } else if (k === "(" || k === ")") {
+      e.preventDefault();
+      handleCalcTokenInput(k);
+    } else if (k === "Enter" || k === "=") {
+      e.preventDefault();
+      handleCalcAction("equals");
+    } else if (k === "Backspace") {
+      e.preventDefault();
+      handleCalcAction("back");
+    } else if (k === "Escape" || k === "Delete") {
+      e.preventDefault();
+      handleCalcAction("clear");
+    }
+  });
 
 </script>
 </body>
