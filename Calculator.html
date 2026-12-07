@@ -2015,8 +2015,7 @@
     return (now - syncTs) <= WD_OFFLINE_LIMIT_MS;
   }
 
-/*
-    function updateWatchdogUI() {
+  function updateWatchdogUI() {
     const active = isProPassActive();
     const printBtn = document.getElementById("btnOpenPrint");
     const printLabel = document.getElementById("printBtnLabel");
@@ -2043,7 +2042,7 @@
       el.textContent = "🔒 Print/Save Lock • 1s Net ON karke Sync karein";
     }
   }
-  */
+
   function verifyOnlineNow() {
     if (navigator.onLine) {
       refreshWatchdogOnline();
