@@ -3521,7 +3521,7 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => { toast.style.opacity = "0"; }, 2600);
   }
-
+/*
   // Save Button 1: Calculator Top Bar Save (💾)
   function openSaveModalSafe() {
     if (!isProPassActive()) {
@@ -3561,7 +3561,7 @@
     showModalCustSuggest(topName);
     openModal("saveModal");
   }
-
+*/
   // Final Save Action inside Save Modal
   function saveCurrentBill() {
     if (!isProPassActive()) {
@@ -4603,6 +4603,57 @@
     deferredPrompt = null;
     document.getElementById("btnInstallPWA").style.display = "none";
   }
+    // ==================== BULLETPROOF SAVE HANDLERS ====================
+  function openSaveModalSafe() {
+    try {
+      if (typeof isProPassActive === "function" && !isProPassActive()) {
+        if (typeof updateWatchdogUI === "function") updateWatchdogUI();
+        if (typeof showAppToast === "function") showAppToast("🔒 Save lock: 1s Net ON karke Menu me Sync karein", true);
+        openModal("menuModal");
+        return;
+      }
+      if (!rawExpression || !rawExpression.trim()) {
+        if (typeof showAppToast === "function") showAppToast("Pehle koi hisab type karein, phir 💾 Save dabayein.", true);
+        else alert("Pehle koi hisab type karein, phir Save dabayein.");
+        return;
+      }
+      const topName = (document.getElementById("topCustInput")?.value || "").trim();
+      const modalInp = document.getElementById("inpCustName");
+      if (modalInp) modalInp.value = topName;
+      try { if (typeof showModalCustSuggest === "function") showModalCustSuggest(topName); } catch {}
+      openModal("saveModal");
+    } catch (err) {
+      alert("Save Error: " + err.message);
+    }
+  }
+
+  function savePosBill() {
+    try {
+      if (typeof isProPassActive === "function" && !isProPassActive()) {
+        if (typeof updateWatchdogUI === "function") updateWatchdogUI();
+        if (typeof showAppToast === "function") showAppToast("🔒 Save lock: 1s Net ON karke Menu me Sync karein", true);
+        openModal("menuModal");
+        return;
+      }
+      if (!Array.isArray(posCart) || posCart.length === 0) {
+        if (typeof showAppToast === "function") showAppToast("Pehle koi item select karein, phir Save Bill dabayein.", true);
+        else alert("Pehle koi item select karein.");
+        return;
+      }
+      rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
+      itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})` }));
+      justEvaluated = false;
+      updateAllViews();
+      const topName = (document.getElementById("topCustInput")?.value || "").trim();
+      const modalInp = document.getElementById("inpCustName");
+      if (modalInp) modalInp.value = topName;
+      try { if (typeof showModalCustSuggest === "function") showModalCustSuggest(topName); } catch {}
+      openModal("saveModal");
+    } catch (err) {
+      alert("POS Save Error: " + err.message);
+    }
+  }
+
 </script>
 </body>
 </html>
