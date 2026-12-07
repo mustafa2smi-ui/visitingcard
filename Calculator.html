@@ -3877,7 +3877,7 @@
 
   // ==================== QR SHARE & WHATSAPP ====================
   let latestShareableText = "";
-
+/*
   function openQrShareModal(fromDiary = false) {
     closeModal("printModal");
     if (fromDiary) {
@@ -3902,7 +3902,7 @@
     }
     openModal("qrShareModal");
   }
-
+*/
   function openAppInstallQrModal() {
     closeModal("menuModal");
     const appUrl = OFFICIAL_WEBSITE_URL;
@@ -3937,12 +3937,68 @@
       alert("Text copy ho gaya! Ab aap ise Bluetooth, Google Docs ya Notes mein paste kar sakte hain.");
     }
   }
-
+/*
   function shareWhatsApp() {
     const text = encodeURIComponent(generateReceiptText(false));
     window.open(`https://wa.me/?text=${text}`, "_blank");
   }
+*/
+  // Helper: Check karega ki Calc, Billing Cart, ya Create List mein kuch likha hai ya nahi
+  function hasActiveContent(forceDiary = false) {
+    if (forceDiary || (currentWorkspace === "pos" && posMainTab === "diary")) {
+      const title = (document.getElementById("diaryTitleInp")?.value || "").trim();
+      const content = (document.getElementById("diaryTextArea")?.value || "").trim();
+      return Boolean(title || content);
+    }
+    if (currentWorkspace === "pos") {
+      return Array.isArray(posCart) && posCart.length > 0;
+    }
+    return Boolean((rawExpression || "").trim());
+  }
 
+  
+  // 2. Three-Dot Menu -> Share Bill Validation
+  function shareWhatsApp() {
+    if (!hasActiveContent(false)) {
+      alert("Share karne ke liye pehle koi hisab ya items likhein.");
+      return;
+    }
+    const text = encodeURIComponent(generateReceiptText(false));
+    window.open(`https://wa.me/?text=${text}`, "_blank");
+  }
+
+  // 3. Create List & Print Preview -> QR/Send Validation
+  function openQrShareModal(fromDiary = false) {
+    if (!hasActiveContent(fromDiary)) {
+      alert(fromDiary
+        ? "QR banane ke liye pehle list mein kuch items likhein."
+        : "QR banane ke liye pehle koi hisab ya items likhein.");
+      return;
+    }
+
+    closeModal("printModal");
+    if (fromDiary) {
+      const title = document.getElementById("diaryTitleInp").value.trim();
+      const content = document.getElementById("diaryTextArea").value.trim();
+      latestShareableText = (title ? title + "\n" : "") + content;
+    } else {
+      latestShareableText = generateReceiptText(false).trim();
+    }
+
+    const box = document.getElementById("qrCanvasBox");
+    box.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(box, {
+        text: latestShareableText.slice(0, 900),
+        width: 210,
+        height: 210,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      box.innerHTML = "<div style='padding:12px;font-size:12px;'>QR Library load nahi hui (Internet check karein).</div>";
+    }
+    openModal("qrShareModal");
+  }
   // ==================== EXTRA GRID CALCULATORS ====================
   document.getElementById("btnGridTools").addEventListener("click", () => openModal("gridModal"));
 
@@ -4323,32 +4379,6 @@
       } else {
         await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText + "\n\n"));
       }
-/*
-      const amount = getCurrentBillGrandTotal();
-      const shouldPrintQr = upiList.length > 0 && amount > 0 && (settings.showUpiQr !== false) && !(currentWorkspace === "pos" && posMainTab === "diary");
-
-      await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x40]));
-
-      if (shouldPrintQr) {
-        const tightReceipt = receiptText.replace(/\n+$/, "\n");
-        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(tightReceipt));
-
-        const payeeName = encodeURIComponent(settings.shopName || "Merchant");
-        for (let i = 0; i < upiList.length; i++) {
-          const item = upiList[i];
-          const upiUri = `upi://pay?pa=${encodeURIComponent(item.upi)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
-          const qrBytes = buildEscPosQrBytes(upiUri);
-          await sendBytesInChunks(cachedBleCharacteristic, qrBytes);
-
-          await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x01]));
-          const trailingFeed = i === upiList.length - 1 ? "\n\n\n" : "\n";
-          await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(`${item.label}${trailingFeed}`));
-          await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x00]));
-        }
-      } else {
-        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText + "\n\n"));
-      }
-*/
     } catch (err) {
       cachedBleCharacteristic = null;
       document.getElementById("btDot").classList.remove("connected");
@@ -4435,6 +4465,9 @@
     openModal("printModal");
   });
 
+    
+
+  // 4. Desktop / System Print & PDF (Updated for Single Active Bank UPI QR)
   function printSystemFallback() {
     if (!requireProPass("System Print & PDF")) return;
     const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
@@ -4457,53 +4490,40 @@
     w.document.head.appendChild(style);
     w.document.body.appendChild(pre);
 
-    const qrCards = document.querySelectorAll("#dualUpiQrContainer .upi-qr-card");
-    if (document.getElementById("receiptUpiSection").style.display !== "none" && qrCards.length > 0) {
-      const wrapDiv = w.document.createElement("div");
-      wrapDiv.style.cssText = "text-align:center;margin-top:4px;";
-      qrCards.forEach((card, i) => {
-        const qrImg = card.querySelector("img") || card.querySelector("canvas");
-        if (!qrImg) return;
-        const itemBox = w.document.createElement("div");
-        itemBox.style.cssText = "display:inline-block;margin:4px 6px;text-align:center;";
-        const imgClone = w.document.createElement("img");
-        imgClone.src = qrImg.tagName === "CANVAS" ? qrImg.toDataURL("image/png") : qrImg.src;
-        imgClone.style.cssText = "width:115px;height:115px;display:block;margin:0 auto;";
-        const cap = w.document.createElement("div");
-        cap.style.cssText = "font-family:monospace;font-size:10.5px;font-weight:bold;margin-top:2px;";
-        cap.textContent = card.querySelector("div:last-child")?.textContent || (i === 0 ? "Scan & Pay" : "Bank 2 - Scan & Pay");
-        itemBox.appendChild(imgClone);
-        itemBox.appendChild(cap);
-        wrapDiv.appendChild(itemBox);
-      });
-      w.document.body.appendChild(wrapDiv);
+    const qrImg = document.querySelector("#singleActiveQrCanvas img") || document.querySelector("#singleActiveQrCanvas canvas");
+    if (document.getElementById("receiptUpiSection").style.display !== "none" && qrImg) {
+      const qrDiv = w.document.createElement("div");
+      qrDiv.style.cssText = "text-align:center;margin-top:3px;";
+      const imgClone = w.document.createElement("img");
+      imgClone.src = qrImg.tagName === "CANVAS" ? qrImg.toDataURL("image/png") : qrImg.src;
+      imgClone.style.cssText = "width:125px;height:125px;display:block;margin:0 auto;";
+      const cap = w.document.createElement("div");
+      cap.style.cssText = "font-family:monospace;font-size:11px;font-weight:bold;margin-top:2px;";
+      cap.textContent = "Scan & Pay";
+      qrDiv.appendChild(imgClone);
+      qrDiv.appendChild(cap);
+      w.document.body.appendChild(qrDiv);
     }
 
     w.document.close();
     setTimeout(() => w.print(), 250);
   }
+
   function openMenuModalSafe() {
     try { updateWatchdogUI(); } catch {}
     openModal("menuModal");
   }
-/*
+    // 1. 2" Print Button Validation
   function openPrintModalSafe() {
-    if (!isProPassActive()) {
-      updateWatchdogUI();
-      // Open menu so user can see the 1-second Sync button directly
-      openModal("menuModal");
+    if (!hasActiveContent(false)) {
+      alert("Pehle kuch hisab ya items likhein, uske baad Print karein.");
       return;
     }
     document.getElementById("receiptBox").textContent = generateReceiptText(true);
     renderReceiptUpiQr();
     openModal("printModal");
   }
-*/
-    function openPrintModalSafe() {
-    document.getElementById("receiptBox").textContent = generateReceiptText(true);
-    renderReceiptUpiQr();
-    openModal("printModal");
-  }
+
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
