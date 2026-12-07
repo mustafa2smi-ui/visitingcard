@@ -1874,7 +1874,17 @@
         <span style="font-size:13px; font-weight:700; color:#1e293b;">📱 Print UPI QR Code(s)</span>
         <input type="checkbox" id="chkIncludeUpi" checked onchange="toggleUpiQrPrint(this.checked)" style="width:20px; height:20px; accent-color:#2563eb; cursor:pointer;" />
       </div>
-
+      <!-- Select Active Bank QR (Only 1 prints at a time) -->
+      <div id="upiBankSelectBar" style="display:none; gap:8px; margin-bottom:10px; padding:7px 10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; align-items:center; justify-content:space-around;">
+        <label style="display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:#1e3a8a; cursor:pointer;">
+          <input type="radio" name="activeUpiBank" id="radUpiBank1" value="1" checked onchange="selectActiveUpiBank(1)" style="width:17px; height:17px; accent-color:#2563eb;" />
+          <span>🏦 Bank 1 (Primary)</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:#1e3a8a; cursor:pointer;">
+          <input type="radio" name="activeUpiBank" id="radUpiBank2" value="2" onchange="selectActiveUpiBank(2)" style="width:17px; height:17px; accent-color:#2563eb;" />
+          <span>🏦 Bank 2 (Backup)</span>
+        </label>
+      </div>
       <div id="receiptUpiSection" style="display:none; text-align:center; margin-bottom:12px; padding:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px;">
         <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:4px;" id="upiQrAmountLabel">Scan &amp; Pay</div>
         <div class="dual-upi-grid" id="dualUpiQrContainer"></div>
@@ -2943,13 +2953,24 @@
     const lastNum = parts[parts.length - 1] || "";
 
     // 1. Block multiple decimals in the same number (fixes 2.3.4 / 0.0.0)
+        // Limit decimal places to max 4 digits while typing (e.g. 5+6.6666 stops extra digits)
+    if (lastNum.includes(".") && (/^[0-9]$/.test(val) || val === "00")) {
+      const decDigits = (lastNum.split(".")[1] || "").length;
+      if (decDigits >= 4) return;
+      if (val === "00" && decDigits === 3) {
+        rawExpression += "0";
+        updateAllViews(true);
+        return;
+      }
+    }
+/*
     if (val === ".") {
       if (lastNum.includes(".")) return;
       rawExpression += (lastNum === "" ? "0." : ".");
       updateAllViews(true);
       return;
     }
-
+*/
     // 2. Block leading multiple zeros (fixes 0+00000 -> stays 0+0; typing 1-9 replaces leading 0)
     if (val === "0" || val === "00") {
       if (lastNum === "0") return;
@@ -4166,7 +4187,31 @@
     function isValidUpiId(upi) {
     return /^[a-zA-Z0-9.\-_]{2,49}@[a-zA-Z]{2,20}$/.test(String(upi || "").trim());
   }
+  // dua upi select update code
+    function selectActiveUpiBank(bankNum) {
+    settings.activeUpiSlot = bankNum;
+    localStorage.setItem("sc_settings", JSON.stringify(settings));
+    renderReceiptUpiQr();
+  }
 
+  // Returns ONLY ONE active UPI object (Primary or Backup) so both never print together
+  function getActiveSingleUpi() {
+    const u1 = (settings.upiId || "").trim();
+    const u2 = (settings.upiId2 || "").trim();
+    const valid1 = isValidUpiId(u1);
+    const valid2 = isValidUpiId(u2);
+
+    if (!valid1 && !valid2) return null;
+    if (valid1 && !valid2) return { slot: 1, upi: u1 };
+    if (!valid1 && valid2) return { slot: 2, upi: u2 };
+
+    const chosen = Number(settings.activeUpiSlot) === 2 ? 2 : 1;
+    return chosen === 2 ? { slot: 2, upi: u2 } : { slot: 1, upi: u1 };
+  }
+
+  
+
+/*
   function getConfiguredUpiList() {
     const list = [];
     const u1 = (settings.upiId || "").trim();
@@ -4175,7 +4220,7 @@
     if (isValidUpiId(u2)) list.push({ label: "Bank 2 - Scan & Pay", upi: u2 });
     return list;
   }
-
+*/
   async function sendBytesInChunks(characteristic, uint8Array) {
     const chunkSize = 20;
     for (let i = 0; i < uint8Array.length; i += chunkSize) {
@@ -4256,7 +4301,29 @@
       const receiptText = generateReceiptText(useEnglishOnly);
       const encoder = new TextEncoder();
 
-      const upiList = getConfiguredUpiList();
+ /*     const upiList = getConfiguredUpiList();*/
+      const activeUpi = getActiveSingleUpi();
+      const amount = getCurrentBillGrandTotal();
+      const shouldPrintQr = activeUpi && amount > 0 && (settings.showUpiQr !== false) && !(currentWorkspace === "pos" && posMainTab === "diary");
+
+      await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x40]));
+
+      if (shouldPrintQr) {
+        const tightReceipt = receiptText.replace(/\n+$/, "\n");
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(tightReceipt));
+
+        const payeeName = encodeURIComponent(settings.shopName || "Merchant");
+        const upiUri = `upi://pay?pa=${encodeURIComponent(activeUpi.upi)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
+        const qrBytes = buildEscPosQrBytes(upiUri);
+        await sendBytesInChunks(cachedBleCharacteristic, qrBytes);
+
+        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x01]));
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode("Scan & Pay\n\n\n"));
+        await sendBytesInChunks(cachedBleCharacteristic, new Uint8Array([0x1B, 0x61, 0x00]));
+      } else {
+        await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText + "\n\n"));
+      }
+/*
       const amount = getCurrentBillGrandTotal();
       const shouldPrintQr = upiList.length > 0 && amount > 0 && (settings.showUpiQr !== false) && !(currentWorkspace === "pos" && posMainTab === "diary");
 
@@ -4281,7 +4348,7 @@
       } else {
         await sendBytesInChunks(cachedBleCharacteristic, encoder.encode(receiptText + "\n\n"));
       }
-
+*/
     } catch (err) {
       cachedBleCharacteristic = null;
       document.getElementById("btDot").classList.remove("connected");
@@ -4307,14 +4374,18 @@
 
   function renderReceiptUpiQr() {
     const toggleBar = document.getElementById("upiToggleBar");
+    const bankBar = document.getElementById("upiBankSelectBar");
     const chk = document.getElementById("chkIncludeUpi");
     const upiSection = document.getElementById("receiptUpiSection");
     const container = document.getElementById("dualUpiQrContainer");
-    const upiList = getConfiguredUpiList();
-    const amount = getCurrentBillGrandTotal();
 
-    if (upiList.length === 0 || amount <= 0 || (currentWorkspace === "pos" && posMainTab === "diary")) {
+    const activeUpi = getActiveSingleUpi();
+    const amount = getCurrentBillGrandTotal();
+    const hasBothBanks = isValidUpiId(settings.upiId) && isValidUpiId(settings.upiId2);
+
+    if (!activeUpi || amount <= 0 || (currentWorkspace === "pos" && posMainTab === "diary")) {
       if (toggleBar) toggleBar.style.display = "none";
+      if (bankBar) bankBar.style.display = "none";
       upiSection.style.display = "none";
       return;
     }
@@ -4324,41 +4395,37 @@
     if (chk) chk.checked = isEnabled;
 
     if (!isEnabled) {
+      if (bankBar) bankBar.style.display = "none";
       upiSection.style.display = "none";
       return;
     }
 
-    const payeeName = encodeURIComponent(settings.shopName || "Merchant");
-    upiSection.style.display = "block";
-    document.getElementById("upiQrAmountLabel").textContent = upiList.length > 1 ? "Dual Bank UPI QR (Scan & Pay)" : "Scan & Pay";
-    container.innerHTML = "";
-
-    upiList.forEach((item, idx) => {
-      const card = document.createElement("div");
-      card.className = "upi-qr-card";
-
-      const qrDiv = document.createElement("div");
-      qrDiv.id = "upiQrCanvas_" + idx;
-      qrDiv.style.cssText = "display:inline-block;";
-
-      const cap = document.createElement("div");
-      cap.style.cssText = "font-size:11px;font-weight:800;color:#1e293b;margin-top:4px;";
-      cap.textContent = item.label;
-
-      card.appendChild(qrDiv);
-      card.appendChild(cap);
-      container.appendChild(card);
-
-      const upiUri = `upi://pay?pa=${encodeURIComponent(item.upi)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
-      if (typeof QRCode !== "undefined") {
-        new QRCode(qrDiv, {
-          text: upiUri,
-          width: upiList.length > 1 ? 115 : 145,
-          height: upiList.length > 1 ? 115 : 145,
-          correctLevel: QRCode.CorrectLevel.M
-        });
+    // Show Bank 1 / Bank 2 radio bar ONLY when both UPI IDs are saved
+    if (bankBar) {
+      bankBar.style.display = hasBothBanks ? "flex" : "none";
+      const r1 = document.getElementById("radUpiBank1");
+      const r2 = document.getElementById("radUpiBank2");
+      if (r1 && r2) {
+        r1.checked = activeUpi.slot === 1;
+        r2.checked = activeUpi.slot === 2;
       }
-    });
+    }
+
+    const payeeName = encodeURIComponent(settings.shopName || "Merchant");
+    const upiUri = `upi://pay?pa=${encodeURIComponent(activeUpi.upi)}&pn=${payeeName}&am=${amount.toFixed(2)}&cu=INR`;
+
+    upiSection.style.display = "block";
+    document.getElementById("upiQrAmountLabel").textContent = "Scan & Pay";
+    container.innerHTML = `<div id="singleActiveQrCanvas" style="display:inline-block;padding:6px;background:#fff;border-radius:10px;border:1px solid #cbd5e1;"></div>`;
+
+    if (typeof QRCode !== "undefined") {
+      new QRCode(document.getElementById("singleActiveQrCanvas"), {
+        text: upiUri,
+        width: 145,
+        height: 145,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
   }
 
   document.getElementById("btnOpenPrint").addEventListener("click", () => {
