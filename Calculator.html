@@ -2877,7 +2877,7 @@
       lastTouchedCartItemId = null;
     }
   }
-
+/*
   function savePosBill() {
     if (!requireProPass("Save Bill")) return;
     if (posCart.length === 0) return alert("Pehle koi item select karein.");
@@ -2888,7 +2888,7 @@
     document.getElementById("inpCustName").value = document.getElementById("topCustInput").value.trim();
     openModal("saveModal");
   }
-
+*/
   // ==================== VERIFIED CORE CALCULATOR LOGIC & ZERO-DELAY KEYPAD ====================
   function parseTerms(exp) {
     if (!exp) return [];
@@ -3505,15 +3505,33 @@
     openModal("saveModal");
   });
   */
-    function openSaveModalSafe() {
+      // On-Screen Toast Message (Works 100% even where mobile WebView blocks alert())
+  function showAppToast(msg, isError = false) {
+    let toast = document.getElementById("qhAppToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "qhAppToast";
+      toast.style.cssText = "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,0.22);transition:opacity 0.2s;";
+      document.body.appendChild(toast);
+    }
+    toast.style.background = isError ? "#dc2626" : "#15803d";
+    toast.style.color = "#ffffff";
+    toast.textContent = msg;
+    toast.style.opacity = "1";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { toast.style.opacity = "0"; }, 2600);
+  }
+
+  // Save Button 1: Calculator Top Bar Save (💾)
+  function openSaveModalSafe() {
     if (!isProPassActive()) {
       updateWatchdogUI();
-      alert("🔒 Save karne ke liye bas 1 second ke liye Internet ON karke Menu me 'Sync' dabayein.");
+      showAppToast("🔒 Save lock hai: 1s Net ON karke Menu me 'Sync' dabayein", true);
       openModal("menuModal");
       return;
     }
     if (!rawExpression || !rawExpression.trim()) {
-      alert("Pehle koi hisab ya list type karein, uske baad 💾 Save dabayein.");
+      showAppToast("Pehle koi hisab type karein, phir 💾 Save dabayein.", true);
       return;
     }
     const topName = (document.getElementById("topCustInput")?.value || "").trim();
@@ -3522,11 +3540,42 @@
     openModal("saveModal");
   }
 
+  // Save Button 2: POS Billing Drawer Save (💾 Save Bill)
+  function savePosBill() {
+    if (!isProPassActive()) {
+      updateWatchdogUI();
+      showAppToast("🔒 Save lock hai: 1s Net ON karke Menu me 'Sync' dabayein", true);
+      openModal("menuModal");
+      return;
+    }
+    if (!Array.isArray(posCart) || posCart.length === 0) {
+      showAppToast("Pehle koi item select karein, phir Save Bill dabayein.", true);
+      return;
+    }
+    rawExpression = posCart.map((c, i) => (i === 0 ? "" : "+") + (c.qty > 1 ? `${c.price}×${c.qty}` : `${c.price}`)).join("");
+    itemMetaList = posCart.map(c => ({ name: `${c.name} (${c.qty}${c.unit})` }));
+    justEvaluated = false;
+    updateAllViews();
+    const topName = (document.getElementById("topCustInput")?.value || "").trim();
+    document.getElementById("inpCustName").value = topName;
+    showModalCustSuggest(topName);
+    openModal("saveModal");
+  }
 
+  // Final Save Action inside Save Modal
   function saveCurrentBill() {
-    if (!requireProPass("Save Hisab / Record")) return;
+    if (!isProPassActive()) {
+      updateWatchdogUI();
+      closeModal("saveModal");
+      showAppToast("🔒 Save lock hai: 1s Net ON karke Sync dabayein", true);
+      openModal("menuModal");
+      return;
+    }
     const totals = computeFinalTotal();
-    if (totals.error) return alert("Pehle invalid calculation theek karein.");
+    if (totals.error) {
+      showAppToast("Pehle invalid calculation theek karein.", true);
+      return;
+    }
 
     const rawName = sanitizePlainText(document.getElementById("inpCustName").value.trim(), 50) || "Walk-in Customer";
     const existingExact = getUniqueCustomerNames().find(n => n.toLowerCase() === rawName.toLowerCase());
@@ -3546,11 +3595,19 @@
       terms,
       total: totals.final || 0
     });
-    localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
+
+    try {
+      localStorage.setItem("sc_saved_bills", JSON.stringify(savedBills));
+    } catch {
+      showAppToast("⚠️ Storage full! Purane bills ya photo items kam karein.", true);
+      return;
+    }
+
     persistLiveSession();
     closeModal("saveModal");
-    alert(existingExact ? `Merged into existing customer: ${custName} (${payTag})` : `Saved new customer: ${custName} (${payTag})`);
+    showAppToast(existingExact ? `✅ Merged: ${custName} (${payTag})` : `✅ Saved: ${custName} (${payTag})`);
   }
+
 
   function toggleCustomerExpand(key) {
     expandedCustomerKey = expandedCustomerKey === key ? null : key;
