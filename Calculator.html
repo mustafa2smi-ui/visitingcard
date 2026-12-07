@@ -3166,7 +3166,7 @@
     if (adjustments.discVal > 0) {
       discAmt = adjustments.discType === "pct" ? (subTotal * adjustments.discVal) / 100 : adjustments.discVal;
     }
-    const afterDisc = Math.max(0, subTotal - discAmt);
+        const afterDisc = discAmt > 0 ? Math.max(0, subTotal - discAmt) : subTotal;
     const taxAmt = adjustments.taxPct > 0 ? (afterDisc * adjustments.taxPct) / 100 : 0;
     const netTotal = afterDisc + taxAmt + (adjustments.lastBal || 0) - (adjustments.jamaAmt || 0);
     let final = Number(netTotal.toFixed(4));
