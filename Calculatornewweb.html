@@ -2,26 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Legal, Privacy Policy & FAQ - HisabCalc Smart Calculator</title>
-  <meta name="description" content="Official Privacy Policy, Software Licence, Terms of Use, UPI QR Disclaimer, and Frequently Asked Questions (FAQ) for HisabCalc in English and Hindi." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HisabCalc — Legal, Privacy Policy, Software Licence &amp; FAQ (EN / हिंदी)</title>
+  <meta name="description" content="Official Legal Notice, Privacy Policy, Software Licence, Dual UPI QR Terms, and Bilingual FAQ (English &amp; Hindi) for HisabCalc Smart Offline Calculator." />
+  <meta name="keywords" content="HisabCalc Legal, HisabCalc Privacy Policy, HisabCalc FAQ, Smart Calculator Terms, Offline UPI QR Calculator Policy" />
   <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#16a34a" />
 
-  <!-- Open Graph Tags -->
-  <meta property="og:title" content="Legal & FAQ - HisabCalc Smart Calculator" />
-  <meta property="og:description" content="Privacy Policy, Terms of Use, and Bilingual FAQ (English & Hindi) for HisabCalc." />
+  <!-- Open Graph / Social Sharing Tags -->
+  <meta property="og:site_name" content="HisabCalc" />
+  <meta property="og:title" content="HisabCalc — Legal, Privacy Policy &amp; FAQ" />
+  <meta property="og:description" content="Read HisabCalc Privacy Policy, Software Licence, Offline Usage Rules, and Frequently Asked Questions in English and Hindi." />
   <meta property="og:type" content="article" />
+  <meta property="og:locale" content="en_IN" />
 
-  <!-- Structured Data: BreadcrumbList + WebPage + FAQPage Schema -->
+  <!-- Structured Data: WebPage + BreadcrumbList + FAQPage Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebPage",
-        "name": "Legal & FAQ - HisabCalc",
-        "description": "Privacy Policy, Terms of Use, Software Licence, and FAQ in English and Hindi for HisabCalc Smart Calculator.",
-        "inLanguage": ["en", "hi"]
+        "name": "HisabCalc — Legal, Privacy Policy & FAQ",
+        "description": "Official Legal Policy, Software Licence, and Bilingual FAQ for HisabCalc Smart Offline Calculator.",
+        "inLanguage": ["en", "hi"],
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "HisabCalc"
+        }
       },
       {
         "@type": "BreadcrumbList",
@@ -29,12 +37,18 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "Home (Calculator)",
-            "item": "./index.html"
+            "name": "HisabCalc Home",
+            "item": "./landing.html"
           },
           {
             "@type": "ListItem",
             "position": 2,
+            "name": "Calculator App",
+            "item": "./index.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
             "name": "Legal & FAQ",
             "item": "./legal-faq.html"
           }
@@ -48,7 +62,7 @@
             "name": "Does HisabCalc work without internet?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Standard calculations, EMI, SIP, Age, Currency Note Count, and Games work 100% offline. Restricted features require a 1-second online check once every 72 hours unless upgraded to Premium."
+              "text": "Yes. Standard calculations, EMI, SIP, Age, Currency Note Count, and Games work 100% offline. Restricted tools (Save and UPI QR) require a 1-second online verification once every 72 hours unless upgraded to Premium."
             }
           },
           {
@@ -56,7 +70,7 @@
             "name": "Where are my Name, Photo, UPI ID, and Saved Calculations stored?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Everything is stored privately inside your own device browser memory (localStorage). Nothing is uploaded to any external server."
+              "text": "Everything is stored privately inside your own device browser memory (localStorage). HisabCalc never uploads your personal data or UPI IDs to any external server."
             }
           },
           {
@@ -64,7 +78,7 @@
             "name": "How does the Dual UPI QR feature work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You can save a Primary UPI ID (UPI 1) and a Backup UPI ID (UPI 2) to generate instant payment QR codes and switch between banks with one tap."
+              "text": "You can save a Primary UPI ID (UPI 1) and a Backup UPI ID (UPI 2). When generating a payment QR for any amount greater than zero, you can switch between UPI 1 and UPI 2 with a single tap."
             }
           }
         ]
@@ -82,8 +96,9 @@
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --accent-green: #16a34a;
+      --accent-green-dark: #15803d;
       --accent-blue: #2563eb;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     body.dark-mode {
@@ -93,7 +108,7 @@
       --border-color: #293548;
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -106,66 +121,103 @@
     body {
       background: var(--bg-main);
       color: var(--text-primary);
-      display: flex;
-      justify-content: center;
+      line-height: 1.65;
       min-height: 100dvh;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .page-wrap {
-      width: 100%;
-      max-width: 540px;
-      padding: 12px 14px 32px;
-    }
-
-    /* Sticky Header */
-    .header-bar {
+    /* Matching Sticky Navbar (Same as Landing Page) */
+    .navbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--bg-main);
-      padding: 8px 0 10px;
+      z-index: 50;
+      background: rgba(244, 246, 250, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    body.dark-mode .navbar {
+      background: rgba(11, 17, 32, 0.92);
+    }
+
+    .nav-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16a34a, #2563eb);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.28);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
       gap: 8px;
     }
 
-    .back-btn {
+    .nav-pill-btn {
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-primary);
-      padding: 8px 13px;
-      border-radius: 12px;
-      font-size: 13.5px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-size: 13px;
       font-weight: 800;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
       text-decoration: none;
-    }
-
-    .lang-toggle {
-      display: flex;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 3px;
+      cursor: pointer;
       box-shadow: var(--shadow-sm);
     }
 
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
+    .nav-pill-btn.green {
+      background: var(--accent-green);
+      color: #fff;
+      border-color: var(--accent-green);
     }
 
-    .lang-btn.active {
-      background: var(--accent-green);
-      color: #ffffff;
+    .theme-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      width: 35px;
+      height: 35px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .page-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
     }
 
     /* Breadcrumbs Bar */
@@ -176,10 +228,10 @@
       gap: 6px;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 11px;
-      padding: 7px 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
+      border-radius: 12px;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-secondary);
       box-shadow: var(--shadow-sm);
@@ -190,25 +242,78 @@
       text-decoration: none;
     }
 
-    .breadcrumbs span.sep {
-      opacity: 0.6;
+    /* Page Hero / H1 Header */
+    .page-hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .page-hero h1 {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .page-hero h1 span {
+      background: linear-gradient(90deg, #16a34a, #2563eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-hero p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-green);
+      color: #ffffff;
     }
 
     /* Section Tabs */
     .section-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     .sec-tab {
-      padding: 11px;
+      padding: 12px;
       border-radius: 14px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-secondary);
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: var(--shadow-sm);
@@ -225,26 +330,23 @@
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow-sm);
     }
 
     .card-box h2 {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       margin-bottom: 8px;
       color: var(--accent-green);
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .card-box p,
     .card-box li {
-      font-size: 13.5px;
-      line-height: 1.6;
+      font-size: 14px;
+      line-height: 1.65;
       color: var(--text-secondary);
+      margin-bottom: 6px;
     }
 
     .card-box ul {
@@ -252,21 +354,17 @@
       margin-top: 6px;
     }
 
-    .card-box li {
-      margin-bottom: 5px;
-    }
-
     details.faq-item {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 15px;
-      padding: 13px 15px;
+      border-radius: 16px;
+      padding: 14px 16px;
       margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
 
     details.faq-item summary {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--text-primary);
       cursor: pointer;
@@ -274,7 +372,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     details.faq-item summary::-webkit-details-marker {
@@ -283,7 +381,7 @@
 
     details.faq-item summary::after {
       content: "+";
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 900;
       color: var(--accent-blue);
     }
@@ -293,91 +391,156 @@
     }
 
     details.faq-item p {
-      margin-top: 9px;
-      padding-top: 9px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px dashed var(--border-color);
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 14px;
+      line-height: 1.6;
       color: var(--text-secondary);
     }
 
+    /* Matching Footer */
+    .footer {
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
     .footer-note {
-      text-align: center;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
-      margin-top: 18px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 14px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--accent-blue);
+      font-size: 13px;
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
-  <div class="page-wrap">
-    <!-- Top Header -->
-    <div class="header-bar">
-      <a href="index.html" class="back-btn">← Calculator</a>
+
+  <!-- Matching Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="landing.html" class="brand">
+        <div class="brand-logo">HC</div>
+        <span class="brand-name">HisabCalc</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="landing.html" class="nav-pill-btn">Home</a>
+        <a href="index.html" class="nav-pill-btn green">Open App</a>
+        <button class="theme-btn" id="legalThemeBtn" onclick="toggleLegalTheme()" title="Switch Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Breadcrumbs Navigation -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="landing.html">🏠 HisabCalc Home</a>
+      <span>›</span>
+      <a href="index.html">Calculator App</a>
+      <span>›</span>
+      <span id="crumbCurrent">Legal &amp; FAQ</span>
+    </nav>
+
+    <!-- H1 Title Hero Card + Language Switcher -->
+    <section class="page-hero">
+      <div>
+        <h1><span>HisabCalc</span> — Legal, Privacy &amp; FAQ</h1>
+        <p id="heroSubText">Transparent privacy policy, software licence, and helpful answers in English &amp; Hindi.</p>
+      </div>
 
       <div class="lang-toggle">
         <button class="lang-btn active" id="btnEn" onclick="setLang('en')">English</button>
         <button class="lang-btn" id="btnHi" onclick="setLang('hi')">हिंदी</button>
       </div>
-    </div>
-
-    <!-- Breadcrumbs Navigation -->
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="index.html">🏠 Home</a>
-      <span class="sep">›</span>
-      <span id="crumbCurrent">Legal &amp; FAQ</span>
-    </nav>
+    </section>
 
     <!-- Main Section Tabs -->
     <div class="section-tabs">
       <button class="sec-tab active" id="tabFaq" onclick="setSection('faq')">❓ FAQ / सवाल-जवाब</button>
-      <button class="sec-tab" id="tabLegal" onclick="setSection('legal')">⚖️ Legal &amp; Licence</button>
+      <button class="sec-tab" id="tabLegal" onclick="setSection('legal')">⚖️ Legal &amp; Privacy</button>
     </div>
 
     <!-- Dynamic Content Container -->
     <div id="contentArea"></div>
 
-    <div class="footer-note">
-      HisabCalc v1.0 • Offline Smart Calculator &amp; Utility App
-    </div>
-  </div>
+    <!-- Matching Footer -->
+    <footer class="footer">
+      <div class="footer-note">
+        <strong>HisabCalc v1.0</strong> • Offline Smart Calculator &amp; Dual UPI QR App.<br/>
+        100% Local Storage Privacy • Last Updated: 2026
+      </div>
+      <div class="footer-links">
+        <a href="landing.html">About HisabCalc</a>
+        <a href="index.html">Open Calculator</a>
+      </div>
+    </footer>
+  </main>
 
   <script>
-    // Sync Dark Mode with main Calculator
-    if (localStorage.getItem("smart_calc_dark_mode") === "1") {
-      document.body.classList.add("dark-mode");
+    function applyLegalTheme() {
+      const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
+      document.body.classList.toggle("dark-mode", isDark);
+      document.getElementById("legalThemeBtn").textContent = isDark ? "☀️" : "🌙";
     }
+
+    function toggleLegalTheme() {
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("smart_calc_dark_mode", isDark ? "1" : "0");
+      document.getElementById("legalThemeBtn").textContent = isDark ? "☀️" : "🌙";
+    }
+
+    applyLegalTheme();
 
     let currentLang = "en";
     let currentSection = "faq";
 
     const DATA = {
       en: {
+        sub: "Transparent privacy policy, software licence, and helpful answers in English & Hindi.",
         faq: [
           {
-            q: "1. Does this calculator work without internet?",
+            q: "1. Does HisabCalc work without internet?",
             a: "Yes. Standard calculations, EMI, SIP, Age, Currency Note Count, Saved History, and Games work 100% offline. Restricted tools (Save & UPI QR) need a 1-second online check once every 72 hours unless upgraded to the Premium version."
           },
           {
             q: "2. Where are my Name, Photo, UPI ID, and Saved Calculations stored?",
-            a: "Everything is stored privately inside your own phone/browser memory (localStorage). We never upload your personal photo, contact number, UPI ID, or shop calculations to any external server."
+            a: "Everything is stored privately inside your own phone/browser memory (localStorage). HisabCalc never uploads your personal photo, contact number, UPI ID, or shop calculations to any external server."
           },
           {
             q: "3. How does the Dual UPI QR feature work?",
-            a: "You can save a Primary UPI ID (UPI 1) and a Backup UPI ID (UPI 2) from the Three-Dot menu. When you tap the QR button, it generates an instant payment QR for the current total amount, and you can switch between UPI 1 and UPI 2 with one tap if one bank server is down."
+            a: "You can save a Primary UPI ID (UPI 1) and a Backup UPI ID (UPI 2) from the Three-Dot menu. When you tap the QR button for any amount greater than zero, it generates an instant payment QR, and you can switch between UPI 1 and UPI 2 with one tap if one bank server is down."
           },
           {
             q: "4. Why can I edit foreign currency rates manually?",
-            a: "Because the app works offline and different banks or money exchangers apply different conversion margins, you can set your exact rate for USD, CNY, AED, and RUB anytime."
+            a: "Because HisabCalc works offline and different banks or money exchangers apply different conversion margins, you can set your exact rate for USD, CNY, AED, and RUB anytime."
           },
           {
-            q: "5. How do I install this as an app on my phone?",
-            a: "Open the Three-Dot menu (⋮) and tap 'Install as App', or use your browser's 'Add to Home screen' option. It will appear on your home screen like a native app."
+            q: "5. How do I install HisabCalc as an app on my phone?",
+            a: "Open the Three-Dot menu (⋮) in the calculator and tap 'Install as App', or use your browser's 'Add to Home screen' option. It will appear on your home screen like a native app."
           }
         ],
         legal: [
           {
-            title: "📜 Software Licence Agreement",
+            title: "📜 HisabCalc Software Licence Agreement",
             items: [
               "Personal & Retail Licence: HisabCalc is licensed for personal, educational, and retail counter calculations.",
               "Anti-Tamper & Copyright: Reverse engineering, unauthorized copying, or tampering with offline timer checks is prohibited.",
@@ -395,16 +558,17 @@
           {
             title: "⚖️ Terms of Use & Disclaimer",
             items: [
-              "Users are responsible for verifying their saved UPI IDs before accepting customer payments.",
+              "Users are responsible for verifying their saved UPI IDs and payment confirmation before accepting customer payments.",
               "EMI, SIP, and Currency conversions are mathematical estimates; please verify final figures with your bank before financial commitments."
             ]
           }
         ]
       },
       hi: {
+        sub: "HisabCalc की गोपनीयता नीति, सॉफ्टवेयर लाइसेंस और सामान्य सवालों के जवाब हिंदी और अंग्रेजी में।",
         faq: [
           {
-            q: "1. क्या यह कैलकुलेटर बिना इंटरनेट के चलता है?",
+            q: "1. क्या HisabCalc बिना इंटरनेट के चलता है?",
             a: "जी हाँ। सभी सामान्य हिसाब-किताब, EMI, SIP, उम्र (Age), नोट गिनती, हिस्ट्री और गेम्स 100% ऑफलाइन चलते हैं। Save और UPI QR फीचर हर 72 घंटे में 1 सेकंड ऑनलाइन होने पर रिन्यू होते हैं (Premium वर्जन में कोई समय सीमा नहीं रहती)।"
           },
           {
@@ -417,7 +581,7 @@
           },
           {
             q: "4. करेंसी रेट खुद एडिट करने का विकल्प क्यों दिया गया है?",
-            a: "क्योंकि यह ऐप ऑफलाइन काम करता है और हर बैंक या मनी-एक्सचेंजर का रेट थोड़ा अलग होता है, इसलिए आप USA ($), China (¥), Dubai (AED) और Russia (₽) का सही रेट खुद अपडेट कर सकते हैं।"
+            a: "क्योंकि HisabCalc ऑफलाइन काम करता है और हर बैंक या मनी-एक्सचेंजर का रेट थोड़ा अलग होता है, इसलिए आप USA ($), China (¥), Dubai (AED) और Russia (₽) का सही रेट खुद अपडेट कर सकते हैं।"
           },
           {
             q: "5. इसे फोन में असली ऐप की तरह कैसे इंस्टॉल करें?",
@@ -456,6 +620,7 @@
       currentLang = lang;
       document.getElementById("btnEn").classList.toggle("active", lang === "en");
       document.getElementById("btnHi").classList.toggle("active", lang === "hi");
+      document.getElementById("heroSubText").textContent = DATA[lang].sub;
       renderContent();
     }
 
@@ -463,7 +628,7 @@
       currentSection = sec;
       document.getElementById("tabFaq").classList.toggle("active", sec === "faq");
       document.getElementById("tabLegal").classList.toggle("active", sec === "legal");
-      document.getElementById("crumbCurrent").textContent = sec === "faq" ? "FAQ" : "Legal & Licence";
+      document.getElementById("crumbCurrent").textContent = sec === "faq" ? "FAQ" : "Legal & Privacy";
       renderContent();
     }
 
