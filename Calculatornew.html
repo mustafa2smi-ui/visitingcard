@@ -1656,24 +1656,7 @@ function debouncedSaveSession() {
       expression += fn;
       updateDisplay();
     }
-/*
-    function clearAll() {
-      if (expression !== "") pushUndo();
-      expression = "";
-      exprDisplay.textContent = "";
-      resultDisplay.textContent = "0";
-      updateCurrencyStrip(0);
-      saveLastSession();
-      updateExprCount();
-    }
 
-    function backspace() {
-      if (!expression) return;
-      pushUndo();
-      expression = expression.slice(0, -1);
-      updateDisplay();
-    }
-    */
 function clearAll() {
   if (expression !== "") pushUndo();
   expression = "";
@@ -1970,10 +1953,16 @@ function saveUpiId(openQrAfterSave) {
 
 function handleQrClick() {
   if (isFeatureBlocked("qr")) return;
+  const amt = getCurrentTotalNumber();
+  if (!amt || amt <= 0) {
+    showToast("QR banane ke liye 0 se zyada rakam honi chahiye!");
+    return;
+  }
   const savedUpi1 = localStorage.getItem("smart_calc_upi");
   if (!savedUpi1) openUpiModal(true);
   else showQrWindow(activeUpiSlot);
 }
+
 
 function showQrWindow(slot = 1) {
   const upi1 = localStorage.getItem("smart_calc_upi") || "";
@@ -2032,34 +2021,46 @@ function showQrWindow(slot = 1) {
 
     // --- Save Button & Saved Calculations Section ---
     function openSavePrompt() {
-      if (isFeatureBlocked("save")) return;
-      const expr = escapeHTML(exprDisplay.textContent.trim() || resultDisplay.textContent.trim());
-      const total = escapeHTML(resultDisplay.textContent.trim());
-      openModal("📌 Save This Calculation", `
-        <div class="result-card" style="margin-top:0; margin-bottom:10px;">
-          <div style="font-size:12px; color:var(--text-secondary);">Hisab: ${expr}</div>
-          <div style="font-size:20px; font-weight:800; color:#16a34a;">Total: ${total}</div>
-        </div>
-        <div class="form-group">
-          <label>Title / Note (e.g. Dukan Hisab, Ration, Party Name)</label>
-          <input type="text" id="saveNoteInp" maxlength="50" placeholder="Enter note or title..." />
-        </div>
-        <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
-        <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
-      `);
-    }
+  if (isFeatureBlocked("save")) return;
+  const rawExpr = exprDisplay.textContent.trim();
+  const rawTotal = resultDisplay.textContent.trim();
+  const numTotal = parseFloat(rawTotal);
 
-    function confirmSaveCalc() {
-      const title = sanitizeText(document.getElementById("saveNoteInp").value, 50) || "Saved Hisab";
-      const expr = sanitizeText(exprDisplay.textContent.trim() || resultDisplay.textContent.trim(), 100);
-      const total = sanitizeText(resultDisplay.textContent.trim(), 40);
-      const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  if ((!rawExpr && (!numTotal || numTotal === 0)) || rawTotal === "Error" || rawTotal === "Cannot divide by 0") {
+    showToast("Save karne ke liye pehle koi hisab calculate karein!");
+    return;
+  }
 
-      savedCalcs.unshift({ title, expr, total, date: dateStr });
-      localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
-      showToast("Saved successfully!");
-      openSavedModal();
-    }
+  const expr = escapeHTML(rawExpr || rawTotal);
+  const total = escapeHTML(rawTotal);
+
+  openModal("📌 Save This Calculation", `
+    <div class="result-card" style="margin-top:0; margin-bottom:10px;">
+      <div style="font-size:12px; color:var(--text-secondary);">Hisab: ${expr}</div>
+      <div style="font-size:20px; font-weight:800; color:#16a34a;">Total: ${total}</div>
+    </div>
+    <div class="form-group">
+      <label>Title / Note (Max 40 characters)</label>
+      <input type="text" id="saveNoteInp" maxlength="40" placeholder="e.g. Dukan Hisab, Party Name..." />
+    </div>
+    <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
+    <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
+  `);
+}
+
+function confirmSaveCalc() {
+  const title = sanitizeText(document.getElementById("saveNoteInp").value, 40) || "Saved Hisab";
+  const expr = sanitizeText(exprDisplay.textContent.trim() || resultDisplay.textContent.trim(), 100);
+  const total = sanitizeText(resultDisplay.textContent.trim(), 30);
+  const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+
+  savedCalcs.unshift({ title, expr, total, date: dateStr });
+  if (savedCalcs.length > 100) savedCalcs.pop(); // Storage safety limit
+  localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
+  showToast("Saved successfully!");
+  openSavedModal();
+}
+
 
     function openSavedModal() {
       threeDotMenu.classList.remove("open");
@@ -2635,10 +2636,7 @@ function useHistoryByIdx(idx) {
   document.querySelectorAll("#modalBody input[data-denom]").forEach(inp => {
     const denom = parseInt(inp.dataset.denom, 10);
     let qty = parseInt(inp.value, 10) || 0;
-    if (qty < 0) {
-      qty = 0;
-      inp.value = "";
-    }
+    if (qty > 99999) { qty = 99999; inp.value = 99999; }
     const sub = denom * qty;
     document.getElementById(`sub_${denom}`).textContent = `₹${sub.toLocaleString("en-IN")}`;
     grandTotal += sub;
