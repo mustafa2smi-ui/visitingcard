@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smart Calculator - All-in-One Offline Calculator, Currency & UPI QR</title>
-  <meta name="description" content="Fast, lightweight offline Smart Calculator with Dark Mode, live 4-country currency converter, UPI QR generator, EMI, SIP, Age, Note Counter, and Full-Screen 1-999 Balloon Pattern Game." />
-  <meta name="keywords" content="Smart Calculator, Offline Calculator PWA, UPI QR Calculator, Currency Converter, EMI SIP Calculator, Balloon Pattern Game" />
+    <title>HisabCalc — Offline Smart Calculator, Dual UPI QR &amp; Currency App</title>
+  <meta name="description" content="HisabCalc is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, 4-country currency converter, EMI, SIP, Note Counter, Torch, and 1-999 Balloon Game." />
+  <meta name="keywords" content="HisabCalc, Offline Calculator India, Dual UPI QR Calculator, Shop Billing Calculator, Currency Converter, EMI SIP Calculator, Note Counter" />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#16a34a" />
   <link rel="manifest" href="manifest.json" />
 
+  <!-- Instant Built-in Favicon (Browser Tab & Google Search Icon) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2316a34a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EHC%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a34a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EHC%3C/text%3E%3C/svg%3E" />
+
   <!-- Open Graph / Social Sharing Tags -->
-  <meta property="og:title" content="Smart Calculator - Offline Calculator & UPI QR Tool" />
-  <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and full-screen 1-999 balloon learning game." />
+  <meta property="og:site_name" content="HisabCalc" />
+  <meta property="og:title" content="HisabCalc — Offline Smart Calculator &amp; Dual UPI QR App" />
+  <meta property="og:description" content="Fast offline calculator with Dark Mode, live 4-country currency strip, Dual UPI QR, Note Counter, and 1-999 Balloon Game." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
 
@@ -20,10 +26,10 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Smart Calculator",
+    "name": "HisabCalc",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Android, iOS, Web",
-    "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and full-screen 1-999 stress-free balloon learning game.",
+    "description": "All-in-one offline calculator with Dark Mode, Dual UPI QR payment generator, live currency conversion, EMI/SIP tools, and 1-999 balloon learning game.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -31,7 +37,6 @@
     }
   }
   </script>
-
   <style>
     :root {
       --bg-main: #f4f6fa;
@@ -1091,20 +1096,16 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
-      <div class="menu-divider"></div>
+            <div class="menu-divider"></div>
+      <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openBuyPremiumModal()">👑 Buy Premium Fully Functional App</button>
+      <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
       <button class="menu-item" onclick="installAppPrompt()">📲 Install as App</button>
       <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
-      <div class="menu-divider"></div>
-  <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openBuyPremiumModal()">👑 Buy Premium Fully Functional App</button>
-  <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
-  <button class="menu-item" onclick="installAppPrompt()">📲 Install as App</button>
-  <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
-  <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
-    <strong>HisabCalc v1.0</strong><br/>
-    100% Offline • Safe &amp; Local Storage
-  </div>
+      <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
+        <strong>HisabCalc v1.0</strong><br/>
+        100% Offline • Safe &amp; Local Storage
+      </div>
     </div>
-
     <!-- Large Display Screen with Analog Wall Clock Watermark -->
     <div class="display-box">
       <div class="clock-watermark" id="clockWatermark">
@@ -1649,14 +1650,16 @@ function debouncedSaveSession() {
   updateDisplay();
 }
 
-
     function appendSci(fn) {
+      if (justEvaluated) {
+        justEvaluated = false;
+        expression = "";
+      }
       speakKeyPress(fn);
       pushUndo();
       expression += fn;
       updateDisplay();
     }
-
 function clearAll() {
   if (expression !== "") pushUndo();
   expression = "";
@@ -1685,49 +1688,53 @@ function backspace() {
   return Number(num.toFixed(10)).toString(); // 0.1+0.2 = 0.3 & chhote decimals dono safe
 }
 
-function evaluateExpression(raw) {
-  if (!raw) return "";
-  raw = raw.replace(/[+\-×÷^]+$/, "");
-  if (!raw) return "";
-  try {
-    let formatted = raw
-      .replace(/×/g, "*")
-      .replace(/÷/g, "/");
+    function evaluateExpression(raw) {
+      if (!raw) return "";
+      raw = raw.replace(/[+\-×÷^]+$/, "");
+      if (!raw) return "";
+      try {
+        // Implicit multiplication support: 2π -> 2*π, 2(5) -> 2*(5), 2sin(30) -> 2*sin(30)
+        let formatted = raw
+          .replace(/(\d|\)|π|e)(\(|π|e|√|sin|cos|tan|log)/g, "$1*$2")
+          .replace(/(\))(\d)/g, "$1*$2")
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/");
 
-    formatted = formatted.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, "($1 $2 ($1 * $3 / 100))");
-    formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+        formatted = formatted.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, "($1 $2 ($1 * $3 / 100))");
+        formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
 
-    formatted = formatted
-      .replace(/π/g, String(Math.PI))
-      .replace(/\be\b/g, String(Math.E))
-      .replace(/√\(/g, "Math.sqrt(")
-      .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
-      .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
-      .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
-      .replace(/log\(/g, "Math.log10(")
-      .replace(/\^/g, "**");
+        formatted = formatted
+          .replace(/π/g, String(Math.PI))
+          .replace(/\be\b/g, String(Math.E))
+          .replace(/√\(/g, "Math.sqrt(")
+          .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
+          .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
+          .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
+          .replace(/log\(/g, "Math.log10(")
+          .replace(/\^/g, "**");
 
-    const openCount = (formatted.match(/\(/g) || []).length;
-    const closeCount = (formatted.match(/\)/g) || []).length;
-    if (openCount > closeCount) {
-      formatted += ")".repeat(openCount - closeCount);
+        const openCount = (formatted.match(/\(/g) || []).length;
+        const closeCount = (formatted.match(/\)/g) || []).length;
+        if (openCount > closeCount) {
+          formatted += ")".repeat(openCount - closeCount);
+        }
+
+        // Security Whitelist
+        const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10)/g, "");
+        if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) {
+          return "Error";
+        }
+
+        const val = Function('"use strict";return (' + formatted + ')')();
+        if (typeof val === "number") {
+          return formatCalculatorNumber(val);
+        }
+        return "";
+      } catch {
+        return "";
+      }
     }
 
-    // Security Whitelist: Sirf safe math tokens allow karein (localStorage injection blocked)
-    const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10|PI)/g, "");
-    if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) {
-      return "Error";
-    }
-
-    const val = Function('"use strict";return (' + formatted + ')')();
-    if (typeof val === "number") {
-      return formatCalculatorNumber(val);
-    }
-    return "";
-  } catch {
-    return "";
-  }
-}
 function adjustExpressionZoomAndScroll() {
   const len = expression.length;
   if (len > 65) {
@@ -1999,7 +2006,6 @@ function showQrWindow(slot = 1) {
     </div>
   `, true);
 }
-
 
     async function shareQrImage(upiLink, amt) {
       const img = document.getElementById("generatedQrImg");
