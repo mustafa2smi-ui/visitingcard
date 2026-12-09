@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HisabCalc — Offline Smart Calculator, Dual UPI QR &amp; Currency App</title>
+  <meta name="description" content="HisabCalc is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, 4-country currency converter, EMI, SIP, Note Counter, Torch, and 1-999 Balloon Game." />
+  <meta name="keywords" content="HisabCalc, Offline Calculator India, Dual UPI QR Calculator, Shop Billing Calculator, Currency Converter, EMI SIP Calculator, Note Counter" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2316a34a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EHC%3C/text%3E%3C/svg%3E" />
+
+  <!-- Open Graph / Social Sharing Tags -->
+  <meta property="og:title" content="Smart Calculator - Offline Calculator & UPI QR Tool" />
+  <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and full-screen 1-999 balloon learning game." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_IN" />
+
+  <!-- Structured Data (JSON-LD Schema) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Smart Calculator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android, iOS, Web",
+    "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and full-screen 1-999 stress-free balloon learning game.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "INR"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #f4f6fa;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --btn-num: #ffffff;
+      --btn-num-active: #f1f5f9;
+      --btn-op: #e8eef7;
+      --btn-op-text: #1d4ed8;
+      --btn-clear-bg: #fee2e2;
+      --btn-clear-text: #dc2626;
+      --btn-green: #16a34a;
+      --btn-green-active: #15803d;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --radius-btn: 16px;
+    }
+
+    body.dark-mode {
+      --bg-main: #0b1120;
+      --bg-card: #151f32;
+      --bg-soft: #1e293b;
+      --border-color: #293548;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --btn-num: #151f32;
+      --btn-num-active: #1e293b;
+      --btn-op: #1e2d4a;
+      --btn-op-text: #60a5fa;
+      --btn-clear-bg: #3f1d24;
+      --btn-clear-text: #f87171;
+      --btn-green: #16a34a;
+      --btn-green-active: #15803d;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Compact Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 44px;
+      margin-bottom: 6px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      font-size: 15px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.sound-on {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .icon-btn.sound-off {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .user-center {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      cursor: pointer;
+      padding: 2px 3px;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .user-phone {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .avatar-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 2px;
+      background: conic-gradient(from 0deg, #8b5cf6, #ec4899, #f59e0b, #10b981, #8b5cf6);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-card);
+      display: block;
+    }
+
+    .avatar-letter {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ede9fe, #fce7f3);
+      color: #5b21b6;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+    }
+
+    /* Large Display Screen + Analog Wall Clock Watermark */
+    .display-box {
+      flex: 1;
+      min-height: 140px;
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-bottom: 7px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+.expr-count-badge {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 3;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 20px;
+  display: none;
+  pointer-events: none;
+}
+
+    .clock-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.14;
+      z-index: 1;
+    }
+
+    .clock-watermark.hidden {
+      display: none;
+    }
+
+    .watermark-date {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 3px;
+      letter-spacing: 0.4px;
+    }
+
+    .expr-line,
+    .result-line {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      text-align: right;
+    }
+
+    .expr-line {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  word-break: normal;
+  overflow-wrap: break-word;
+  overflow-y: auto;
+  max-height: 82px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+  transition: font-size 0.12s ease;
+}
+
+
+    .result-line {
+      font-size: 44px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow-x: auto;
+      line-height: 1.12;
+    }
+
+    /* Live 4-Country Currency Bar */
+    .currency-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+      margin-bottom: 7px;
+      cursor: pointer;
+    }
+
+    .curr-pill {
+      min-width: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 4px 5px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .curr-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: block;
+      white-space: nowrap;
+    }
+
+    .curr-val {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: block;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .curr-val::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Scientific Bar */
+    .sci-panel {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .sci-panel.active {
+      display: grid;
+    }
+
+    .sci-btn {
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: var(--btn-op);
+      color: var(--btn-op-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 7 Light Pastel Action Buttons */
+    .extra-slots-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .slot-btn {
+      height: 42px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1;
+      transition: transform 0.1s ease;
+    }
+
+    .slot-btn:active {
+      transform: scale(0.94);
+    }
+
+    .pastel-violet { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+    .pastel-blue   { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+    .pastel-pink   { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+    .pastel-amber  { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .pastel-rose   { background: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
+    .pastel-green  { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .pastel-slate  { background: #e2e8f0; color: #1e293b; border-color: #cbd5e1; }
+
+    body.dark-mode .pastel-violet { background: #2e1065; color: #e9d5ff; border-color: #4c1d95; }
+    body.dark-mode .pastel-blue   { background: #0c4a6e; color: #bae6fd; border-color: #0369a1; }
+    body.dark-mode .pastel-pink   { background: #500724; color: #fbcfe8; border-color: #831843; }
+    body.dark-mode .pastel-amber  { background: #451a03; color: #fde68a; border-color: #78350f; }
+    body.dark-mode .pastel-rose   { background: #4c0519; color: #fecdd3; border-color: #881337; }
+    body.dark-mode .pastel-green  { background: #052e16; color: #bbf7d0; border-color: #14532d; }
+    body.dark-mode .pastel-slate  { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+
+    /* Main Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      height: 54px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-btn);
+      background: var(--btn-num);
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+      background: var(--btn-num-active);
+    }
+
+    .key-op {
+      background: var(--btn-op);
+      color: var(--btn-op-text);
+      font-size: 24px;
+    }
+
+    .key-clear {
+      background: var(--btn-clear-bg);
+      color: var(--btn-clear-text);
+      font-size: 19px;
+    }
+
+    .key-equal {
+      background: var(--btn-green);
+      color: #ffffff;
+      border: none;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+
+    .key-equal:active {
+      background: var(--btn-green-active);
+    }
+
+    /* Dropdown Menu */
+    .dropdown-menu {
+      position: absolute;
+      top: 50px;
+      left: 12px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      padding: 6px;
+      width: 230px;
+      max-height: 78dvh;
+      overflow-y: auto;
+      display: none;
+      z-index: 60;
+      border: 1px solid var(--border-color);
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .menu-item {
+      width: 100%;
+      padding: 9.5px 12px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-soft);
+    }
+
+    .menu-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 8px;
+    }
+
+    /* Full-Screen Game Screen (Replaces Popup Window) */
+    .game-fullscreen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-main);
+      z-index: 85;
+      display: none;
+      flex-direction: column;
+      padding: 10px 12px 14px;
+      overflow-y: auto;
+    }
+
+    .game-fullscreen.open {
+      display: flex;
+    }
+
+    .game-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .back-calc-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .back-calc-btn:active {
+      transform: scale(0.95);
+    }
+
+    .game-screen-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .game-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .game-tab-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .game-tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .level-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .lvl-btn {
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lvl-btn.active {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+    }
+
+    .game-status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+    }
+
+    .digit-slots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .digit-chip {
+      padding: 4px 13px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 900;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-secondary);
+    }
+
+    .digit-chip.active {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      transform: scale(1.1);
+    }
+
+    .digit-chip.done {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
+    .balloon-board-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .balloon-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 14px;
+      background: var(--bg-card);
+      border-radius: 22px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .balloon-cell {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid #93c5fd;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #60a5fa 65%, #2563eb);
+      box-shadow: 0 4px 8px rgba(37, 99, 235, 0.25);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .balloon-cell.hint-target {
+      border: 3px dashed #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+
+    .balloon-cell.golden-target {
+      border: 3px solid #f59e0b;
+      background: radial-gradient(circle at 30% 30%, #fef9c3, #facc15 60%, #d97706);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.75);
+      color: #78350f;
+      text-shadow: none;
+    }
+
+    @keyframes gentleBlink {
+      0%, 100% { border-color: #f59e0b; box-shadow: 0 0 11px rgba(245, 158, 11, 0.7); }
+      50% { border-color: #93c5fd; box-shadow: none; }
+    }
+
+    .balloon-cell.blink-target {
+      animation: gentleBlink 1.5s infinite;
+    }
+
+    .balloon-cell.pop-green {
+      transform: scale(0.88);
+      background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e 65%, #15803d);
+      border-color: #16a34a;
+      box-shadow: 0 0 12px rgba(22, 163, 74, 0.55);
+    }
+
+    .balloon-cell.pop-red {
+      transform: scale(0.84);
+      background: radial-gradient(circle at 30% 30%, #fecaca, #ef4444 65%, #b91c1c);
+      border-color: #dc2626;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.55);
+    }
+
+    .best-scores-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #854d0e;
+    }
+
+    .tap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex: 1;
+      align-content: center;
+    }
+
+    .tap-num-btn {
+      height: 74px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text-primary);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tap-num-btn.done {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+      opacity: 0.55;
+    }
+
+    .tap-num-btn.wrong {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    /* Modals (For Tools, Profile, QR, History, Save) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 18px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-card.qr-red-border {
+      border: 4px solid #b91c1c;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tool-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .tool-icon { font-size: 24px; margin-bottom: 5px; }
+    .tool-name { font-size: 12.5px; font-weight: 700; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      font-size: 15px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .danger-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .result-card {
+      margin-top: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .list-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .list-item-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .del-item-btn {
+      border: none;
+      background: #fee2e2;
+      color: #dc2626;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .info-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    body.dark-mode .info-note {
+      background: #172554;
+      border-color: #1e40af;
+      color: #bfdbfe;
+    }
+
+    .note-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .note-row span { width: 70px; font-weight: 700; font-size: 14px; }
+    .note-row input { width: 85px; padding: 7px; background: var(--bg-soft); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 9px; text-align: center; }
+    .note-row strong { width: 90px; text-align: right; font-size: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      text-align: center;
+      max-width: 90%;
+    }
+    /* Expandable Quick Drawer */
+.quick-drawer {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  animation: slideDownFade 0.16s ease;
+}
+
+.quick-drawer.open {
+  display: grid;
+}
+
+@keyframes slideDownFade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quick-pill-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-soft);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.quick-pill-btn.sound-on {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.quick-pill-btn.sound-off {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.quick-pill-btn.torch-on {
+  background: #fef08a;
+  color: #854d0e;
+  border-color: #facc15;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
+}
+    /* Itemized List Mode Display */
+    .expr-line.list-active {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14.5px !important;
+      max-height: 115px;
+      padding-top: 18px;
+      text-align: left;
+    }
+
+    .expr-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 4px 9px;
+    }
+
+    .expr-list-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .expr-list-left::-webkit-scrollbar {
+      display: none;
+    }
+
+    .expr-list-idx {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .expr-list-idx {
+      background: #1e3a8a;
+      color: #bfdbfe;
+    }
+
+    .expr-list-val {
+      font-weight: 800;
+      color: #16a34a;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slot-btn.list-on {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border-color: #1d4ed8 !important;
+    }
+    .expr-list-row.new-line-ready {
+      border: 1px dashed #2563eb;
+      opacity: 0.78;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar: Menu + Tools + Sound + Dark Mode | Name & Number | Glowing Avatar -->
+    <div class="top-bar">
+      <div class="top-left">
+  <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="5" r="2.3"/>
+      <circle cx="12" cy="12" r="2.3"/>
+      <circle cx="12" cy="19" r="2.3"/>
+    </svg>
+  </button>
+
+  <button class="icon-btn" id="toolsGridBtn" title="More Calculators" aria-label="More Calculators">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+  </button>
+
+  <!-- Single Expandable Quick-Controls Button -->
+  <button class="icon-btn" id="quickToolsBtn" onclick="toggleQuickDrawer(event)" title="Quick Controls">🎛️</button>
+</div>
+
+      <div class="user-center" onclick="openProfileModal()" title="Tap to edit profile">
+        <div class="user-name" id="headerUserName">Tap to Add Name</div>
+        <div class="user-phone" id="headerUserPhone">+91 Add Contact</div>
+      </div>
+
+      <div class="avatar-wrap" id="avatarContainer" onclick="openProfileModal()" title="Profile Photo / Logo"></div>
+    </div>
+<!-- Expandable Quick Controls Bar (Sound, Dark Mode, Torch) -->
+<div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
+  <button class="quick-pill-btn sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()">
+    <span>🔊</span><small>Sound</small>
+  </button>
+  <button class="quick-pill-btn" id="darkModeBtn" onclick="toggleDarkMode()">
+    <span>🌙</span><small>Theme</small>
+  </button>
+  <button class="quick-pill-btn" id="torchBtn" onclick="toggleTorch()">
+    <span>🔦</span><small>Torch</small>
+  </button>
+</div>
+
+    <!-- Three Dot Dropdown -->
+    <div class="dropdown-menu" id="threeDotMenu">
+      <button class="menu-item" onclick="toggleDarkMode()">🌓 Switch Dark / Light Mode</button>
+      <button class="menu-item" onclick="toggleScientific()">🔬 Scientific Mode</button>
+      <button class="menu-item" onclick="openSavedModal()">📌 Saved Calculations</button>
+      <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
+      <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
+      <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
+      <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
+      <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openOfficialWebsiteModal()">🌐 Official Website &amp; Pro App</button>
+      <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
+      <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
+      <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
+        <strong>HisabCalc Android v1.0</strong><br/>
+        100% Offline • Safe &amp; Local Storage
+      </div>
+    </div>
+
+    <!-- Large Display Screen with Analog Wall Clock Watermark -->
+    <div class="display-box">
+      <div class="clock-watermark" id="clockWatermark">
+        <svg width="112" height="112" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="4" />
+          <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
+          <g id="clockTicks"></g>
+          <line id="hourHand" x1="60" y1="60" x2="60" y2="30" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+          <line id="minHand" x1="60" y1="60" x2="60" y2="18" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          <line id="secHand" x1="60" y1="60" x2="60" y2="14" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="60" cy="60" r="4" fill="currentColor" />
+        </svg>
+        <div class="watermark-date" id="watermarkDate"></div>
+      </div>
+<div class="expr-count-badge" id="exprCountBadge">Count: 0</div>
+      <div class="expr-line" id="exprDisplay"></div>
+      <div class="result-line" id="resultDisplay">0</div>
+    </div>
+
+    <!-- Live 4 Countries Currency Strip (USA, China, Dubai, Russia) -->
+    <div class="currency-strip" onclick="openCurrencyRatesModal()" title="Tap to edit rates">
+      <div class="curr-pill">
+        <span class="curr-label">🇺🇸 USA ($)</span>
+        <span class="curr-val" id="rateUsd">$0.00</span>
+      </div>
+      <div class="curr-pill">
+        <span class="curr-label">🇨🇳 China (¥)</span>
+        <span class="curr-val" id="rateCny">¥0.00</span>
+      </div>
+      <div class="curr-pill">
+        <span class="curr-label">🇦🇪 Dubai</span>
+        <span class="curr-val" id="rateAed">0.00 AED</span>
+      </div>
+      <div class="curr-pill">
+        <span class="curr-label">🇷🇺 Russia (₽)</span>
+        <span class="curr-val" id="rateRub">₽0.00</span>
+      </div>
+    </div>
+
+    <!-- Scientific Bar -->
+    <div class="sci-panel" id="sciPanel">
+      <button class="sci-btn" onclick="appendSci('sin(')">sin</button>
+      <button class="sci-btn" onclick="appendSci('cos(')">cos</button>
+      <button class="sci-btn" onclick="appendSci('tan(')">tan</button>
+      <button class="sci-btn" onclick="appendSci('log(')">log</button>
+      <button class="sci-btn" onclick="appendSci('√(')">√</button>
+      <button class="sci-btn" onclick="appendValue('(')">(</button>
+      <button class="sci-btn" onclick="appendValue(')')">)</button>
+      <button class="sci-btn" onclick="appendValue('^')">xʸ</button>
+      <button class="sci-btn" onclick="appendValue('π')">π</button>
+      <button class="sci-btn" onclick="appendValue('e')">e</button>
+    </div>
+
+    <!-- 7 Light Pastel Action Buttons -->
+    <div class="extra-slots-row">
+      <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
+            <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
+      <button class="slot-btn pastel-pink" onclick="shareFullCalc()">📤<span>Share</span></button>
+      <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
+      <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
+      <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
+      <button class="slot-btn pastel-slate" onclick="openFullScreenGame('balloon')">🎈<span>Game</span></button>
+    </div>
+
+    <!-- Main Keypad -->
+    <div class="keypad">
+      <button class="key-btn key-clear" onclick="clearAll()">AC</button>
+      <button class="key-btn key-op" onclick="backspace()">⌫</button>
+      <button class="key-btn key-op" onclick="appendValue('%')">%</button>
+      <button class="key-btn key-op" onclick="appendValue('÷')">÷</button>
+
+      <button class="key-btn" onclick="appendValue('7')">7</button>
+      <button class="key-btn" onclick="appendValue('8')">8</button>
+      <button class="key-btn" onclick="appendValue('9')">9</button>
+      <button class="key-btn key-op" onclick="appendValue('×')">×</button>
+
+      <button class="key-btn" onclick="appendValue('4')">4</button>
+      <button class="key-btn" onclick="appendValue('5')">5</button>
+      <button class="key-btn" onclick="appendValue('6')">6</button>
+      <button class="key-btn key-op" onclick="appendValue('-')">−</button>
+
+      <button class="key-btn" onclick="appendValue('1')">1</button>
+      <button class="key-btn" onclick="appendValue('2')">2</button>
+      <button class="key-btn" onclick="appendValue('3')">3</button>
+      <button class="key-btn key-op" onclick="appendValue('+')">+</button>
+
+      <button class="key-btn" onclick="appendValue('00')">00</button>
+      <button class="key-btn" onclick="appendValue('0')">0</button>
+      <button class="key-btn" onclick="appendValue('.')">.</button>
+      <button class="key-btn key-equal" onclick="calculateFinal()">=</button>
+    </div>
+
+    <!-- FULL-SCREEN GAME VIEW (Same size as Calculator) -->
+    <div class="game-fullscreen" id="gameFullScreenView">
+      <div class="game-top-bar">
+        <button class="back-calc-btn" onclick="closeFullScreenGame()">← Calculator</button>
+        <span class="game-screen-title">🎮 Brain & Relax Zone</span>
+        <button class="icon-btn" onclick="toggleDarkMode()" title="Dark / Light Mode">🌓</button>
+      </div>
+
+      <div class="game-tabs">
+        <button class="game-tab-btn active" id="tabBtnBalloon" onclick="switchFullScreenGame('balloon')">🎈 1–999 Balloon Draw</button>
+        <button class="game-tab-btn" id="tabBtnTap" onclick="switchFullScreenGame('tap')">⚡ 1–12 Fast Tap</button>
+      </div>
+
+      <div id="gameFullBody" style="flex:1; display:flex; flex-direction:column;"></div>
+    </div>
+  </div>
+
+  <!-- General Modal (For Calculators, Profile, QR, History, Save) -->
+  <div class="modal-overlay" id="mainModal">
+    <div class="modal-card" id="modalCardBox">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">Window</span>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    // --- XSS & Input Sanitization Helpers ---
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeText(str, maxLen = 60) {
+      if (!str) return "";
+      return String(str).replace(/[<>]/g, "").trim().slice(0, maxLen);
+    }
+    let justEvaluated = false;
+    let expression = "";
+    let undoStack = [];
+    let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
+    let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
+    let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
+    let deferredInstallPrompt = null;
+
+    let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
+      USD: 0.0118,
+      CNY: 0.0855,
+      AED: 0.0434,
+      RUB: 1.15
+    }));
+
+    const exprDisplay = document.getElementById("exprDisplay");
+    const resultDisplay = document.getElementById("resultDisplay");
+    const threeDotBtn = document.getElementById("threeDotBtn");
+    const threeDotMenu = document.getElementById("threeDotMenu");
+    const toolsGridBtn = document.getElementById("toolsGridBtn");
+
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
+    }
+
+    // --- PWA Install & Share App ---
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function installAppPrompt() {
+      threeDotMenu.classList.remove("open");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          showToast("App installing...");
+        }
+        deferredInstallPrompt = null;
+      } else {
+        openModal("📲 Install as App", `
+          <div class="info-note">
+            Is Smart Calculator ko apne phone par asli App ki tarah install karne ke liye neeche diye steps follow karein:
+          </div>
+          <div class="result-card" style="margin-top:0;">
+            <strong>Android (Chrome):</strong><br/>
+            1. Browser ke upar right side mein <b>3 dots (⋮)</b> par tap karein.<br/>
+            2. <b>"Add to Home screen"</b> ya <b>"Install app"</b> chunein.<br/><br/>
+            <strong>iPhone (Safari):</strong><br/>
+            1. Neeche <b>Share (⬆️)</b> button dabayein.<br/>
+            2. <b>"Add to Home Screen"</b> par tap karein.
+          </div>
+          <button class="action-btn" style="margin-top:10px;" onclick="closeModal()">Samajh Gaya</button>
+        `);
+      }
+    }
+
+    function shareAppLink() {
+      threeDotMenu.classList.remove("open");
+      const shareData = {
+        title: "Smart Calculator App",
+        text: "Yeh offline Smart Calculator try karein — Dark Mode, Live Currency, UPI QR, EMI/SIP aur Full-Screen 1-999 Balloon Game ke saath!",
+        url: window.location.href
+      };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`).then(() => {
+          showToast("App link copied! Ab share karein.");
+        });
+      } else {
+        showToast("Browser URL copy karke share karein");
+      }
+    }
+
+    // --- Dark Mode Toggle ---
+    function toggleQuickDrawer(e) {
+  if (e) e.stopPropagation();
+  threeDotMenu.classList.remove("open");
+  document.getElementById("quickDrawer").classList.toggle("open");
+}
+
+// Bahar kahin tap karne par drawer aur menu dono band hon
+document.addEventListener("click", () => {
+  threeDotMenu.classList.remove("open");
+  const qd = document.getElementById("quickDrawer");
+  if (qd) qd.classList.remove("open");
+});
+
+function updateKeySoundBtnUI() {
+  const btn = document.getElementById("keySoundToggleBtn");
+  if (!btn) return;
+  if (isKeySoundOn) {
+    btn.innerHTML = "<span>🔊</span><small>Unmute</small>";
+    btn.classList.add("sound-on");
+    btn.classList.remove("sound-off");
+  } else {
+    btn.innerHTML = "<span>🔇</span><small>Muted</small>";
+    btn.classList.add("sound-off");
+    btn.classList.remove("sound-on");
+  }
+}
+
+function initDarkMode() {
+  const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
+  document.body.classList.toggle("dark-mode", isDark);
+  const btn = document.getElementById("darkModeBtn");
+  if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
+}
+
+function toggleDarkMode() {
+  threeDotMenu.classList.remove("open");
+  const isDark = document.body.classList.toggle("dark-mode");
+  localStorage.setItem("smart_calc_dark_mode", isDark ? "1" : "0");
+  const btn = document.getElementById("darkModeBtn");
+  if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
+  showToast(isDark ? "Dark Mode ON" : "Light Mode ON");
+}
+
+
+    function toggleKeySound() {
+      isKeySoundOn = !isKeySoundOn;
+      localStorage.setItem("smart_calc_key_sound", isKeySoundOn ? "1" : "0");
+      updateKeySoundBtnUI();
+      if (!isKeySoundOn && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      showToast(isKeySoundOn ? "Unmuted: Key voice ON" : "Muted: Key voice OFF");
+    }
+
+    function speakKeyPress(val) {
+      if (!isKeySoundOn || !("speechSynthesis" in window)) return;
+      const wordMap = {
+        "0": "zero", "00": "double zero", "1": "one", "2": "two", "3": "three",
+        "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+        ".": "point", "+": "plus", "-": "minus", "×": "multiply", "÷": "divide",
+        "%": "percent", "(": "open bracket", ")": "close bracket", "^": "power",
+        "π": "pi", "e": "e", "sin(": "sin", "cos(": "cos", "tan(": "tan", "log(": "log", "√(": "root"
+      };
+      const spoken = wordMap[val] || val;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = "en-IN";
+      u.rate = 1.25;
+      window.speechSynthesis.speak(u);
+    }
+
+    // --- Last Session Auto-Save & Restore ---
+    function saveLastSession() {
+      localStorage.setItem("smart_calc_last_expr", expression);
+      localStorage.setItem("smart_calc_last_res", resultDisplay.textContent);
+    }
+let _sessionSaveTimer = null;
+function debouncedSaveSession() {
+  clearTimeout(_sessionSaveTimer);
+  _sessionSaveTimer = setTimeout(saveLastSession, 300);
+}
+
+    function restoreLastSession() {
+      const lastExpr = localStorage.getItem("smart_calc_last_expr") || "";
+      const lastRes = localStorage.getItem("smart_calc_last_res") || "0";
+      if (lastExpr || (lastRes && lastRes !== "0")) {
+        expression = lastExpr;
+        exprDisplay.textContent = lastExpr;
+        resultDisplay.textContent = lastRes;
+        updateCurrencyStrip(parseFloat(lastRes) || 0);
+      }
+    }
+
+    window.addEventListener("beforeunload", saveLastSession);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveLastSession();
+    });
+
+    // --- Profile Header with Photo Remove & First-Letter Logo ---
+    function loadProfile() {
+      const savedName = localStorage.getItem("smart_calc_name") || "";
+      const savedPhone = localStorage.getItem("smart_calc_phone") || "";
+      const savedPhoto = localStorage.getItem("smart_calc_photo") || "";
+
+      document.getElementById("headerUserName").textContent = savedName || "Tap to Add Name";
+      document.getElementById("headerUserPhone").textContent = savedPhone || "+91 Add Contact";
+
+      const avatarBox = document.getElementById("avatarContainer");
+      if (savedPhoto && savedPhoto.startsWith("data:image/")) {
+        avatarBox.innerHTML = `<img src="${escapeHTML(savedPhoto)}" class="avatar-img" alt="Profile" />`;
+      } else if (savedName.trim().length > 0) {
+        const firstLetter = escapeHTML(savedName.trim().charAt(0).toUpperCase());
+        avatarBox.innerHTML = `<div class="avatar-letter">${firstLetter}</div>`;
+      } else {
+        avatarBox.innerHTML = `<div class="avatar-letter">👤</div>`;
+      }
+    }
+
+    function openProfileModal() {
+      threeDotMenu.classList.remove("open");
+      const curName = escapeHTML(localStorage.getItem("smart_calc_name") || "");
+      const curPhone = escapeHTML(localStorage.getItem("smart_calc_phone") || "");
+      const hasPhoto = Boolean(localStorage.getItem("smart_calc_photo"));
+
+      openModal("Edit Profile", `
+        <div class="form-group">
+          <label>Your Name (Naam ka pehla akshar logo banega)</label>
+          <input type="text" id="profNameInp" maxlength="40" value="${curName}" placeholder="Enter your name" />
+        </div>
+        <div class="form-group">
+          <label>Contact Number</label>
+          <input type="tel" id="profPhoneInp" maxlength="20" value="${curPhone}" placeholder="Enter contact number" />
+        </div>
+        <div class="form-group">
+          <label>Upload Profile Photo</label>
+          <input type="file" id="profPhotoInp" accept="image/*" />
+        </div>
+        <button class="action-btn" onclick="saveProfile()">Save Profile</button>
+        ${hasPhoto ? `<button class="action-btn danger-btn" style="margin-top:8px;" onclick="removeProfilePhoto()">🗑️ Remove Photo (Use Letter Logo)</button>` : ""}
+      `);
+    }
+
+    function removeProfilePhoto() {
+      localStorage.removeItem("smart_calc_photo");
+      loadProfile();
+      closeModal();
+      showToast("Photo removed! Letter logo active.");
+    }
+
+    function saveProfile() {
+      const nameVal = sanitizeText(document.getElementById("profNameInp").value, 40);
+      const phoneVal = sanitizeText(document.getElementById("profPhoneInp").value, 20);
+      const fileInp = document.getElementById("profPhotoInp");
+
+      localStorage.setItem("smart_calc_name", nameVal);
+      localStorage.setItem("smart_calc_phone", phoneVal);
+
+      if (fileInp.files && fileInp.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            const size = 180;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            localStorage.setItem("smart_calc_photo", canvas.toDataURL("image/jpeg", 0.85));
+            loadProfile();
+            closeModal();
+            showToast("Profile updated!");
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileInp.files[0]);
+      } else {
+        loadProfile();
+        closeModal();
+        showToast("Profile updated!");
+      }
+    }
+
+    // --- Analog Wall Clock + Live Date Watermark ---
+    function initClockTicks() {
+      const ticksGroup = document.getElementById("clockTicks");
+      let html = "";
+      for (let i = 0; i < 12; i++) {
+        const angle = i * 30;
+        html += `<line x1="60" y1="9" x2="60" y2="15" stroke="currentColor" stroke-width="${i % 3 === 0 ? 3 : 1.5}" transform="rotate(${angle} 60 60)" />`;
+      }
+      ticksGroup.innerHTML = html;
+    }
+
+    function updateWallClock() {
+      const now = new Date();
+      const sec = now.getSeconds();
+      const min = now.getMinutes();
+      const hr = now.getHours() % 12;
+
+      document.getElementById("secHand").setAttribute("transform", `rotate(${sec * 6} 60 60)`);
+      document.getElementById("minHand").setAttribute("transform", `rotate(${min * 6 + sec * 0.1} 60 60)`);
+      document.getElementById("hourHand").setAttribute("transform", `rotate(${hr * 30 + min * 0.5} 60 60)`);
+
+      document.getElementById("watermarkDate").textContent = now.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function toggleClockWatermark() {
+      threeDotMenu.classList.remove("open");
+      const el = document.getElementById("clockWatermark");
+      el.classList.toggle("hidden");
+      localStorage.setItem("smart_calc_clock_hide", el.classList.contains("hidden") ? "1" : "0");
+    }
+
+    // --- Menu & Modal Helpers ---
+    threeDotBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      threeDotMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", () => {
+      threeDotMenu.classList.remove("open");
+    });
+
+    toolsGridBtn.addEventListener("click", openToolsHub);
+
+    function openModal(title, html, isQrRed = false) {
+      const card = document.getElementById("modalCardBox");
+      card.classList.toggle("qr-red-border", isQrRed);
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("mainModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("mainModal").classList.remove("open");
+      document.getElementById("modalCardBox").classList.remove("qr-red-border");
+    }
+
+    // --- Calculator Core + Smart Percentage (%) Logic + Undo ---
+    function pushUndo() {
+      undoStack.push(expression);
+      if (undoStack.length > 40) undoStack.shift();
+    }
+
+    function undoAction() {
+      if (undoStack.length === 0) {
+        showToast("Nothing to undo");
+        return;
+      }
+      expression = undoStack.pop();
+      updateDisplay();
+    }
+    function appendValue(val) {
+      const operators = ["+", "-", "×", "÷", "^"];
+
+      // Agar abhi '=' dabaya gaya tha:
+      if (justEvaluated) {
+        justEvaluated = false;
+        // Agar operator (-, ×, ÷, +, %) dabaye to wahi lagega;
+        // Agar number (0-9 ya .) dabaye to purana hisab safe rakh kar apne aap '+' judega!
+        if (!operators.includes(val) && val !== "%") {
+          if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
+            expression += "+";
+          }
+        }
+      }
+
+      const lastChar = expression.slice(-1);
+
+      // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
+      if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
+      if (val === "%" && (lastChar === "%" || lastChar === "." || operators.includes(lastChar))) return;
+
+      // Current number segment nikalen
+      const parts = expression.split(/[+\-×÷^%(]/);
+      const currentNum = parts[parts.length - 1];
+
+      // 2. Leading Zero Validation: 00000 aur 005 ko rokein
+      if (val === "0" || val === "00") {
+        if (currentNum === "0") return;
+        if (currentNum === "" && val === "00") {
+          val = "0";
+        }
+      }
+
+      // 3. Standalone '0' ke baad 1-9 dabane par '0' replace karein (05 -> 5)
+      if (/^[1-9]$/.test(val) && currentNum === "0") {
+        speakKeyPress(val);
+        pushUndo();
+        expression = expression.slice(0, -1) + val;
+        updateDisplay();
+        return;
+      }
+
+      // 4. Double Decimal Validation (5.5.5 block, .5 -> 0.5)
+      if (val === ".") {
+        if (currentNum.includes(".")) return;
+        if (currentNum === "") val = "0.";
+      }
+
+      speakKeyPress(val);
+      pushUndo();
+
+      // 5. Aakhir mein akela '.' ho aur operator dabaye to '.' hatayein
+      if (operators.includes(val) && lastChar === ".") {
+        expression = expression.slice(0, -1);
+      }
+
+      // Lagatar do operators par purana replace karein
+      if (operators.includes(val) && operators.includes(expression.slice(-1))) {
+        if (expression.length === 1 && expression === "-") return;
+        expression = expression.slice(0, -1) + val;
+      } else {
+        expression += val;
+      }
+
+      updateDisplay();
+    }
+
+    function appendSci(fn) {
+      if (justEvaluated) {
+        justEvaluated = false;
+        if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
+          expression += "+";
+        }
+      }
+      speakKeyPress(fn);
+      pushUndo();
+      expression += fn;
+      updateDisplay();
+    }
+
+function clearAll() {
+  if (expression !== "") pushUndo();
+  expression = "";
+  justEvaluated = false;
+  exprDisplay.textContent = "";
+  resultDisplay.textContent = "0";
+  updateCurrencyStrip(0);
+  updateExprCount();
+  saveLastSession();
+}
+
+function backspace() {
+  if (!expression) return;
+  justEvaluated = false;
+  pushUndo();
+  expression = expression.slice(0, -1);
+  updateDisplay();
+}
+    function formatCalculatorNumber(num) {
+  if (isNaN(num)) return "Error";
+  if (!isFinite(num)) return "Cannot divide by 0";
+  if (Object.is(num, -0) || num === 0) return "0"; // -0 ko 0 banayein
+  if (Math.abs(num) >= 1e15 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
+    return num.toExponential(6).replace(/\.?0+e/, "e");
+  }
+  return Number(num.toFixed(10)).toString(); // 0.1+0.2 = 0.3 & chhote decimals dono safe
+}
+
+function renderExpressionView(rawExpr) {
+      if (!isListMode || !rawExpr) {
+        exprDisplay.classList.remove("list-active");
+        exprDisplay.textContent = rawExpr ? rawExpr.replace(/([+\-×÷])/g, "$1\u200B") : "";
+        adjustExpressionZoomAndScroll();
+        return;
+      }
+
+      const items = parseExpressionItems(rawExpr);
+      exprDisplay.classList.add("list-active");
+
+      let rowsHtml = items.map(item => `
+        <div class="expr-list-row">
+          <div class="expr-list-left">
+            <span class="expr-list-idx">${item.index}</span>
+            <span>${item.sign ? `<strong>${escapeHTML(item.sign)}</strong> ` : ""}${escapeHTML(item.term)}</span>
+          </div>
+          <span class="expr-list-val">${item.value !== "" ? "= " + escapeHTML(item.value) : ""}</span>
+        </div>
+      `).join("");
+
+      // Agar '=' dabaya gaya hai to List Mode mein neeche nayi line taiyar dikhayein
+      if (justEvaluated && !/[+\-×÷^]$/.test(rawExpr)) {
+        rowsHtml += `
+          <div class="expr-list-row new-line-ready">
+            <div class="expr-list-left">
+              <span class="expr-list-idx">${items.length + 1}</span>
+              <span style="color:var(--text-secondary);"><strong>+</strong> Next item...</span>
+            </div>
+            <span class="expr-list-val"></span>
+          </div>
+        `;
+      }
+
+      exprDisplay.innerHTML = rowsHtml;
+      exprDisplay.scrollTop = exprDisplay.scrollHeight;
+    }
+function adjustExpressionZoomAndScroll() {
+  const len = expression.length;
+  if (len > 65) {
+    exprDisplay.style.fontSize = "13.5px";
+  } else if (len > 32) {
+    exprDisplay.style.fontSize = "16.5px";
+  } else {
+    exprDisplay.style.fontSize = "22px";
+  }
+  // Hamesha sabse neeche wali nayi line par auto-scroll karein
+  exprDisplay.scrollTop = exprDisplay.scrollHeight;
+}
+    function getCurrentTotalNumber() {
+      const txt = resultDisplay.textContent.replace(/,/g, "");
+      const num = parseFloat(txt);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function updateCurrencyStrip(inrAmount) {
+      const val = Math.abs(inrAmount || 0);
+      document.getElementById("rateUsd").textContent = "$" + (val * fxRates.USD).toFixed(2);
+      document.getElementById("rateCny").textContent = "¥" + (val * fxRates.CNY).toFixed(2);
+      document.getElementById("rateAed").textContent = (val * fxRates.AED).toFixed(2) + " AED";
+      document.getElementById("rateRub").textContent = "₽" + (val * fxRates.RUB).toFixed(2);
+    }
+
+    // --- Edit Currency Rates with Clear Explanation (Wajahat) ---
+    function openCurrencyRatesModal() {
+      threeDotMenu.classList.remove("open");
+      openModal("💱 Edit Currency Rates", `
+        <div class="info-note">
+          <strong>Currency Rate Edit karne ki Wajahat:</strong><br/>
+          1. Yeh calculator <b>bina internet (offline)</b> kaam karta hai, isliye market rate badalne par aap khud naya rate update kar sakte hain.<br/>
+          2. Bank, money-changer ya international card par alag margin/fee lagti hai—aap apna exact rate daal kar bilkul sahi conversion dekh sakte hain.
+        </div>
+        <div class="form-group"><label>🇺🇸 1 INR = USA Dollar (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
+        <div class="form-group"><label>🇨🇳 1 INR = China Yuan (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
+        <div class="form-group"><label>🇦🇪 1 INR = Dubai Dirham (AED)</label><input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" /></div>
+        <div class="form-group"><label>🇷🇺 1 INR = Russia Ruble (RUB)</label><input type="number" step="0.0001" id="inpRub" value="${fxRates.RUB}" /></div>
+        <button class="action-btn" onclick="saveFxRates()">Save Currency Rates</button>
+      `);
+    }
+
+    function saveFxRates() {
+      const u = parseFloat(document.getElementById("inpUsd").value);
+      const c = parseFloat(document.getElementById("inpCny").value);
+      const a = parseFloat(document.getElementById("inpAed").value);
+      const r = parseFloat(document.getElementById("inpRub").value);
+      if (u > 0) fxRates.USD = u;
+      if (c > 0) fxRates.CNY = c;
+      if (a > 0) fxRates.AED = a;
+      if (r > 0) fxRates.RUB = r;
+      localStorage.setItem("smart_calc_fx", JSON.stringify(fxRates));
+      updateCurrencyStrip(getCurrentTotalNumber());
+      closeModal();
+      showToast("Currency rates updated!");
+    }
+const exprCountBadge = document.getElementById("exprCountBadge");
+    let _lastBadgeState = "";
+
+    function updateExprCount() {
+      if (!exprCountBadge) return;
+      // List Mode mein count hide rahega, sirf Normal Mode mein dikhega
+      if (isListMode || !expression) {
+        if (_lastBadgeState !== "HIDE") {
+          exprCountBadge.style.display = "none";
+          _lastBadgeState = "HIDE";
+        }
+        return;
+      }
+
+      const cleanExpr = expression.replace(/^-/, "");
+      const count = (cleanExpr.match(/[+\-×÷]/g) || []).length;
+      const nextText = count > 0 ? "Count: " + count : "HIDE";
+
+      // Sirf tabhi DOM update karein jab number badle (Zero glitch/lag)
+      if (nextText !== _lastBadgeState) {
+        if (nextText === "HIDE") {
+          exprCountBadge.style.display = "none";
+        } else {
+          exprCountBadge.textContent = nextText;
+          exprCountBadge.style.display = "block";
+        }
+        _lastBadgeState = nextText;
+      }
+    }
+
+    function updateDisplay() {
+      updateExprCount();
+      renderExpressionView(expression);
+
+      if (!expression) {
+        resultDisplay.textContent = "0";
+        updateCurrencyStrip(0);
+        debouncedSaveSession();
+        return;
+      }
+      const live = evaluateExpression(expression);
+      if (live === "Cannot divide by 0" || live === "Error") {
+        resultDisplay.textContent = live;
+        updateCurrencyStrip(0);
+      } else if (live !== "") {
+        resultDisplay.textContent = live;
+        updateCurrencyStrip(parseFloat(live));
+      }
+      debouncedSaveSession();
+    }
+
+function calculateFinal() {
+      if (!expression) return;
+      const res = evaluateExpression(expression);
+      if (res === "Cannot divide by 0" || res === "Error") {
+        resultDisplay.textContent = res;
+        showToast(res);
+        return;
+      }
+      if (res !== "") {
+        // Dubara '=' dabane par duplicate history save hone se rokein
+        if (!justEvaluated) {
+          pushUndo();
+          const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          calcHistory.unshift({ expr: sanitizeText(expression, 120), res: sanitizeText(res, 40), time: nowTime });
+          if (calcHistory.length > 50) calcHistory.pop();
+          localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
+        }
+
+        // Expression ko safe rakhein (delete nahi hoga!) aur '=' state active karein
+        justEvaluated = true;
+        resultDisplay.textContent = res;
+        updateCurrencyStrip(parseFloat(res));
+        updateExprCount();
+        renderExpressionView(expression);
+        saveLastSession();
+      }
+    }
+    function toggleScientific() {
+      threeDotMenu.classList.remove("open");
+      document.getElementById("sciPanel").classList.toggle("active");
+    }
+
+    // --- Copy & Share ---
+    function buildSummaryText() {
+      const total = resultDisplay.textContent.trim();
+      if (isListMode && expression) {
+        const items = parseExpressionItems(expression);
+        if (items.length > 0) {
+          const lines = items.map(it => `${it.index}. ${it.sign ? it.sign + " " : ""}${it.term}${it.value !== "" ? " = " + it.value : ""}`);
+          return `Itemized Hisab:\n${lines.join("\n")}\n------------------\nTotal = ${total}`;
+        }
+      }
+      const cleanExpr = expression.replace(/([+\-×÷])/g, " $1 ").trim();
+      if (!cleanExpr || cleanExpr === total) return `Total: ${total}`;
+      return `Calculation:\n${cleanExpr}\n= ${total}`;
+    }
+
+    function copyFullCalc() {
+      const text = buildSummaryText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Calculation copied!"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Calculation copied!");
+      }
+    }
+
+    function shareFullCalc() {
+      const text = buildSummaryText();
+      if (navigator.share) {
+        navigator.share({ title: "Calculation", text }).catch(() => {});
+      } else {
+        copyFullCalc();
+      }
+    }
+
+    // --- Audio Playback (Total Only) ---
+    function speakTotal() {
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio not supported");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const totalStr = resultDisplay.textContent.trim();
+      const utter = new SpeechSynthesisUtterance(totalStr);
+      utter.lang = "en-IN";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+// --- Dual UPI ID Setup & Instant Switch QR ---
+let activeUpiSlot = 1;
+
+function openUpiModal(openQrAfterSave = false) {
+  threeDotMenu.classList.remove("open");
+  const upi1 = escapeHTML(localStorage.getItem("smart_calc_upi") || "");
+  const upi2 = escapeHTML(localStorage.getItem("smart_calc_upi_2") || "");
+  const savedPayee = escapeHTML(localStorage.getItem("smart_calc_payee") || localStorage.getItem("smart_calc_name") || "Merchant");
+
+  openModal(upi1 ? "Manage UPI IDs" : "Add UPI ID (First Time)", `
+    <div class="form-group">
+      <label>Payee / Shop Name</label>
+      <input type="text" id="upiPayeeInput" maxlength="40" value="${savedPayee}" placeholder="Shop or Your Name" />
+    </div>
+    <div class="form-group">
+      <label>Primary UPI ID (UPI 1) *</label>
+      <input type="text" id="upiIdInput1" maxlength="60" value="${upi1}" placeholder="example@okaxis" />
+    </div>
+    <div class="form-group">
+      <label>Backup UPI ID (UPI 2 - Server Down ke liye)</label>
+      <input type="text" id="upiIdInput2" maxlength="60" value="${upi2}" placeholder="second@ybl" />
+    </div>
+    <button class="action-btn" onclick="saveUpiId(${openQrAfterSave})">Save UPI Details</button>
+  `);
+}
+
+function saveUpiId(openQrAfterSave) {
+  const upi1 = sanitizeText(document.getElementById("upiIdInput1").value, 60);
+  const upi2 = sanitizeText(document.getElementById("upiIdInput2").value, 60);
+  const payee = sanitizeText(document.getElementById("upiPayeeInput").value, 40) || "Merchant";
+  const upiRegex = /^[a-zA-Z0-9.\-_]{2,40}@[a-zA-Z0-9]{2,20}$/;
+
+  if (!upi1 || !upiRegex.test(upi1)) {
+    showToast("Please enter a valid Primary UPI ID");
+    return;
+  }
+  if (upi2 && !upiRegex.test(upi2)) {
+    showToast("Backup UPI ID format galat hai");
+    return;
+  }
+
+  localStorage.setItem("smart_calc_upi", upi1);
+  if (upi2) {
+    localStorage.setItem("smart_calc_upi_2", upi2);
+  } else {
+    localStorage.removeItem("smart_calc_upi_2");
+    activeUpiSlot = 1;
+  }
+  localStorage.setItem("smart_calc_payee", payee);
+  showToast("UPI IDs saved!");
+
+  if (openQrAfterSave) showQrWindow(1);
+  else closeModal();
+}
+
+function handleQrClick() {
+  if (isFeatureBlocked("qr")) return;
+  const amt = getCurrentTotalNumber();
+  if (!amt || amt <= 0) {
+    showToast("QR banane ke liye 0 se zyada rakam honi chahiye!");
+    return;
+  }
+  const savedUpi1 = localStorage.getItem("smart_calc_upi");
+  if (!savedUpi1) openUpiModal(true);
+  else showQrWindow(activeUpiSlot);
+}
+
+
+function showQrWindow(slot = 1) {
+  const upi1 = localStorage.getItem("smart_calc_upi") || "";
+  const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
+  activeUpiSlot = (slot === 2 && upi2) ? 2 : 1;
+
+  const currentUpi = activeUpiSlot === 2 ? upi2 : upi1;
+  const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
+  const amt = Math.max(0, getCurrentTotalNumber());
+  const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
+
+  const switcherHtml = upi2 ? `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+      <button onclick="showQrWindow(1)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 1 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 1 ? '#fff' : 'var(--text-primary)'};">
+        🏦 UPI 1 (Primary)
+      </button>
+      <button onclick="showQrWindow(2)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 2 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 2 ? '#fff' : 'var(--text-primary)'};">
+        🔄 UPI 2 (Backup)
+      </button>
+    </div>
+  ` : "";
+
+  openModal("Scan & Pay QR", `
+    <div style="text-align:center;">
+      ${switcherHtml}
+      <div style="font-size:13px; color:var(--text-secondary); font-weight:700;">${escapeHTML(payee)} (${escapeHTML(currentUpi)})</div>
+      <div style="font-size:26px; font-weight:900; color:#dc2626; margin:4px 0 10px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+      <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2; background:#fff;" />
+      <div class="btn-row">
+        <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${escapeHTML(upiLink)}', ${amt})">📤 Share</button>
+        <button class="action-btn" style="background:#b91c1c;" onclick="closeModal()">✕ Close</button>
+      </div>
+    </div>
+  `, true);
+}
+
+
+    async function shareQrImage(upiLink, amt) {
+      const img = document.getElementById("generatedQrImg");
+      try {
+        const res = await fetch(img.src);
+        const blob = await res.blob();
+        const file = new File([blob], "payment-qr.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: "Payment QR", text: `Pay ₹${amt.toFixed(2)} via UPI`, files: [file] });
+          return;
+        }
+      } catch {}
+      if (navigator.share) {
+        navigator.share({ title: "Payment QR", text: `Pay ₹${amt.toFixed(2)}\n${upiLink}` }).catch(() => {});
+      } else {
+        showToast("Long-press QR image to save/share");
+      }
+    }
+
+    // --- Save Button & Saved Calculations Section ---
+    function openSavePrompt() {
+  if (isFeatureBlocked("save")) return;
+  const rawExpr = exprDisplay.textContent.trim();
+  const rawTotal = resultDisplay.textContent.trim();
+  const numTotal = parseFloat(rawTotal);
+
+  if ((!rawExpr && (!numTotal || numTotal === 0)) || rawTotal === "Error" || rawTotal === "Cannot divide by 0") {
+    showToast("Save karne ke liye pehle koi hisab calculate karein!");
+    return;
+  }
+
+  const expr = escapeHTML(rawExpr || rawTotal);
+  const total = escapeHTML(rawTotal);
+
+  openModal("📌 Save This Calculation", `
+    <div class="result-card" style="margin-top:0; margin-bottom:10px;">
+      <div style="font-size:12px; color:var(--text-secondary);">Hisab: ${expr}</div>
+      <div style="font-size:20px; font-weight:800; color:#16a34a;">Total: ${total}</div>
+    </div>
+    <div class="form-group">
+      <label>Title / Note (Max 40 characters)</label>
+      <input type="text" id="saveNoteInp" maxlength="40" placeholder="e.g. Dukan Hisab, Party Name..." />
+    </div>
+    <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
+    <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
+  `);
+}
+
+function confirmSaveCalc() {
+  const title = sanitizeText(document.getElementById("saveNoteInp").value, 40) || "Saved Hisab";
+  const expr = sanitizeText(exprDisplay.textContent.trim() || resultDisplay.textContent.trim(), 100);
+  const total = sanitizeText(resultDisplay.textContent.trim(), 30);
+  const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+
+  savedCalcs.unshift({ title, expr, total, date: dateStr });
+  if (savedCalcs.length > 100) savedCalcs.pop(); // Storage safety limit
+  localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
+  showToast("Saved successfully!");
+  openSavedModal();
+}
+
+
+    function openSavedModal() {
+      threeDotMenu.classList.remove("open");
+      if (isFeatureBlocked("save")) return;
+      if (savedCalcs.length === 0) {
+        openModal("📌 Saved Calculations", "<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi calculation save nahi hai. Keypad ke upar 'Save' button dabakar save karein.</p>");
+        return;
+      }
+      const listHtml = savedCalcs.map((item, idx) => `
+        <div class="list-item-row">
+          <div class="list-item-main" onclick="loadSavedCalc(${idx})">
+            <div style="font-size:13px; font-weight:800; color:#16a34a;">${escapeHTML(item.title)} <span style="font-weight:500; color:var(--text-secondary); font-size:11px;">(${escapeHTML(item.date)})</span></div>
+            <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.expr)}</div>
+            <div style="font-size:16px; font-weight:800;">= ${escapeHTML(item.total)}</div>
+          </div>
+          <button class="del-item-btn" onclick="deleteSingleSaved(${idx})" title="Delete">🗑️</button>
+        </div>
+      `).join("");
+
+      openModal("📌 Saved Calculations", `
+        <button class="action-btn danger-btn" style="margin-bottom:8px; padding:9px;" onclick="deleteAllSaved()">🗑️ Delete All Saved</button>
+        ${listHtml}
+      `);
+    }
+
+    function loadSavedCalc(idx) {
+      pushUndo();
+      expression = savedCalcs[idx].total;
+      updateDisplay();
+      closeModal();
+      showToast("Loaded into calculator");
+    }
+
+    function deleteSingleSaved(idx) {
+      savedCalcs.splice(idx, 1);
+      localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
+      openSavedModal();
+    }
+
+    function deleteAllSaved() {
+      savedCalcs = [];
+      localStorage.removeItem("smart_calc_saved");
+      openSavedModal();
+      showToast("All saved items deleted");
+    }
+
+    // --- History ---
+    function openHistory() {
+      threeDotMenu.classList.remove("open");
+      const infoBox = `
+        <div class="info-note">
+          <strong>History kaise save hoti hai?</strong><br/>
+          Jab bhi aap <b>"="</b> dabate hain, calculation aapke phone/browser ki local memory (<i>localStorage</i>) mein bina internet ke save ho jati hai.
+        </div>
+      `;
+
+      if (calcHistory.length === 0) {
+        openModal("📜 Calculation History", `${infoBox}<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi history nahi hai.</p>`);
+        return;
+      }
+
+      const list = calcHistory.map((item, idx) => `
+        <div class="list-item-row">
+             <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
+            <div style="color:var(--text-secondary); font-size:12.5px;">${escapeHTML(item.expr)} <span style="font-size:11px;">${item.time ? "• " + escapeHTML(item.time) : ""}</span></div>
+            <div style="font-weight:800; font-size:17px;">= ${escapeHTML(item.res)}</div>
+          </div>
+          <button class="del-item-btn" onclick="deleteSingleHistory(${idx})" title="Delete">🗑️</button>
+        </div>
+      `).join("");
+
+      openModal("📜 Calculation History", `
+        ${infoBox}
+        <button class="action-btn danger-btn" style="margin-bottom:6px; padding:9px;" onclick="clearHistory()">🗑️ Delete All History</button>
+        ${list}
+      `);
+    }
+
+    // openHistory() ke andar list mapping mein bas useHistoryByIdx(${idx}) kar dein:
+// <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
+// ye code ko: <div class="list-item-main" onclick="useHistory('${escapeHTML(item.res)}')">
+function useHistoryByIdx(idx) {
+  if (!calcHistory[idx]) return;
+  pushUndo();
+  expression = String(calcHistory[idx].res);
+  updateDisplay();
+  closeModal();
+}
+
+    function deleteSingleHistory(idx) {
+      calcHistory.splice(idx, 1);
+      localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
+      openHistory();
+    }
+
+    function clearHistory() {
+      calcHistory = [];
+      localStorage.removeItem("smart_calc_history");
+      openHistory();
+      showToast("All history deleted");
+    }
+
+    // --- FULL-SCREEN GAME SCREEN (1–999 Balloon Draw + 1–12 Fast Tap) ---
+    const DIGIT_PATTERNS = {
+      0: [1,2,3, 9,14,19,24, 28,27,26, 20,15,10,5],
+      1: [6, 2,7,12,17,22,27, 26,28],
+      2: [5, 1,2,3, 9,13,17,21, 25,26,27,28,29],
+      3: [1,2,3, 9, 13,12, 19, 23,22,21],
+      4: [3, 7, 11, 15,16,17,18,19, 8,13,23,28],
+      5: [4,3,2,1,0, 5, 10,11,12,13, 19,24, 28,27,26,25],
+      6: [3,2,1, 5,10,15,20, 26,27,28, 24,19, 13,12,11],
+      7: [0,1,2,3,4, 9, 13, 17, 22, 27],
+      8: [1,2,3, 5,9, 11,12,13, 15,19, 20,24, 26,27,28],
+      9: [14, 13,12,11, 5, 1,2,3, 9,19,24, 28,27,26]
+    };
+
+    let balloonLevel = 1;
+    let targetFullNumber = 7;
+    let targetDigitsList = [7];
+    let currentDigitPos = 0;
+    let mathClueText = "";
+    let goldenCellIdx = -1;
+
+    let balloonScore = parseInt(localStorage.getItem("smart_calc_balloon_score") || "0", 10);
+    let balloonBestScore = parseInt(localStorage.getItem("smart_calc_balloon_best") || "0", 10);
+    let poppedCorrectSet = new Set();
+    let poppedWrongSet = new Set();
+    let hideLevel3Hint = false;
+
+    function openFullScreenGame(tab = "balloon") {
+      document.getElementById("gameFullScreenView").classList.add("open");
+      switchFullScreenGame(tab);
+    }
+
+    function closeFullScreenGame() {
+      document.getElementById("gameFullScreenView").classList.remove("open");
+      clearInterval(window._tapGameTimer);
+      clearTimeout(window._balloonFlashTimer);
+    }
+
+    function switchFullScreenGame(tab) {
+      clearInterval(window._tapGameTimer);
+      clearTimeout(window._balloonFlashTimer);
+
+      document.getElementById("tabBtnBalloon").classList.toggle("active", tab === "balloon");
+      document.getElementById("tabBtnTap").classList.toggle("active", tab === "tap");
+
+      if (tab === "tap") {
+        openTapGameFullScreen();
+      } else {
+        startBalloonPatternRound(balloonLevel);
+      }
+    }
+
+    function generateNumberAndClue(lvl) {
+      if (lvl === 1) {
+        const n = Math.floor(Math.random() * 9) + 1;
+        return { num: n, clue: `Tracing Digit: ${n}` };
+      } else if (lvl === 2) {
+        const n = Math.floor(Math.random() * 90) + 10;
+        const half = Math.floor(n / 2);
+        const rem = n - half;
+        return { num: n, clue: `Clue: ${half} + ${rem} = ?` };
+      } else {
+        const n = Math.floor(Math.random() * 900) + 100;
+        const base = Math.floor(n / 10) * 10;
+        const ones = n % 10;
+        return { num: n, clue: `Memory: ${base} + ${ones}` };
+      }
+    }
+
+    function startBalloonPatternRound(lvl) {
+      clearTimeout(window._balloonFlashTimer);
+      balloonLevel = lvl;
+      const generated = generateNumberAndClue(lvl);
+      targetFullNumber = generated.num;
+      mathClueText = generated.clue;
+      targetDigitsList = String(targetFullNumber).split("").map(Number);
+      currentDigitPos = 0;
+      setupSingleDigitGrid();
+    }
+
+    function setupSingleDigitGrid() {
+      clearTimeout(window._balloonFlashTimer);
+      const digit = targetDigitsList[currentDigitPos];
+      const pattern = DIGIT_PATTERNS[digit];
+      poppedCorrectSet = new Set();
+      poppedWrongSet = new Set();
+      hideLevel3Hint = false;
+
+      if (balloonLevel === 1 || balloonLevel === 2) {
+        goldenCellIdx = pattern[Math.floor(Math.random() * pattern.length)];
+      } else {
+        goldenCellIdx = -1;
+      }
+
+      renderBalloonGameFullScreen();
+
+      if (balloonLevel === 3) {
+        window._balloonFlashTimer = setTimeout(() => {
+          hideLevel3Hint = true;
+          renderBalloonGameFullScreen();
+        }, 2500);
+      }
+    }
+
+    function peekLevel3Pattern() {
+      clearTimeout(window._balloonFlashTimer);
+      hideLevel3Hint = false;
+      renderBalloonGameFullScreen();
+      window._balloonFlashTimer = setTimeout(() => {
+        hideLevel3Hint = true;
+        renderBalloonGameFullScreen();
+      }, 1500);
+    }
+
+    function renderBalloonGameFullScreen() {
+      const currentDigit = targetDigitsList[currentDigitPos];
+      const targetCells = DIGIT_PATTERNS[currentDigit];
+
+      const chipsHtml = targetDigitsList.map((d, idx) => {
+        const cls = idx < currentDigitPos ? "digit-chip done" : (idx === currentDigitPos ? "digit-chip active" : "digit-chip");
+        return `<span class="${cls}">${d}</span>`;
+      }).join("");
+
+      let cellsHtml = "";
+      for (let i = 0; i < 30; i++) {
+        let cls = "balloon-cell";
+        let label = "";
+
+        if (poppedCorrectSet.has(i)) {
+          cls += " pop-green";
+          label = "✓";
+        } else if (poppedWrongSet.has(i)) {
+          cls += " pop-red";
+          label = "✕";
+        } else if (targetCells.includes(i) && !hideLevel3Hint) {
+          if (i === goldenCellIdx) {
+            cls += " golden-target";
+            label = "🌟";
+          } else {
+            cls += balloonLevel === 2 ? " hint-target blink-target" : " hint-target";
+            if (balloonLevel === 1) {
+              label = String(targetCells.indexOf(i) + 1);
+            }
+          }
+        }
+        cellsHtml += `<button class="${cls}" onclick="popPatternBalloon(${i})" aria-label="Balloon ${i + 1}">${label}</button>`;
+      }
+
+      const peekBtnHtml = balloonLevel === 3
+        ? `<button class="action-btn" style="background:#f59e0b; color:#fff; padding:11px;" onclick="peekLevel3Pattern()">👀 Peek Pattern (1.5s)</button>`
+        : "";
+
+      document.getElementById("gameFullBody").innerHTML = `
+        <div class="level-pills">
+          <button class="lvl-btn ${balloonLevel === 1 ? 'active' : ''}" onclick="startBalloonPatternRound(1)">Lvl 1 (1–9)</button>
+          <button class="lvl-btn ${balloonLevel === 2 ? 'active' : ''}" onclick="startBalloonPatternRound(2)">Lvl 2 (10–99)</button>
+          <button class="lvl-btn ${balloonLevel === 3 ? 'active' : ''}" onclick="startBalloonPatternRound(3)">Lvl 3 (100–999)</button>
+        </div>
+
+        <div class="game-status-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:13.5px; font-weight:800;">
+            <span>${escapeHTML(mathClueText)}</span>
+            <span>Pts: <strong style="color:#16a34a;">${balloonScore}</strong> | Best: <strong>${balloonBestScore}</strong></span>
+          </div>
+          <div class="digit-slots-bar">
+            <span style="font-size:12.5px; font-weight:700; color:var(--text-secondary);">Draw Number:</span>
+            ${chipsHtml}
+          </div>
+        </div>
+
+        <div class="balloon-board-wrap">
+          <div class="balloon-board">${cellsHtml}</div>
+        </div>
+
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+          ${peekBtnHtml}
+          <button class="action-btn" style="padding:12px;" onclick="startBalloonPatternRound(${balloonLevel})">🔄 New Number</button>
+        </div>
+      `;
+    }
+
+    function popPatternBalloon(idx) {
+      if (poppedCorrectSet.has(idx) || poppedWrongSet.has(idx)) return;
+      const currentDigit = targetDigitsList[currentDigitPos];
+      const targetCells = DIGIT_PATTERNS[currentDigit];
+
+      if (targetCells.includes(idx)) {
+        poppedCorrectSet.add(idx);
+        if (idx === goldenCellIdx) {
+          balloonScore += 25;
+          showToast("🌟 Golden Balloon! +25 Bonus Points!");
+        } else {
+          balloonScore += 10;
+        }
+        if (navigator.vibrate) navigator.vibrate(25);
+      } else {
+        poppedWrongSet.add(idx);
+        balloonScore = Math.max(0, balloonScore - 5);
+        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      }
+
+      if (balloonScore > balloonBestScore) {
+        balloonBestScore = balloonScore;
+        localStorage.setItem("smart_calc_balloon_best", String(balloonBestScore));
+      }
+      localStorage.setItem("smart_calc_balloon_score", String(balloonScore));
+
+      renderBalloonGameFullScreen();
+
+      if (poppedCorrectSet.size === targetCells.length) {
+        if (currentDigitPos + 1 < targetDigitsList.length) {
+          currentDigitPos++;
+          showToast(`Digit "${currentDigit}" done! Ab next digit "${targetDigitsList[currentDigitPos]}" draw karein.`);
+          setTimeout(() => setupSingleDigitGrid(), 650);
+        } else {
+          const comboBonus = targetDigitsList.length > 1 ? 30 : 0;
+          if (comboBonus > 0) {
+            balloonScore += comboBonus;
+            if (balloonScore > balloonBestScore) {
+              balloonBestScore = balloonScore;
+              localStorage.setItem("smart_calc_balloon_best", String(balloonBestScore));
+            }
+            localStorage.setItem("smart_calc_balloon_score", String(balloonScore));
+          }
+          showToast(`Ma sha Allah! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
+          setTimeout(() => startBalloonPatternRound(balloonLevel), 950);
+        }
+      }
+    }
+
+    // --- 1-12 Fast Tap Full Screen ---
+    let nextTargetNum = 1;
+    let tapStartTime = 0;
+
+    function getBestTapTimes() {
+      return JSON.parse(localStorage.getItem("smart_calc_tap_best3") || "[]");
+    }
+
+    function recordTapTime(newSec) {
+      let scores = getBestTapTimes();
+      if (scores.length < 3 || newSec < scores[scores.length - 1]) {
+        if (!scores.includes(newSec)) {
+          scores.push(newSec);
+          scores.sort((a, b) => a - b);
+          scores = scores.slice(0, 3);
+          localStorage.setItem("smart_calc_tap_best3", JSON.stringify(scores));
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function openTapGameFullScreen() {
+      clearInterval(window._tapGameTimer);
+      clearTimeout(window._balloonFlashTimer);
+      nextTargetNum = 1;
+      tapStartTime = 0;
+      const best = getBestTapTimes();
+      const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].sort(() => Math.random() - 0.5);
+
+      const gridHtml = nums.map(n => `
+        <button class="tap-num-btn" id="tapBtn_${n}" onclick="handleTapNum(${n})">${n}</button>
+      `).join("");
+
+      document.getElementById("gameFullBody").innerHTML = `
+        <div class="best-scores-box">
+          <div>🥇 1st: ${best[0] !== undefined ? best[0].toFixed(2) + "s" : "--"}</div>
+          <div>🥈 2nd: ${best[1] !== undefined ? best[1].toFixed(2) + "s" : "--"}</div>
+          <div>🥉 3rd: ${best[2] !== undefined ? best[2].toFixed(2) + "s" : "--"}</div>
+        </div>
+        <div class="game-status-card" style="display:flex; justify-content:space-between; font-weight:800; font-size:15px;">
+          <span>Next Tap: <strong id="targetNumBadge" style="color:#2563eb; font-size:20px;">1</strong></span>
+          <span>Time: <strong id="tapTimerBadge" style="font-size:18px;">0.0s</strong></span>
+        </div>
+        <div class="tap-grid">${gridHtml}</div>
+        <button class="action-btn" style="margin-top:12px; padding:13px;" onclick="openTapGameFullScreen()">🔄 Restart Game</button>
+      `;
+    }
+
+    function handleTapNum(num) {
+      const btn = document.getElementById(`tapBtn_${num}`);
+      if (!btn || btn.classList.contains("done")) return;
+
+      if (num === 1 && tapStartTime === 0) {
+        tapStartTime = Date.now();
+        window._tapGameTimer = setInterval(() => {
+          const elapsed = ((Date.now() - tapStartTime) / 1000).toFixed(1);
+          const badge = document.getElementById("tapTimerBadge");
+          if (badge) badge.textContent = elapsed + "s";
+        }, 100);
+      }
+
+      if (num === nextTargetNum) {
+        btn.classList.add("done");
+        nextTargetNum++;
+        if (nextTargetNum > 12) {
+          clearInterval(window._tapGameTimer);
+          const finalSec = Number(((Date.now() - tapStartTime) / 1000).toFixed(2));
+          const isNewRecord = recordTapTime(finalSec);
+          showToast(isNewRecord ? `New Best Record: ${finalSec}s! 🏆` : `Completed in ${finalSec}s!`);
+          setTimeout(() => openTapGameFullScreen(), 450);
+        } else {
+          document.getElementById("targetNumBadge").textContent = nextTargetNum;
+        }
+      } else {
+        btn.classList.add("wrong");
+        setTimeout(() => btn.classList.remove("wrong"), 220);
+      }
+    }
+
+    // --- Tools Hub (Percentage, Age, EMI, SIP, Note Count, Scientific) ---
+    function openToolsHub() {
+      openModal("More Calculators", `
+        <div class="tools-grid">
+          <div class="tool-card" onclick="openPercentTool()"><div class="tool-icon">💯</div><div class="tool-name">Percentage</div></div>
+          <div class="tool-card" onclick="openAgeCalc()"><div class="tool-icon">🎂</div><div class="tool-name">Age</div></div>
+          <div class="tool-card" onclick="openEmiCalc()"><div class="tool-icon">🏦</div><div class="tool-name">EMI / Loan</div></div>
+          <div class="tool-card" onclick="openSipCalc()"><div class="tool-icon">📈</div><div class="tool-name">SIP</div></div>
+          <div class="tool-card" onclick="openCurrencyCalc()"><div class="tool-icon">💵</div><div class="tool-name">Note Count</div></div>
+          <div class="tool-card" onclick="closeModal(); toggleScientific();"><div class="tool-icon">🔬</div><div class="tool-name">Scientific</div></div>
+        </div>
+      `);
+    }
+
+    function openPercentTool() {
+      openModal("💯 Percentage Calculator", `
+        <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" id="pctBase" placeholder="e.g. 1200" /></div>
+        <div class="form-group"><label>Percentage (%)</label><input type="number" id="pctRate" placeholder="e.g. 18" /></div>
+        <button class="action-btn" onclick="calcPercentTool()">Calculate Percentage</button>
+        <div class="result-card" id="pctResult">Amount aur % daal kar hisab dekhein.</div>
+      `);
+    }
+
+    function calcPercentTool() {
+      const base = parseFloat(document.getElementById("pctBase").value);
+      const pct = parseFloat(document.getElementById("pctRate").value);
+      if (isNaN(base) || isNaN(pct)) return;
+      const part = (base * pct) / 100;
+      document.getElementById("pctResult").innerHTML = `
+        <strong>${pct}% of ${base}</strong> = <strong>${part.toFixed(2)}</strong><br/>
+        After Adding (+${pct}%): <strong>${(base + part).toFixed(2)}</strong><br/>
+        After Discount (-${pct}%): <strong>${(base - part).toFixed(2)}</strong>
+      `;
+    }
+
+    function openAgeCalc() {
+      openModal("Age Calculator", `
+        <div class="form-group"><label>Date of Birth</label><input type="date" id="dobInput" /></div>
+        <button class="action-btn" onclick="calcAge()">Calculate Age</button>
+        <div class="result-card" id="ageResult">Apni Date of Birth chunein.</div>
+      `);
+    }
+
+    function calcAge() {
+  const dobVal = document.getElementById("dobInput").value;
+  if (!dobVal) return;
+  const dob = new Date(dobVal);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (dob > today) {
+    document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Aane wali (Future) date valid nahi hai!</span>`;
+    return;
+  }
+
+  let years = today.getFullYear() - dob.getFullYear();
+  let months = today.getMonth() - dob.getMonth();
+  let days = today.getDate() - dob.getDate();
+  if (days < 0) {
+    months--;
+    days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+  document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
+}
+
+    function openEmiCalc() {
+      openModal("EMI / Loan Calculator", `
+        <div class="form-group"><label>Loan Amount (₹)</label><input type="number" id="loanAmt" placeholder="100000" /></div>
+        <div class="form-group"><label>Interest Rate (% per year)</label><input type="number" id="loanRate" placeholder="10.5" /></div>
+        <div class="form-group"><label>Tenure (Months)</label><input type="number" id="loanMonths" placeholder="24" /></div>
+        <button class="action-btn" onclick="calcEmi()">Calculate EMI</button>
+        <div class="result-card" id="emiResult">Details bharein aur EMI dekhein.</div>
+      `);
+    }
+
+    function calcEmi() {
+  const P = parseFloat(document.getElementById("loanAmt").value);
+  const annualR = parseFloat(document.getElementById("loanRate").value);
+  const N = parseInt(document.getElementById("loanMonths").value, 10);
+
+  if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !N || N <= 0) {
+    document.getElementById("emiResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive amount, rate aur months bharein.</span>`;
+    return;
+  }
+
+  let emi = 0;
+  if (annualR === 0) {
+    emi = P / N;
+  } else {
+    const r = annualR / 12 / 100;
+    emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
+  }
+  const total = emi * N;
+  const fmt = (num) => num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  document.getElementById("emiResult").innerHTML = `
+    Monthly EMI: <strong>₹${fmt(emi)}</strong><br/>
+    Total Interest: <strong>₹${fmt(total - P)}</strong><br/>
+    Total Payment: <strong>₹${fmt(total)}</strong>
+  `;
+}
+
+    function openSipCalc() {
+      openModal("SIP Calculator", `
+        <div class="form-group"><label>Monthly Investment (₹)</label><input type="number" id="sipAmt" placeholder="5000" /></div>
+        <div class="form-group"><label>Expected Return (% per year)</label><input type="number" id="sipRate" placeholder="12" /></div>
+        <div class="form-group"><label>Time Period (Years)</label><input type="number" id="sipYears" placeholder="10" /></div>
+        <button class="action-btn" onclick="calcSip()">Calculate SIP</button>
+        <div class="result-card" id="sipResult">SIP details bharein.</div>
+      `);
+    }
+
+    function calcSip() {
+  const P = parseFloat(document.getElementById("sipAmt").value);
+  const annualR = parseFloat(document.getElementById("sipRate").value);
+  const years = parseInt(document.getElementById("sipYears").value, 10);
+
+  if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !years || years <= 0) {
+    document.getElementById("sipResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive SIP amount, return aur years bharein.</span>`;
+    return;
+  }
+
+  const n = years * 12;
+  const invested = P * n;
+  let futureVal = invested;
+
+  if (annualR > 0) {
+    const i = annualR / 12 / 100;
+    futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+  }
+  const fmt = (num) => Math.round(num).toLocaleString("en-IN");
+
+  document.getElementById("sipResult").innerHTML = `
+    Invested: <strong>₹${fmt(invested)}</strong><br/>
+    Est. Returns: <strong>₹${fmt(futureVal - invested)}</strong><br/>
+    Total Value: <strong>₹${fmt(futureVal)}</strong>
+  `;
+}
+
+    function openCurrencyCalc() {
+      const notes = [500, 200, 100, 50, 20, 10, 5, 2, 1];
+      const rows = notes.map(n => `
+        <div class="note-row">
+          <span>₹${n} ×</span>
+          <input type="number" min="0" data-denom="${n}" oninput="updateCurrencyTotal()" placeholder="0" />
+          <strong id="sub_${n}">₹0</strong>
+        </div>
+      `).join("");
+      openModal("Currency / Note Count", `
+        ${rows}
+        <div class="result-card" id="currencyTotal">Total Notes: <strong>0</strong><br/>Grand Total: <strong>₹0</strong></div>
+      `);
+    }
+
+    function updateCurrencyTotal() {
+  let grandTotal = 0, totalCount = 0;
+  document.querySelectorAll("#modalBody input[data-denom]").forEach(inp => {
+    const denom = parseInt(inp.dataset.denom, 10);
+    let qty = parseInt(inp.value, 10) || 0;
+if (qty < 0) {
+  qty = 0;
+  inp.value = "";
+} else if (qty > 99999) {
+  qty = 99999;
+  inp.value = 99999;
+}
+
+    const sub = denom * qty;
+    document.getElementById(`sub_${denom}`).textContent = `₹${sub.toLocaleString("en-IN")}`;
+    grandTotal += sub;
+    totalCount += qty;
+  });
+  document.getElementById("currencyTotal").innerHTML = `
+    Total Notes: <strong>${totalCount}</strong><br/>
+    Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
+  `;
+}
+    // --- About Us / Licence Popup ---
+function openAboutLicenseModal() {
+  threeDotMenu.classList.remove("open");
+  openModal("ℹ️ About Us & App Licence", `
+    <div style="text-align:center; margin-bottom:12px;">
+      <div style="width:52px; height:52px; margin:0 auto 8px; border-radius:16px; background:linear-gradient(135deg,#16a34a,#2563eb); color:#fff; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(22,163,74,0.28);">
+        HC
+      </div>
+      <div style="font-size:17px; font-weight:900;">HisabCalc — Smart Utility App</div>
+      <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.0 • Build 2026 • Lightweight PWA</div>
+    </div>
+
+    <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
+      <strong>About This App:</strong><br/>
+      HisabCalc ko rozmarra ke hisab-kitab, dukandari, instant UPI QR payment, currency conversion aur brain-training ke liye banaya gaya hai.<br/><br/>
+      <strong>Software Licence &amp; Privacy:</strong><br/>
+      • Yeh software personal aur retail use ke liye licensed hai.<br/>
+      • Aapka sara data (Naam, Photo, UPI ID, Saved Hisab) 100% aapke apne phone mein safe rehta hai.<br/>
+      • Code copying, unauthorized redistribution ya tampering mana hai.
+    </div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='legal-faq.html'">📄 More / Legal</button>
+      <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
+    </div>
+  `);
+}
+/*
+// --- Buy Premium Fully Functional App Popup ---
+function openBuyPremiumModal() {
+  threeDotMenu.classList.remove("open");
+  openModal("👑 Premium Fully Functional App", `
+    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
+      <strong>Lifetime Unrestricted Access:</strong><br/>
+      Bina 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab, Custom Branding &amp; Priority Support) hamesha ke liye unlock karein!
+    </div>
+    <div class="result-card" style="margin-top:0; font-size:13.5px;">
+      ✅ <strong>Zero Offline Lock:</strong> Bina internet ke hamesha sabhi features chalu rahenge.<br/>
+      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
+      ✅ <strong>Custom Shop Branding:</strong> Apne business naam ke saath.
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="action-btn" style="background:#16a34a;" onclick="window.location.href='mailto:imadigitalplus@gmail.com?subject=Buy%20HisabCalc%20Premium%20App'">✉️ Request via Email</button>
+      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+*/
+    function openBuyPremiumModal() {
+  threeDotMenu.classList.remove("open");
+  // Yahan apna asli Play Store ya Website link daalein:
+  const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.hisabcalc.pro";
+  const PREMIUM_WEB_URL = "https://your-premium-website.com";
+
+  openModal("👑 Premium Fully Functional App", `
+    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
+      <strong>Lifetime Unrestricted Access:</strong><br/>
+      Bina kisi 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab &amp; Ad-Free Experience) hamesha ke liye paayein!
+    </div>
+    <div class="result-card" style="margin-top:0; font-size:13.5px;">
+      ✅ <strong>100% Lifetime Offline:</strong> Kabhi internet verification ki zaroorat nahi.<br/>
+      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
+      ✅ <strong>Fast &amp; Ad-Free:</strong> Bina kisi rukawat ke.
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+      <button class="action-btn" style="background:#16a34a;" onclick="window.open('${PLAY_STORE_URL}', '_blank')">
+        ▶️ Get it on Google Play Store
+      </button>
+      <button class="action-btn" style="background:#2563eb;" onclick="window.open('${PREMIUM_WEB_URL}', '_blank')">
+        🌐 Open Premium Web Version
+      </button>
+      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+// --- Mobile Flashlight / Torch Control ---
+let torchStream = null;
+let isTorchOn = false;
+
+async function toggleTorch() {
+  const btn = document.getElementById("torchBtn");
+
+  // Agar pehle se ON hai to OFF karein
+  if (isTorchOn && torchStream) {
+    torchStream.getTracks().forEach(track => track.stop());
+    torchStream = null;
+    isTorchOn = false;
+    btn.classList.remove("torch-on");
+    showToast("Torch OFF");
+    return;
+  }
+
+  // Torch ON karne ki koshish
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast("Is browser mein Torch support nahi hai");
+      return;
+    }
+
+    torchStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }
+    });
+
+    const track = torchStream.getVideoTracks()[0];
+    const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+
+    if (!capabilities.torch) {
+      track.stop();
+      torchStream = null;
+      showToast("Phone flash access available nahi hai");
+      return;
+    }
+
+    await track.applyConstraints({ advanced: [{ torch: true }] });
+    isTorchOn = true;
+    btn.classList.add("torch-on");
+    showToast("Torch ON 🔦");
+  } catch (err) {
+    if (torchStream) {
+      torchStream.getTracks().forEach(t => t.stop());
+      torchStream = null;
+    }
+    showToast("Camera permission dein ya HTTPS par chalayein");
+  }
+}
+// --- Physical Keyboard Input Support ---
+document.addEventListener("keydown", (e) => {
+  // Agar koi modal ya input box khula hai to keyboard calculator ko disturb na kare
+  if (document.getElementById("mainModal").classList.contains("open")) return;
+  if (document.getElementById("gameFullScreenView").classList.contains("open")) return;
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+  if (/^[0-9.]$/.test(e.key)) {
+    e.preventDefault();
+    appendValue(e.key);
+  } else if (e.key === "+") {
+    e.preventDefault();
+    appendValue("+");
+  } else if (e.key === "-") {
+    e.preventDefault();
+    appendValue("-");
+  } else if (e.key === "*") {
+    e.preventDefault();
+    appendValue("×");
+  } else if (e.key === "/") {
+    e.preventDefault();
+    appendValue("÷");
+  } else if (e.key === "%") {
+    e.preventDefault();
+    appendValue("%");
+  } else if (e.key === "Enter" || e.key === "=") {
+    e.preventDefault();
+    calculateFinal();
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    backspace();
+  } else if (e.key === "Escape" || e.key === "Delete") {
+    e.preventDefault();
+    clearAll();
+  }
+});
+
+    // Initialize App
+    initDarkMode();
+    loadProfile();
+    updateKeySoundBtnUI();
+    updateListModeBtnUI();
+    restoreLastSession();
+    initClockTicks();
+    updateWallClock();
+    setInterval(updateWallClock, 1000);
+    if (localStorage.getItem("smart_calc_clock_hide") === "1") {
+      document.getElementById("clockWatermark").classList.add("hidden");
+    }
+// Play Store Free Version: All features unlocked offline
+window.isFeatureBlocked = function () { return false; };
+
+function openOfficialWebsiteModal() {
+  threeDotMenu.classList.remove("open");
+  const LANDING_URL = "https://hisabcalc.netlify.app";
+  openModal("🌐 Official Website & More", `
+    <div class="info-note">
+      <strong>HisabCalc Official Portal:</strong><br/>
+      Hamari official website par HisabCalc ke baare mein aur jankari, updates aur Pro version details dekhein.
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+      <button class="action-btn" style="background:#16a34a;" onclick="window.open('${LANDING_URL}', '_blank')">
+        🌐 Visit HisabCalc Website
+      </button>
+      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+    // Register Service Worker for Offline PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
