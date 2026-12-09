@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2316a34a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EHC%3C/text%3E%3C/svg%3E" />
 
   <!-- Open Graph / Social Sharing Tags -->
-  <meta property="og:title" content="Smart Calculator - Offline Calculator & UPI QR Tool" />
+  <meta property="og:title" content="HisabCalc — Offline Smart Calculator & Dual UPI QR App" />
   <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and full-screen 1-999 balloon learning game." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
@@ -21,7 +21,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Smart Calculator",
+    "name": "HisabCalc",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Android, iOS, Web",
     "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and full-screen 1-999 stress-free balloon learning game.",
@@ -1373,18 +1373,18 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     function shareAppLink() {
       threeDotMenu.classList.remove("open");
       const shareData = {
-        title: "Smart Calculator App",
-        text: "Yeh offline Smart Calculator try karein — Dark Mode, Live Currency, UPI QR, EMI/SIP aur Full-Screen 1-999 Balloon Game ke saath!",
+        title: "HisabCalc — Smart Offline Calculator",
+        text: "Try HisabCalc — Fast offline calculator with Dark Mode, Live Currency Converter, Dual UPI QR, EMI/SIP, Note Counter & 1-999 Balloon Game!",
         url: window.location.href
       };
       if (navigator.share) {
         navigator.share(shareData).catch(() => {});
       } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`).then(() => {
-          showToast("App link copied! Ab share karein.");
+          showToast("App link copied! Ready to share.");
         });
       } else {
-        showToast("Browser URL copy karke share karein");
+        showToast("Copy the browser URL to share");
       }
     }
 
@@ -1476,7 +1476,8 @@ function debouncedSaveSession() {
       const lastRes = localStorage.getItem("smart_calc_last_res") || "0";
       if (lastExpr || (lastRes && lastRes !== "0")) {
         expression = lastExpr;
-        exprDisplay.textContent = lastExpr;
+        updateExprCount();
+        renderExpressionView(expression);
         resultDisplay.textContent = lastRes;
         updateCurrencyStrip(parseFloat(lastRes) || 0);
       }
@@ -1515,7 +1516,7 @@ function debouncedSaveSession() {
 
       openModal("Edit Profile", `
         <div class="form-group">
-          <label>Your Name (Naam ka pehla akshar logo banega)</label>
+          <label>Your / Shop Name (First letter becomes your logo)</label>
           <input type="text" id="profNameInp" maxlength="40" value="${curName}" placeholder="Enter your name" />
         </div>
         <div class="form-group">
@@ -1669,7 +1670,7 @@ function debouncedSaveSession() {
 
       // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
       if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
-      if (val === "%" && (lastChar === "%" || lastChar === "." || operators.includes(lastChar))) return;
+      if (val === "%" && (lastChar === "%" || lastChar === "." || lastChar === "(" || operators.includes(lastChar))) return;
 
       // Current number segment nikalen
       const parts = expression.split(/[+\-×÷^%(]/);
@@ -1757,6 +1758,168 @@ function backspace() {
   }
   return Number(num.toFixed(10)).toString(); // 0.1+0.2 = 0.3 & chhote decimals dono safe
 }
+
+    let isListMode = localStorage.getItem("smart_calc_list_mode") === "1";
+
+    function updateListModeBtnUI() {
+      const btn = document.getElementById("listModeBtn");
+      if (!btn) return;
+      if (isListMode) {
+        btn.classList.add("list-on");
+        btn.innerHTML = "🔢<span>Normal</span>";
+      } else {
+        btn.classList.remove("list-on");
+        btn.innerHTML = "📋<span>List</span>";
+      }
+    }
+
+    function toggleListMode() {
+      isListMode = !isListMode;
+      localStorage.setItem("smart_calc_list_mode", isListMode ? "1" : "0");
+      updateListModeBtnUI();
+      updateExprCount();
+      renderExpressionView(expression);
+      showToast(isListMode ? "List View ON" : "Normal View ON");
+    }
+
+    // Standard math evaluator with Oppo/Casio-style percentage (+%, -%, *%, /%) & implicit multiplication
+    function evaluateExpression(raw) {
+      if (!raw) return "";
+      raw = raw.replace(/[+\-×÷^]+$/, "");
+      if (!raw) return "";
+      try {
+        let formatted = raw
+          .replace(/(\d|\)|π|e)(\(|π|e|√|sin|cos|tan|log)/g, "$1*$2")
+          .replace(/(\))(\d)/g, "$1*$2")
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/");
+
+        // Resolve top-level left-to-right +P% and -P% on the running base (e.g., 100+50-10% => 135, -100-10% => -90)
+        function applyRunningPercentages(exprStr) {
+          let tokens = [];
+          let cur = "";
+          let depth = 0;
+          for (let i = 0; i < exprStr.length; i++) {
+            const ch = exprStr[i];
+            if (ch === "(") depth++;
+            else if (ch === ")") depth = Math.max(0, depth - 1);
+            if (i > 0 && depth === 0 && (ch === "+" || ch === "-")) {
+              const prev = exprStr[i - 1];
+              if (!["*", "/", "^", "e", "E", "("].includes(prev)) {
+                tokens.push(cur);
+                cur = ch;
+                continue;
+              }
+            }
+            cur += ch;
+          }
+          if (cur) tokens.push(cur);
+
+          if (tokens.length <= 1) return exprStr;
+
+          let accExpr = tokens[0];
+          for (let i = 1; i < tokens.length; i++) {
+            const seg = tokens[i];
+            const op = seg[0];
+            const body = seg.slice(1);
+            const pctMatch = body.match(/^(\d+(?:\.\d+)?)%$/);
+            if (pctMatch) {
+              accExpr = `((${accExpr}) ${op} ((${accExpr}) * ${pctMatch[1]} / 100))`;
+            } else {
+              accExpr = `(${accExpr} ${op} ${body})`;
+            }
+          }
+          return accExpr;
+        }
+
+        formatted = applyRunningPercentages(formatted);
+        // Any remaining standalone or multiplicative percentages (e.g. 50%, -50%, 200*10%)
+        formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+
+        formatted = formatted
+          .replace(/π/g, String(Math.PI))
+          .replace(/\be\b/g, String(Math.E))
+          .replace(/√\(/g, "Math.sqrt(")
+          .replace(/sin\(/g, "Math.sin((Math.PI/180)*")
+          .replace(/cos\(/g, "Math.cos((Math.PI/180)*")
+          .replace(/tan\(/g, "Math.tan((Math.PI/180)*")
+          .replace(/log\(/g, "Math.log10(")
+          .replace(/\^/g, "**");
+
+        const openCount = (formatted.match(/\(/g) || []).length;
+        const closeCount = (formatted.match(/\)/g) || []).length;
+        if (openCount > closeCount) {
+          formatted += ")".repeat(openCount - closeCount);
+        }
+
+        // Security Whitelist: Only allow safe math tokens
+        const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10)/g, "");
+        if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) {
+          return "Error";
+        }
+
+        const val = Function('"use strict";return (' + formatted + ')')();
+        if (typeof val === "number") {
+          return formatCalculatorNumber(val);
+        }
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    // Breaks expression into itemized list rows with accurate running percentage values
+    function parseExpressionItems(raw) {
+      if (!raw) return [];
+      const items = [];
+      let current = "";
+      let depth = 0;
+
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth = Math.max(0, depth - 1);
+
+        if (i > 0 && depth === 0 && (ch === "+" || ch === "-")) {
+          items.push(current);
+          current = ch;
+        } else {
+          current += ch;
+        }
+      }
+      if (current) items.push(current);
+
+      let runningExpr = "";
+      return items.map((chunk, idx) => {
+        const sign = (idx > 0 && (chunk.startsWith("+") || chunk.startsWith("-"))) ? chunk[0] : "";
+        const body = sign ? chunk.slice(1) : chunk;
+        const cleanBody = body.replace(/[+\-×÷^]+$/, "");
+        let subVal = "";
+
+        if (cleanBody) {
+          const pctMatch = cleanBody.match(/^(\d+(?:\.\d+)?)%$/);
+          if (idx > 0 && pctMatch && runningExpr) {
+            const baseVal = parseFloat(evaluateExpression(runningExpr));
+            if (!isNaN(baseVal)) {
+              subVal = formatCalculatorNumber((baseVal * parseFloat(pctMatch[1])) / 100);
+            }
+          } else {
+            const evaluated = evaluateExpression(cleanBody);
+            if (evaluated && evaluated !== "Error" && evaluated !== "Cannot divide by 0") {
+              subVal = evaluated;
+            }
+          }
+        }
+
+        runningExpr += chunk;
+        return {
+          index: idx + 1,
+          sign,
+          term: body || "...",
+          value: subVal
+        };
+      });
+    }
 
 function renderExpressionView(rawExpr) {
       if (!isListMode || !rawExpr) {
@@ -2007,7 +2170,7 @@ function openUpiModal(openQrAfterSave = false) {
       <input type="text" id="upiIdInput1" maxlength="60" value="${upi1}" placeholder="example@okaxis" />
     </div>
     <div class="form-group">
-      <label>Backup UPI ID (UPI 2 - Server Down ke liye)</label>
+      <label>Backup UPI ID (UPI 2 — For Bank Server Downtime)</label>
       <input type="text" id="upiIdInput2" maxlength="60" value="${upi2}" placeholder="second@ybl" />
     </div>
     <button class="action-btn" onclick="saveUpiId(${openQrAfterSave})">Save UPI Details</button>
@@ -2025,7 +2188,7 @@ function saveUpiId(openQrAfterSave) {
     return;
   }
   if (upi2 && !upiRegex.test(upi2)) {
-    showToast("Backup UPI ID format galat hai");
+    showToast("Invalid Backup UPI ID format");
     return;
   }
 
@@ -2119,7 +2282,7 @@ function showQrWindow(slot = 1) {
   const numTotal = parseFloat(rawTotal);
 
   if ((!rawExpr && (!numTotal || numTotal === 0)) || rawTotal === "Error" || rawTotal === "Cannot divide by 0") {
-    showToast("Save karne ke liye pehle koi hisab calculate karein!");
+    showToast("Please calculate an amount before saving!");
     return;
   }
 
@@ -2128,12 +2291,12 @@ function showQrWindow(slot = 1) {
 
   openModal("📌 Save This Calculation", `
     <div class="result-card" style="margin-top:0; margin-bottom:10px;">
-      <div style="font-size:12px; color:var(--text-secondary);">Hisab: ${expr}</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Expression: ${expr}</div>
       <div style="font-size:20px; font-weight:800; color:#16a34a;">Total: ${total}</div>
     </div>
     <div class="form-group">
       <label>Title / Note (Max 40 characters)</label>
-      <input type="text" id="saveNoteInp" maxlength="40" placeholder="e.g. Dukan Hisab, Party Name..." />
+      <input type="text" id="saveNoteInp" maxlength="40" placeholder="e.g. Shop Bill, Customer Name..." />
     </div>
     <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
     <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
@@ -2141,7 +2304,7 @@ function showQrWindow(slot = 1) {
 }
 
 function confirmSaveCalc() {
-  const title = sanitizeText(document.getElementById("saveNoteInp").value, 40) || "Saved Hisab";
+  const title = sanitizeText(document.getElementById("saveNoteInp").value, 40) || "Saved Calculation";
   const expr = sanitizeText(exprDisplay.textContent.trim() || resultDisplay.textContent.trim(), 100);
   const total = sanitizeText(resultDisplay.textContent.trim(), 30);
   const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
@@ -2158,7 +2321,7 @@ function confirmSaveCalc() {
       threeDotMenu.classList.remove("open");
       if (isFeatureBlocked("save")) return;
       if (savedCalcs.length === 0) {
-        openModal("📌 Saved Calculations", "<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi calculation save nahi hai. Keypad ke upar 'Save' button dabakar save karein.</p>");
+        openModal("📌 Saved Calculations", "<p style='color:var(--text-secondary); font-size:14px;'>No saved calculations yet. Tap the 'Save' button above the keypad to store any calculation.</p>");
         return;
       }
       const listHtml = savedCalcs.map((item, idx) => `
@@ -2180,6 +2343,7 @@ function confirmSaveCalc() {
 
     function loadSavedCalc(idx) {
       pushUndo();
+      justEvaluated = false;
       expression = savedCalcs[idx].total;
       updateDisplay();
       closeModal();
@@ -2204,13 +2368,13 @@ function confirmSaveCalc() {
       threeDotMenu.classList.remove("open");
       const infoBox = `
         <div class="info-note">
-          <strong>History kaise save hoti hai?</strong><br/>
-          Jab bhi aap <b>"="</b> dabate hain, calculation aapke phone/browser ki local memory (<i>localStorage</i>) mein bina internet ke save ho jati hai.
+          <strong>How is History Saved?</strong><br/>
+          Every time you press <b>"="</b>, your calculation is saved privately in your device's local memory (<i>localStorage</i>) — 100% offline.
         </div>
       `;
 
       if (calcHistory.length === 0) {
-        openModal("📜 Calculation History", `${infoBox}<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi history nahi hai.</p>`);
+        openModal("📜 Calculation History", `${infoBox}<p style='color:var(--text-secondary); font-size:14px;'>No calculation history yet.</p>`);
         return;
       }
 
@@ -2231,12 +2395,10 @@ function confirmSaveCalc() {
       `);
     }
 
-    // openHistory() ke andar list mapping mein bas useHistoryByIdx(${idx}) kar dein:
-// <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
-// ye code ko: <div class="list-item-main" onclick="useHistory('${escapeHTML(item.res)}')">
 function useHistoryByIdx(idx) {
   if (!calcHistory[idx]) return;
   pushUndo();
+  justEvaluated = false;
   expression = String(calcHistory[idx].res);
   updateDisplay();
   closeModal();
@@ -2584,7 +2746,7 @@ function useHistoryByIdx(idx) {
         <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" id="pctBase" placeholder="e.g. 1200" /></div>
         <div class="form-group"><label>Percentage (%)</label><input type="number" id="pctRate" placeholder="e.g. 18" /></div>
         <button class="action-btn" onclick="calcPercentTool()">Calculate Percentage</button>
-        <div class="result-card" id="pctResult">Amount aur % daal kar hisab dekhein.</div>
+        <div class="result-card" id="pctResult">Enter an amount and percentage to calculate.</div>
       `);
     }
 
@@ -2604,7 +2766,7 @@ function useHistoryByIdx(idx) {
       openModal("Age Calculator", `
         <div class="form-group"><label>Date of Birth</label><input type="date" id="dobInput" /></div>
         <button class="action-btn" onclick="calcAge()">Calculate Age</button>
-        <div class="result-card" id="ageResult">Apni Date of Birth chunein.</div>
+        <div class="result-card" id="ageResult">Select your Date of Birth above.</div>
       `);
     }
 
@@ -2616,7 +2778,7 @@ function useHistoryByIdx(idx) {
   today.setHours(0, 0, 0, 0);
 
   if (dob > today) {
-    document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Aane wali (Future) date valid nahi hai!</span>`;
+    document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Future Date of Birth is not valid!</span>`;
     return;
   }
 
@@ -2640,7 +2802,7 @@ function useHistoryByIdx(idx) {
         <div class="form-group"><label>Interest Rate (% per year)</label><input type="number" id="loanRate" placeholder="10.5" /></div>
         <div class="form-group"><label>Tenure (Months)</label><input type="number" id="loanMonths" placeholder="24" /></div>
         <button class="action-btn" onclick="calcEmi()">Calculate EMI</button>
-        <div class="result-card" id="emiResult">Details bharein aur EMI dekhein.</div>
+        <div class="result-card" id="emiResult">Enter loan details to calculate monthly EMI.</div>
       `);
     }
 
@@ -2650,7 +2812,7 @@ function useHistoryByIdx(idx) {
   const N = parseInt(document.getElementById("loanMonths").value, 10);
 
   if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !N || N <= 0) {
-    document.getElementById("emiResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive amount, rate aur months bharein.</span>`;
+    document.getElementById("emiResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Please enter valid positive loan amount, interest rate, and tenure.</span>`;
     return;
   }
 
@@ -2677,7 +2839,7 @@ function useHistoryByIdx(idx) {
         <div class="form-group"><label>Expected Return (% per year)</label><input type="number" id="sipRate" placeholder="12" /></div>
         <div class="form-group"><label>Time Period (Years)</label><input type="number" id="sipYears" placeholder="10" /></div>
         <button class="action-btn" onclick="calcSip()">Calculate SIP</button>
-        <div class="result-card" id="sipResult">SIP details bharein.</div>
+        <div class="result-card" id="sipResult">Enter investment details to calculate SIP returns.</div>
       `);
     }
 
@@ -2687,7 +2849,7 @@ function useHistoryByIdx(idx) {
   const years = parseInt(document.getElementById("sipYears").value, 10);
 
   if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !years || years <= 0) {
-    document.getElementById("sipResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive SIP amount, return aur years bharein.</span>`;
+    document.getElementById("sipResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Please enter valid positive SIP amount, return rate, and years.</span>`;
     return;
   }
 
@@ -2760,68 +2922,19 @@ function openAboutLicenseModal() {
 
     <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
       <strong>About This App:</strong><br/>
-      HisabCalc ko rozmarra ke hisab-kitab, dukandari, instant UPI QR payment, currency conversion aur brain-training ke liye banaya gaya hai.<br/><br/>
+      HisabCalc is designed for fast daily calculations, retail shop billing, instant Dual UPI QR payments, currency conversion, and brain-training games.<br/><br/>
       <strong>Software Licence &amp; Privacy:</strong><br/>
-      • Yeh software personal aur retail use ke liye licensed hai.<br/>
-      • Aapka sara data (Naam, Photo, UPI ID, Saved Hisab) 100% aapke apne phone mein safe rehta hai.<br/>
-      • Code copying, unauthorized redistribution ya tampering mana hai.
+      • Licensed for personal, educational, and retail counter use.<br/>
+      • All your data (Name, Photo, UPI IDs, Saved Calculations) stays 100% private on your own device.<br/>
+      • Unauthorized copying, redistribution, or reverse engineering is prohibited.
     </div>
 
     <div class="btn-row" style="margin-top:14px;">
-      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='legal-faq.html'">📄 More / Legal</button>
+      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='legal.html'">📄 More / Legal</button>
       <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
     </div>
   `);
 }
-/*
-// --- Buy Premium Fully Functional App Popup ---
-function openBuyPremiumModal() {
-  threeDotMenu.classList.remove("open");
-  openModal("👑 Premium Fully Functional App", `
-    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
-      <strong>Lifetime Unrestricted Access:</strong><br/>
-      Bina 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab, Custom Branding &amp; Priority Support) hamesha ke liye unlock karein!
-    </div>
-    <div class="result-card" style="margin-top:0; font-size:13.5px;">
-      ✅ <strong>Zero Offline Lock:</strong> Bina internet ke hamesha sabhi features chalu rahenge.<br/>
-      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
-      ✅ <strong>Custom Shop Branding:</strong> Apne business naam ke saath.
-    </div>
-    <div class="btn-row" style="margin-top:12px;">
-      <button class="action-btn" style="background:#16a34a;" onclick="window.location.href='mailto:imadigitalplus@gmail.com?subject=Buy%20HisabCalc%20Premium%20App'">✉️ Request via Email</button>
-      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
-    </div>
-  `);
-}
-*/
-    function openBuyPremiumModal() {
-  threeDotMenu.classList.remove("open");
-  // Yahan apna asli Play Store ya Website link daalein:
-  const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.hisabcalc.pro";
-  const PREMIUM_WEB_URL = "https://your-premium-website.com";
-
-  openModal("👑 Premium Fully Functional App", `
-    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
-      <strong>Lifetime Unrestricted Access:</strong><br/>
-      Bina kisi 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab &amp; Ad-Free Experience) hamesha ke liye paayein!
-    </div>
-    <div class="result-card" style="margin-top:0; font-size:13.5px;">
-      ✅ <strong>100% Lifetime Offline:</strong> Kabhi internet verification ki zaroorat nahi.<br/>
-      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
-      ✅ <strong>Fast &amp; Ad-Free:</strong> Bina kisi rukawat ke.
-    </div>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
-      <button class="action-btn" style="background:#16a34a;" onclick="window.open('${PLAY_STORE_URL}', '_blank')">
-        ▶️ Get it on Google Play Store
-      </button>
-      <button class="action-btn" style="background:#2563eb;" onclick="window.open('${PREMIUM_WEB_URL}', '_blank')">
-        🌐 Open Premium Web Version
-      </button>
-      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
-    </div>
-  `);
-}
-
 // --- Mobile Flashlight / Torch Control ---
 let torchStream = null;
 let isTorchOn = false;
@@ -2842,7 +2955,7 @@ async function toggleTorch() {
   // Torch ON karne ki koshish
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast("Is browser mein Torch support nahi hai");
+      showToast("Torch is not supported in this browser");
       return;
     }
 
@@ -2856,7 +2969,7 @@ async function toggleTorch() {
     if (!capabilities.torch) {
       track.stop();
       torchStream = null;
-      showToast("Phone flash access available nahi hai");
+      showToast("Device flashlight access is unavailable");
       return;
     }
 
@@ -2869,7 +2982,7 @@ async function toggleTorch() {
       torchStream.getTracks().forEach(t => t.stop());
       torchStream = null;
     }
-    showToast("Camera permission dein ya HTTPS par chalayein");
+    showToast("Please grant camera permission or run over HTTPS");
   }
 }
 // --- Physical Keyboard Input Support ---
@@ -2930,7 +3043,7 @@ function openOfficialWebsiteModal() {
   openModal("🌐 Official Website & More", `
     <div class="info-note">
       <strong>HisabCalc Official Portal:</strong><br/>
-      Hamari official website par HisabCalc ke baare mein aur jankari, updates aur Pro version details dekhein.
+      Visit our official website for HisabCalc guides, updates, and Pro version details.
     </div>
     <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
       <button class="action-btn" style="background:#16a34a;" onclick="window.open('${LANDING_URL}', '_blank')">
