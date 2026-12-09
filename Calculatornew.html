@@ -1292,6 +1292,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
   <div class="toast" id="toastMsg"></div>
 
   <script>
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
     // --- XSS & Input Sanitization Helpers ---
     function escapeHTML(str) {
       if (str === null || str === undefined) return "";
@@ -1825,10 +1826,10 @@ function adjustExpressionZoomAndScroll() {
       threeDotMenu.classList.remove("open");
       openModal("💱 Edit Currency Rates", `
         <div class="info-note">
-          <strong>Currency Rate Edit karne ki Wajahat:</strong><br/>
-          1. Yeh calculator <b>bina internet (offline)</b> kaam karta hai, isliye market rate badalne par aap khud naya rate update kar sakte hain.<br/>
-          2. Bank, money-changer ya international card par alag margin/fee lagti hai—aap apna exact rate daal kar bilkul sahi conversion dekh sakte hain.
-        </div>
+  <strong>Why Edit Currency Rates?</strong><br/>
+  1. This app works <b>100% offline</b>, so you can update rates manually whenever market rates change.<br/>
+  2. Banks and money exchangers apply different margins—enter your exact rate for accurate conversion.
+</div>
         <div class="form-group"><label>🇺🇸 1 INR = USA Dollar (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
         <div class="form-group"><label>🇨🇳 1 INR = China Yuan (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
         <div class="form-group"><label>🇦🇪 1 INR = Dubai Dirham (AED)</label><input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" /></div>
@@ -2046,7 +2047,7 @@ function handleQrClick() {
   if (isFeatureBlocked("qr")) return;
   const amt = getCurrentTotalNumber();
   if (!amt || amt <= 0) {
-    showToast("QR banane ke liye 0 se zyada rakam honi chahiye!");
+    showToast("Please enter an amount greater than 0 to generate QR.");
     return;
   }
   const savedUpi1 = localStorage.getItem("smart_calc_upi");
@@ -2466,7 +2467,7 @@ function useHistoryByIdx(idx) {
       if (poppedCorrectSet.size === targetCells.length) {
         if (currentDigitPos + 1 < targetDigitsList.length) {
           currentDigitPos++;
-          showToast(`Digit "${currentDigit}" done! Ab next digit "${targetDigitsList[currentDigitPos]}" draw karein.`);
+          showToast(`Digit "${currentDigit}" done! Now draw "${targetDigitsList[currentDigitPos]}".`);
           setTimeout(() => setupSingleDigitGrid(), 650);
         } else {
           const comboBonus = targetDigitsList.length > 1 ? 30 : 0;
@@ -2478,7 +2479,7 @@ function useHistoryByIdx(idx) {
             }
             localStorage.setItem("smart_calc_balloon_score", String(balloonScore));
           }
-          showToast(`Ma sha Allah! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
+          showToast(`Very Good! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
           setTimeout(() => startBalloonPatternRound(balloonLevel), 950);
         }
       }
