@@ -1037,6 +1037,69 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
   border-color: #facc15;
   box-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
 }
+    /* Itemized List Mode Display */
+    .expr-line.list-active {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14.5px !important;
+      max-height: 115px;
+      padding-top: 18px;
+      text-align: left;
+    }
+
+    .expr-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 4px 9px;
+    }
+
+    .expr-list-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .expr-list-left::-webkit-scrollbar {
+      display: none;
+    }
+
+    .expr-list-idx {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .expr-list-idx {
+      background: #1e3a8a;
+      color: #bfdbfe;
+    }
+
+    .expr-list-val {
+      font-weight: 800;
+      color: #16a34a;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slot-btn.list-on {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border-color: #1d4ed8 !important;
+    }
 
   </style>
 </head>
@@ -1162,7 +1225,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     <!-- 7 Light Pastel Action Buttons -->
     <div class="extra-slots-row">
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
-      <button class="slot-btn pastel-blue" onclick="copyFullCalc()">📋<span>Copy</span></button>
+            <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
       <button class="slot-btn pastel-pink" onclick="shareFullCalc()">📤<span>Share</span></button>
       <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
@@ -1805,7 +1868,7 @@ function updateExprCount() {
     badge.style.display = "none";
   }
 }
-
+/*
     function updateDisplay() {
       updateExprCount();
   // Operators ke baad thin space (\u200B) dene se number beech mein (5 aur 0) nahi tootega
@@ -1852,11 +1915,142 @@ function calculateFinal() {
     saveLastSession();
   }
 }
+    */
+        let isListMode = localStorage.getItem("smart_calc_list_mode") === "1";
+
+    function updateListModeBtnUI() {
+      const btn = document.getElementById("listModeBtn");
+      if (!btn) return;
+      if (isListMode) {
+        btn.classList.add("list-on");
+        btn.innerHTML = "🔢<span>Normal</span>";
+      } else {
+        btn.classList.remove("list-on");
+        btn.innerHTML = "📋<span>List</span>";
+      }
+    }
+
+    function toggleListMode() {
+      isListMode = !isListMode;
+      localStorage.setItem("smart_calc_list_mode", isListMode ? "1" : "0");
+      updateListModeBtnUI();
+      renderExpressionView(expression);
+      showToast(isListMode ? "List View ON 📋" : "Normal View ON");
+    }
+
+    // Expression ko '+' aur '-' par tod kar numbered list items banata hai
+    function parseExpressionItems(raw) {
+      if (!raw) return [];
+      const items = [];
+      let current = "";
+      let depth = 0;
+
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth = Math.max(0, depth - 1);
+
+        if (i > 0 && depth === 0 && (ch === "+" || ch === "-")) {
+          items.push(current);
+          current = ch;
+        } else {
+          current += ch;
+        }
+      }
+      if (current) items.push(current);
+
+      return items.map((chunk, idx) => {
+        const sign = (idx > 0 && (chunk.startsWith("+") || chunk.startsWith("-"))) ? chunk[0] : "";
+        const body = sign ? chunk.slice(1) : chunk;
+        const cleanBody = body.replace(/[+\-×÷^]+$/, "");
+        let subVal = "";
+        if (cleanBody) {
+          const evaluated = evaluateExpression(cleanBody);
+          if (evaluated && evaluated !== "Error" && evaluated !== "Cannot divide by 0") {
+            subVal = evaluated;
+          }
+        }
+        return {
+          index: idx + 1,
+          sign,
+          term: body || "...",
+          value: subVal
+        };
+      });
+    }
+
+    function renderExpressionView(rawExpr) {
+      if (!isListMode || !rawExpr) {
+        exprDisplay.classList.remove("list-active");
+        exprDisplay.textContent = rawExpr ? rawExpr.replace(/([+\-×÷])/g, "$1\u200B") : "";
+        adjustExpressionZoomAndScroll();
+        return;
+      }
+
+      const items = parseExpressionItems(rawExpr);
+      exprDisplay.classList.add("list-active");
+      exprDisplay.innerHTML = items.map(item => `
+        <div class="expr-list-row">
+          <div class="expr-list-left">
+            <span class="expr-list-idx">${item.index}</span>
+            <span>${item.sign ? `<strong>${escapeHTML(item.sign)}</strong> ` : ""}${escapeHTML(item.term)}</span>
+          </div>
+          <span class="expr-list-val">${item.value !== "" ? "= " + escapeHTML(item.value) : ""}</span>
+        </div>
+      `).join("");
+
+      exprDisplay.scrollTop = exprDisplay.scrollHeight;
+    }
+
+    function updateDisplay() {
+      updateExprCount();
+      renderExpressionView(expression);
+
+      if (!expression) {
+        resultDisplay.textContent = "0";
+        updateCurrencyStrip(0);
+        debouncedSaveSession();
+        return;
+      }
+      const live = evaluateExpression(expression);
+      if (live === "Infinity" || live === "Error") {
+        resultDisplay.textContent = live === "Infinity" ? "Infinity (Too Large)" : "Error";
+        updateCurrencyStrip(0);
+      } else if (live !== "") {
+        resultDisplay.textContent = live;
+        updateCurrencyStrip(parseFloat(live));
+      }
+      debouncedSaveSession();
+    }
+
+    function calculateFinal() {
+      const res = evaluateExpression(expression);
+      if (res === "Cannot divide by 0" || res === "Error") {
+        resultDisplay.textContent = res;
+        showToast(res);
+        return;
+      }
+      if (res !== "") {
+        pushUndo();
+        const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        calcHistory.unshift({ expr: sanitizeText(expression, 120), res: sanitizeText(res, 40), time: nowTime });
+        if (calcHistory.length > 50) calcHistory.pop();
+        localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
+        renderExpressionView(expression);
+        resultDisplay.textContent = res;
+        updateCurrencyStrip(parseFloat(res));
+        expression = res;
+        justEvaluated = true;
+        updateExprCount();
+        saveLastSession();
+      }
+    }
+
     function toggleScientific() {
       threeDotMenu.classList.remove("open");
       document.getElementById("sciPanel").classList.toggle("active");
     }
-
+/*
     // --- Copy & Share ---
     function buildSummaryText() {
       const expr = exprDisplay.textContent.trim();
@@ -1864,7 +2058,20 @@ function calculateFinal() {
       if (!expr || expr === total) return `Total: ${total}`;
       return `Calculation:\n${expr}\n= ${total}`;
     }
-
+*/
+    function buildSummaryText() {
+      const total = resultDisplay.textContent.trim();
+      if (isListMode && expression) {
+        const items = parseExpressionItems(expression);
+        if (items.length > 0) {
+          const lines = items.map(it => `${it.index}. ${it.sign ? it.sign + " " : ""}${it.term}${it.value !== "" ? " = " + it.value : ""}`);
+          return `Itemized Hisab:\n${lines.join("\n")}\n------------------\nTotal = ${total}`;
+        }
+      }
+      const expr = exprDisplay.textContent.trim();
+      if (!expr || expr === total) return `Total: ${total}`;
+      return `Calculation:\n${expr}\n= ${total}`;
+    }
     function copyFullCalc() {
       const text = buildSummaryText();
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1879,7 +2086,6 @@ function calculateFinal() {
         showToast("Calculation copied!");
       }
     }
-
     function shareFullCalc() {
       const text = buildSummaryText();
       if (navigator.share) {
@@ -2824,6 +3030,7 @@ document.addEventListener("keydown", (e) => {
 });
 
     // Initialize App
+    updateListModeBtnUI();
     initDarkMode();
     loadProfile();
     updateKeySoundBtnUI();
