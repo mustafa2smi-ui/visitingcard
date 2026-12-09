@@ -1100,7 +1100,10 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       color: #ffffff !important;
       border-color: #1d4ed8 !important;
     }
-
+    .expr-list-row.new-line-ready {
+      border: 1px dashed #2563eb;
+      opacity: 0.78;
+    }
   </style>
 </head>
 <body>
@@ -1649,6 +1652,7 @@ function debouncedSaveSession() {
       expression = undoStack.pop();
       updateDisplay();
     }
+    /*
     function appendValue(val) {
   const operators = ["+", "-", "×", "÷", "^"];
 
@@ -1660,7 +1664,7 @@ function debouncedSaveSession() {
       expression = "";
     }
   }
-
+*/
   const lastChar = expression.slice(-1);
 
   // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
@@ -1712,7 +1716,7 @@ function debouncedSaveSession() {
 
   updateDisplay();
 }
-
+/*
     function appendSci(fn) {
       if (justEvaluated) {
         justEvaluated = false;
@@ -1723,6 +1727,7 @@ function debouncedSaveSession() {
       expression += fn;
       updateDisplay();
     }
+    */
 function clearAll() {
   if (expression !== "") pushUndo();
   expression = "";
@@ -1855,6 +1860,7 @@ function adjustExpressionZoomAndScroll() {
       closeModal();
       showToast("Currency rates updated!");
     }
+    /*
 function updateExprCount() {
   const badge = document.getElementById("exprCountBadge");
   if (!badge) return;
@@ -1868,6 +1874,7 @@ function updateExprCount() {
     badge.style.display = "none";
   }
 }
+    */
 /*
     function updateDisplay() {
       updateExprCount();
@@ -1979,6 +1986,116 @@ function calculateFinal() {
       });
     }
 
+        const exprCountBadge = document.getElementById("exprCountBadge");
+    let _lastBadgeState = "";
+
+    function updateExprCount() {
+      if (!exprCountBadge) return;
+      // List Mode mein count hide rahega, sirf Normal Mode mein dikhega
+      if (isListMode || !expression) {
+        if (_lastBadgeState !== "HIDE") {
+          exprCountBadge.style.display = "none";
+          _lastBadgeState = "HIDE";
+        }
+        return;
+      }
+
+      const cleanExpr = expression.replace(/^-/, "");
+      const count = (cleanExpr.match(/[+\-×÷]/g) || []).length;
+      const nextText = count > 0 ? "Count: " + count : "HIDE";
+
+      // Sirf tabhi DOM update karein jab number badle (Zero glitch/lag)
+      if (nextText !== _lastBadgeState) {
+        if (nextText === "HIDE") {
+          exprCountBadge.style.display = "none";
+        } else {
+          exprCountBadge.textContent = nextText;
+          exprCountBadge.style.display = "block";
+        }
+        _lastBadgeState = nextText;
+      }
+    }
+
+    function appendValue(val) {
+      const operators = ["+", "-", "×", "÷", "^"];
+
+      // Agar abhi '=' dabaya gaya tha:
+      if (justEvaluated) {
+        justEvaluated = false;
+        // Agar operator (-, ×, ÷, +, %) dabaye to wahi lagega;
+        // Agar number (0-9 ya .) dabaye to purana hisab safe rakh kar apne aap '+' judega!
+        if (!operators.includes(val) && val !== "%") {
+          if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
+            expression += "+";
+          }
+        }
+      }
+
+      const lastChar = expression.slice(-1);
+
+      // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
+      if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
+      if (val === "%" && (lastChar === "%" || lastChar === "." || operators.includes(lastChar))) return;
+
+      // Current number segment nikalen
+      const parts = expression.split(/[+\-×÷^%(]/);
+      const currentNum = parts[parts.length - 1];
+
+      // 2. Leading Zero Validation: 00000 aur 005 ko rokein
+      if (val === "0" || val === "00") {
+        if (currentNum === "0") return;
+        if (currentNum === "" && val === "00") {
+          val = "0";
+        }
+      }
+
+      // 3. Standalone '0' ke baad 1-9 dabane par '0' replace karein (05 -> 5)
+      if (/^[1-9]$/.test(val) && currentNum === "0") {
+        speakKeyPress(val);
+        pushUndo();
+        expression = expression.slice(0, -1) + val;
+        updateDisplay();
+        return;
+      }
+
+      // 4. Double Decimal Validation (5.5.5 block, .5 -> 0.5)
+      if (val === ".") {
+        if (currentNum.includes(".")) return;
+        if (currentNum === "") val = "0.";
+      }
+
+      speakKeyPress(val);
+      pushUndo();
+
+      // 5. Aakhir mein akela '.' ho aur operator dabaye to '.' hatayein
+      if (operators.includes(val) && lastChar === ".") {
+        expression = expression.slice(0, -1);
+      }
+
+      // Lagatar do operators par purana replace karein
+      if (operators.includes(val) && operators.includes(expression.slice(-1))) {
+        if (expression.length === 1 && expression === "-") return;
+        expression = expression.slice(0, -1) + val;
+      } else {
+        expression += val;
+      }
+
+      updateDisplay();
+    }
+
+    function appendSci(fn) {
+      if (justEvaluated) {
+        justEvaluated = false;
+        if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
+          expression += "+";
+        }
+      }
+      speakKeyPress(fn);
+      pushUndo();
+      expression += fn;
+      updateDisplay();
+    }
+
     function renderExpressionView(rawExpr) {
       if (!isListMode || !rawExpr) {
         exprDisplay.classList.remove("list-active");
@@ -1989,7 +2106,8 @@ function calculateFinal() {
 
       const items = parseExpressionItems(rawExpr);
       exprDisplay.classList.add("list-active");
-      exprDisplay.innerHTML = items.map(item => `
+
+      let rowsHtml = items.map(item => `
         <div class="expr-list-row">
           <div class="expr-list-left">
             <span class="expr-list-idx">${item.index}</span>
@@ -1999,6 +2117,20 @@ function calculateFinal() {
         </div>
       `).join("");
 
+      // Agar '=' dabaya gaya hai to List Mode mein neeche nayi line taiyar dikhayein
+      if (justEvaluated && !/[+\-×÷^]$/.test(rawExpr)) {
+        rowsHtml += `
+          <div class="expr-list-row new-line-ready">
+            <div class="expr-list-left">
+              <span class="expr-list-idx">${items.length + 1}</span>
+              <span style="color:var(--text-secondary);"><strong>+</strong> Next item...</span>
+            </div>
+            <span class="expr-list-val"></span>
+          </div>
+        `;
+      }
+
+      exprDisplay.innerHTML = rowsHtml;
       exprDisplay.scrollTop = exprDisplay.scrollHeight;
     }
 
@@ -2013,8 +2145,8 @@ function calculateFinal() {
         return;
       }
       const live = evaluateExpression(expression);
-      if (live === "Infinity" || live === "Error") {
-        resultDisplay.textContent = live === "Infinity" ? "Infinity (Too Large)" : "Error";
+      if (live === "Cannot divide by 0" || live === "Error") {
+        resultDisplay.textContent = live;
         updateCurrencyStrip(0);
       } else if (live !== "") {
         resultDisplay.textContent = live;
@@ -2024,6 +2156,7 @@ function calculateFinal() {
     }
 
     function calculateFinal() {
+      if (!expression) return;
       const res = evaluateExpression(expression);
       if (res === "Cannot divide by 0" || res === "Error") {
         resultDisplay.textContent = res;
@@ -2031,25 +2164,27 @@ function calculateFinal() {
         return;
       }
       if (res !== "") {
-        pushUndo();
-        const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-        calcHistory.unshift({ expr: sanitizeText(expression, 120), res: sanitizeText(res, 40), time: nowTime });
-        if (calcHistory.length > 50) calcHistory.pop();
-        localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
-        renderExpressionView(expression);
+        // Dubara '=' dabane par duplicate history save hone se rokein
+        if (!justEvaluated) {
+          pushUndo();
+          const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          calcHistory.unshift({ expr: sanitizeText(expression, 120), res: sanitizeText(res, 40), time: nowTime });
+          if (calcHistory.length > 50) calcHistory.pop();
+          localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
+        }
+
+        // Expression ko safe rakhein (delete nahi hoga!) aur '=' state active karein
+        justEvaluated = true;
         resultDisplay.textContent = res;
         updateCurrencyStrip(parseFloat(res));
-        expression = res;
-        justEvaluated = true;
         updateExprCount();
+        renderExpressionView(expression);
         saveLastSession();
       }
     }
 
-    function toggleScientific() {
-      threeDotMenu.classList.remove("open");
-      document.getElementById("sciPanel").classList.toggle("active");
-    }
+    
+
 /*
     // --- Copy & Share ---
     function buildSummaryText() {
@@ -2068,9 +2203,9 @@ function calculateFinal() {
           return `Itemized Hisab:\n${lines.join("\n")}\n------------------\nTotal = ${total}`;
         }
       }
-      const expr = exprDisplay.textContent.trim();
-      if (!expr || expr === total) return `Total: ${total}`;
-      return `Calculation:\n${expr}\n= ${total}`;
+      const cleanExpr = expression.replace(/([+\-×÷])/g, " $1 ").trim();
+      if (!cleanExpr || cleanExpr === total) return `Total: ${total}`;
+      return `Calculation:\n${cleanExpr}\n= ${total}`;
     }
     function copyFullCalc() {
       const text = buildSummaryText();
