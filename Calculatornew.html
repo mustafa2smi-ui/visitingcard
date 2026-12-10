@@ -1154,48 +1154,105 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       color: #fecaca;
       border-color: #7f1d1d;
     }
-    /* Prevent Bottom Keypad Clipping on All Screen Heights & Scientific Mode */
+        /* Compact Calculation Display + Large Ergonomic Number Keypad */
     .display-box {
-      min-height: 78px !important;
+      flex: 0.62 1 105px !important;
+      min-height: 95px !important;
+      max-height: 155px;
       padding: 10px 14px !important;
       margin-bottom: 6px !important;
     }
 
+    .display-box:has(.expr-line.list-active) {
+      flex: 0.85 1 130px !important;
+      max-height: 185px;
+    }
+
     .expr-line {
-      max-height: 62px;
-      margin-bottom: 3px;
+      max-height: 56px;
+      margin-bottom: 2px;
+      font-size: 19px;
+    }
+
+    .expr-line.list-active {
+      max-height: 102px;
+      padding-top: 14px;
     }
 
     .result-line {
-      font-size: clamp(30px, 8.5vw, 42px);
+      font-size: clamp(32px, 8.8vw, 42px);
+      line-height: 1.08;
     }
 
+    /* Middle Strips ko thoda slim rakhein taaki Keypad ko zyada jagah mile */
+    .currency-strip {
+      margin-bottom: 5px;
+    }
+
+    .curr-pill {
+      padding: 3px 4px;
+    }
+
+    .gst-strip {
+      margin-bottom: 5px;
+    }
+
+    .gst-pill {
+      height: 25px;
+    }
+
+    .extra-slots-row {
+      margin-bottom: 6px;
+    }
+
+    .slot-btn {
+      height: 38px;
+    }
+
+    /* Keypad ab bachi hui saari jagah lekar bada aur bold dikhega */
     .keypad {
-      flex-shrink: 0;
-      gap: 6px;
+      flex: 1.38 1 auto;
+      grid-template-rows: repeat(5, 1fr);
+      gap: 8px;
+      min-height: 0;
     }
 
     .key-btn {
-      height: clamp(44px, 6.6dvh, 54px);
+      height: 100% !important;
+      min-height: 52px;
+      font-size: 25px;
+      border-radius: 17px;
     }
 
-    /* Jab Scientific Mode khula ho to buttons aur compact rahein */
-    .app-container:has(.sci-panel.active) .display-box {
-      min-height: 68px !important;
-      padding: 8px 14px !important;
+    .key-op {
+      font-size: 26px;
     }
 
-    .app-container:has(.sci-panel.active) .key-btn {
-      height: clamp(40px, 5.8dvh, 48px);
+    .key-clear {
       font-size: 20px;
     }
 
+    .key-equal {
+      font-size: 30px;
+    }
+
+    /* Jab Scientific Mode khula ho tab bhi bottom buttons nahi katenge */
+    .app-container:has(.sci-panel.active) .display-box {
+      flex: 0.48 1 78px !important;
+      min-height: 76px !important;
+      max-height: 115px;
+      padding: 7px 14px !important;
+    }
+
     .app-container:has(.sci-panel.active) .slot-btn {
-      height: 36px;
+      height: 34px;
     }
-    .currency-strip.hidden {
-      display: none;
+
+    .app-container:has(.sci-panel.active) .key-btn {
+      min-height: 42px;
+      font-size: 21px;
     }
+
 
   </style>
 </head>
