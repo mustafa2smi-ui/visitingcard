@@ -1100,6 +1100,59 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       border: 1px dashed #2563eb;
       opacity: 0.78;
     }
+    /* Quick GST & Discount Pills Bar */
+    .gst-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+
+    .gst-strip.hidden {
+      display: none;
+    }
+
+    .gst-pill {
+      height: 27px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease;
+    }
+
+    .gst-pill:active {
+      transform: scale(0.94);
+    }
+
+    .gst-pill.tax {
+      color: #15803d;
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .gst-pill.disc {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    body.dark-mode .gst-pill.tax {
+      background: #052e16;
+      color: #bbf7d0;
+      border-color: #14532d;
+    }
+
+    body.dark-mode .gst-pill.disc {
+      background: #450a0a;
+      color: #fecaca;
+      border-color: #7f1d1d;
+    }
 
   </style>
 </head>
@@ -1157,6 +1210,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
+      <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>) 
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
       <div class="menu-divider"></div>
@@ -1220,6 +1274,14 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="sci-btn" onclick="appendValue('^')">xʸ</button>
       <button class="sci-btn" onclick="appendValue('π')">π</button>
       <button class="sci-btn" onclick="appendValue('e')">e</button>
+    </div>
+    <!-- Quick GST & Discount Pills -->
+    <div class="gst-strip" id="gstStrip">
+      <button class="gst-pill tax" onclick="applyQuickPercent('+', 5)">+5% GST</button>
+      <button class="gst-pill tax" onclick="applyQuickPercent('+', 12)">+12% GST</button>
+      <button class="gst-pill tax" onclick="applyQuickPercent('+', 18)">+18% GST</button>
+      <button class="gst-pill disc" onclick="applyQuickPercent('-', 5)">−5% Disc</button>
+      <button class="gst-pill disc" onclick="applyQuickPercent('-', 10)">−10% Disc</button>
     </div>
 
     <!-- 7 Light Pastel Action Buttons -->
@@ -2102,6 +2164,39 @@ function calculateFinal() {
     function toggleScientific() {
       threeDotMenu.classList.remove("open");
       document.getElementById("sciPanel").classList.toggle("active");
+    }
+    function toggleGstStrip() {
+      threeDotMenu.classList.remove("open");
+      const el = document.getElementById("gstStrip");
+      if (!el) return;
+      el.classList.toggle("hidden");
+      localStorage.setItem("smart_calc_gst_hide", el.classList.contains("hidden") ? "1" : "0");
+    }
+
+    function applyQuickPercent(op, rate) {
+      if (!expression) {
+        showToast("Please enter an amount first");
+        return;
+      }
+
+      const lastChar = expression.slice(-1);
+      // Agar aakhir mein operator ya '(' ya '.' hai to invalid expression banne se rokein
+      if (["+", "-", "×", "÷", "^", "(", "."].includes(lastChar)) {
+        showToast("Complete the number before applying %");
+        return;
+      }
+
+      const currentVal = parseFloat(evaluateExpression(expression));
+      if (isNaN(currentVal) || currentVal <= 0) {
+        showToast("Enter a positive amount to apply %");
+        return;
+      }
+
+      justEvaluated = false;
+      speakKeyPress(op === "+" ? "plus" : "minus");
+      pushUndo();
+      expression += `${op}${rate}%`;
+      updateDisplay();
     }
 
     // --- Copy & Share ---
@@ -3050,6 +3145,10 @@ document.addEventListener("keydown", (e) => {
     if (localStorage.getItem("smart_calc_clock_hide") === "1") {
       document.getElementById("clockWatermark").classList.add("hidden");
     }
+        if (localStorage.getItem("smart_calc_gst_hide") === "1") {
+      document.getElementById("gstStrip").classList.add("hidden");
+    }
+
 // Play Store Free Version: All features unlocked offline
 window.isFeatureBlocked = function () { return false; };
 
