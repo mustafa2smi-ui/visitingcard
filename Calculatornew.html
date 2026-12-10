@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HisabCalc — Offline Smart Calculator, Dual UPI QR &amp; Currency App</title>
-  <meta name="description" content="HisabCalc is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, 4-country currency converter, EMI, SIP, Note Counter, Torch, and 1-999 Balloon Game." />
-  <meta name="keywords" content="HisabCalc, Offline Calculator India, Dual UPI QR Calculator, Shop Billing Calculator, Currency Converter, EMI SIP Calculator, Note Counter" />
+  <title>HisabCalco — Offline Smart Calculator, Dual UPI QR &amp; Currency App</title>
+  <meta name="description" content="HisabCalco is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, 4-country currency converter, EMI, SIP, Note Counter, Torch, and 1-999 Balloon Game." />
+  <meta name="keywords" content="HisabCalco, Offline Calculator India, Dual UPI QR Calculator, Shop Billing Calculator, Currency Converter, EMI SIP Calculator, Note Counter" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#16a34a" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2316a34a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EHC%3C/text%3E%3C/svg%3E" />
 
   <!-- Open Graph / Social Sharing Tags -->
-  <meta property="og:title" content="HisabCalc — Offline Smart Calculator & Dual UPI QR App" />
+  <meta property="og:title" content="HisabCalco — Offline Smart Calculator & Dual UPI QR App" />
   <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and full-screen 1-999 balloon learning game." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
@@ -21,9 +21,10 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "HisabCalc",
+    "name": "HisabCalco",
     "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Android, iOS, Web",
+    "operatingSystem": "Android",
+    "url": "https://hisabcalco.netlify.app/",
     "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and full-screen 1-999 stress-free balloon learning game.",
     "offers": {
       "@type": "Offer",
@@ -1261,7 +1262,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
       <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
       <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
-        <strong>HisabCalc Android v1.0</strong><br/>
+        <strong>HisabCalco Android v1.0</strong><br/>
         100% Offline • Safe &amp; Local Storage
       </div>
     </div>
@@ -1419,7 +1420,6 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
     let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
     let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
-    let deferredInstallPrompt = null;
 
     let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
       USD: 0.0118,
@@ -1442,45 +1442,14 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
     }
 
-    // --- PWA Install & Share App ---
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    async function installAppPrompt() {
-      threeDotMenu.classList.remove("open");
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === "accepted") {
-          showToast("App installing...");
-        }
-        deferredInstallPrompt = null;
-      } else {
-        openModal("📲 Install as App", `
-          <div class="info-note">
-            Is Smart Calculator ko apne phone par asli App ki tarah install karne ke liye neeche diye steps follow karein:
-          </div>
-          <div class="result-card" style="margin-top:0;">
-            <strong>Android (Chrome):</strong><br/>
-            1. Browser ke upar right side mein <b>3 dots (⋮)</b> par tap karein.<br/>
-            2. <b>"Add to Home screen"</b> ya <b>"Install app"</b> chunein.<br/><br/>
-            <strong>iPhone (Safari):</strong><br/>
-            1. Neeche <b>Share (⬆️)</b> button dabayein.<br/>
-            2. <b>"Add to Home Screen"</b> par tap karein.
-          </div>
-          <button class="action-btn" style="margin-top:10px;" onclick="closeModal()">Samajh Gaya</button>
-        `);
-      }
-    }
+    // --- Share App Link ---
 
     function shareAppLink() {
       threeDotMenu.classList.remove("open");
       const shareData = {
-        title: "HisabCalc — Smart Offline Calculator",
-        text: "Try HisabCalc — Fast offline calculator with Dark Mode, Live Currency Converter, Dual UPI QR, EMI/SIP, Note Counter & 1-999 Balloon Game!",
-        url: window.location.href
+        title: "HisabCalco — Smart Offline Calculator & Dual UPI QR",
+        text: "Try HisabCalco — Fast offline calculator with Itemized List Mode, GST/Discount pills, Dual UPI QR, Note Counter & 1-999 Balloon Game!",
+        url: "https://hisabcalco.netlify.app"
       };
       if (navigator.share) {
         navigator.share(shareData).catch(() => {});
@@ -1729,9 +1698,6 @@ function debouncedSaveSession() {
       threeDotMenu.classList.toggle("open");
     });
 
-    document.addEventListener("click", () => {
-      threeDotMenu.classList.remove("open");
-    });
 
     toolsGridBtn.addEventListener("click", openToolsHub);
 
@@ -2107,7 +2073,7 @@ function adjustExpressionZoomAndScroll() {
       openModal("💱 Edit Currency Rates", `
         <div class="info-note">
   <strong>Why Edit Currency Rates?</strong><br/>
-  1. This app works <b>100% offline</b>, so you can update rates manually whenever market rates change.<br/>
+  1. This app works <b>100% offline</b> using pre-defined default rates—update them anytime to match current market rates.<br/>
   2. Banks and money exchangers apply different margins—enter your exact rate for accurate conversion.
 </div>
         <div class="form-group"><label>🇺🇸 1 INR = USA Dollar (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
@@ -2369,6 +2335,278 @@ function handleQrClick() {
 }
 
 
+
+    // --- 100% Offline QR Code Generator (Pure JS, Versions 1-10, Byte Mode, ECC-L) ---
+    const OfflineQR = (function () {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+
+      function getGenPoly(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], EXP[i]);
+          }
+          p = next;
+        }
+        return p;
+      }
+
+      function computeECC(data, eccLen) {
+        const gen = getGenPoly(eccLen);
+        const res = new Array(eccLen).fill(0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ res[0];
+          res.shift();
+          res.push(0);
+          if (factor !== 0) {
+            for (let j = 0; j < eccLen; j++) {
+              res[j] ^= gfMul(gen[j + 1], factor);
+            }
+          }
+        }
+        return res;
+      }
+
+      // Version capacities (ECC-L Byte mode): [ver, totalCodewords, eccPerBlock, numBlocks1, dataPerBlock1, numBlocks2, dataPerBlock2, alignCoords]
+      const VERSIONS = [
+        null,
+        [1, 26, 7, 1, 19, 0, 0, []],
+        [2, 44, 10, 1, 34, 0, 0, [6, 18]],
+        [3, 70, 15, 1, 55, 0, 0, [6, 22]],
+        [4, 100, 20, 1, 80, 0, 0, [6, 26]],
+        [5, 134, 26, 1, 108, 0, 0, [6, 30]],
+        [6, 172, 18, 2, 68, 0, 0, [6, 34]],
+        [7, 196, 20, 2, 78, 0, 0, [6, 22, 38]],
+        [8, 242, 24, 2, 97, 0, 0, [6, 24, 42]],
+        [9, 292, 30, 2, 116, 0, 0, [6, 26, 46]],
+        [10, 346, 18, 2, 68, 2, 69, [6, 28, 50]]
+      ];
+
+      const FORMAT_INFO_L = [
+        0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976
+      ];
+
+      const VERSION_INFO = {
+        7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3
+      };
+
+      function encode(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 0;
+        for (let v = 1; v <= 10; v++) {
+          const cap = VERSIONS[v][3] * VERSIONS[v][4] + VERSIONS[v][5] * VERSIONS[v][6];
+          const headerBytes = v <= 9 ? 2 : 3;
+          if (bytes.length + headerBytes <= cap) {
+            ver = v;
+            break;
+          }
+        }
+        if (!ver) return null;
+
+        const [, totalCW, eccPerBlock, b1, d1, b2, d2, align] = VERSIONS[ver];
+        const totalDataCW = b1 * d1 + b2 * d2;
+
+        // Build bit buffer
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, ver <= 9 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+        const maxBits = totalDataCW * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let byte = 0;
+          for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+          dataCW.push(byte);
+        }
+        const padBytes = [0xec, 0x11];
+        let padIdx = 0;
+        while (dataCW.length < totalDataCW) {
+          dataCW.push(padBytes[padIdx % 2]);
+          padIdx++;
+        }
+
+        // Split into blocks & compute ECC
+        const dataBlocks = [];
+        const eccBlocks = [];
+        let offset = 0;
+        for (let i = 0; i < b1; i++) {
+          const blk = dataCW.slice(offset, offset + d1);
+          offset += d1;
+          dataBlocks.push(blk);
+          eccBlocks.push(computeECC(blk, eccPerBlock));
+        }
+        for (let i = 0; i < b2; i++) {
+          const blk = dataCW.slice(offset, offset + d2);
+          offset += d2;
+          dataBlocks.push(blk);
+          eccBlocks.push(computeECC(blk, eccPerBlock));
+        }
+
+        // Interleave data and ECC codewords
+        const finalCW = [];
+        const maxD = Math.max(d1, d2);
+        for (let i = 0; i < maxD; i++) {
+          for (const blk of dataBlocks) if (i < blk.length) finalCW.push(blk[i]);
+        }
+        for (let i = 0; i < eccPerBlock; i++) {
+          for (const blk of eccBlocks) finalCW.push(blk[i]);
+        }
+
+        const size = ver * 4 + 17;
+        const grid = Array.from({ length: size }, () => new Int8Array(size)); // 0=empty, 1=dark, -1=light
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setMod = (r, c, dark) => {
+          grid[r][c] = dark ? 1 : -1;
+          isFunc[r][c] = 1;
+        };
+
+        const placeFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r, cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const dark = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+                           (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+                           (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+              setMod(rr, cc, dark);
+            }
+          }
+        };
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Alignment patterns
+        for (const r of align) {
+          for (const c of align) {
+            if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          if (!isFunc[6][i]) setMod(6, i, i % 2 === 0);
+          if (!isFunc[i][6]) setMod(i, 6, i % 2 === 0);
+        }
+
+        // Reserve format & version info
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            isFunc[8][i] = 1;
+            isFunc[i][8] = 1;
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          isFunc[8][size - 1 - i] = 1;
+          if (i < 7) isFunc[size - 1 - i][8] = 1;
+        }
+        setMod(size - 8, 8, true);
+
+        if (ver >= 7) {
+          const vBits = VERSION_INFO[ver];
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >> i) & 1;
+            const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+            setMod(r, c, bit);
+            setMod(c, r, bit);
+          }
+        }
+
+        // Place data bits (Mask 0: (r + c) % 2 === 0)
+        const allBits = [];
+        for (const cw of finalCW) {
+          for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+        }
+
+        let bitIdx = 0;
+        let upward = true;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            const r = upward ? size - 1 - vert : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (!isFunc[r][c]) {
+                let dark = bitIdx < allBits.length ? allBits[bitIdx++] === 1 : false;
+                if ((r + c) % 2 === 0) dark = !dark; // Mask 0
+                grid[r][c] = dark ? 1 : -1;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        // Write format info for ECC-L + Mask 0 (0x77c4)
+        const fmt = FORMAT_INFO_L[0];
+        for (let i = 0; i < 15; i++) {
+          const dark = ((fmt >> i) & 1) === 1;
+          if (i < 6) setMod(8, i, dark);
+          else if (i < 8) setMod(8, i + 1, dark);
+          else setMod(8, size - 15 + i, dark);
+
+          if (i < 8) setMod(size - 1 - i, 8, dark);
+          else if (i < 9) setMod(15 - i, 8, dark);
+          else setMod(14 - i, 8, dark);
+        }
+
+        return { size, grid };
+      }
+
+      function toDataURL(text, pixelSize = 230) {
+        const qr = encode(text);
+        if (!qr) return null;
+        const margin = 3;
+        const total = qr.size + margin * 2;
+        const scale = Math.max(4, Math.floor(pixelSize / total));
+        const dim = total * scale;
+        const canvas = document.createElement("canvas");
+        canvas.width = dim;
+        canvas.height = dim;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, dim, dim);
+        ctx.fillStyle = "#0f172a";
+        for (let r = 0; r < qr.size; r++) {
+          for (let c = 0; c < qr.size; c++) {
+            if (qr.grid[r][c] === 1) {
+              ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+            }
+          }
+        }
+        return canvas.toDataURL("image/png");
+      }
+
+      return { toDataURL };
+    })();
+
 function showQrWindow(slot = 1) {
   const upi1 = localStorage.getItem("smart_calc_upi") || "";
   const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
@@ -2378,7 +2616,7 @@ function showQrWindow(slot = 1) {
   const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
   const amt = Math.max(0, getCurrentTotalNumber());
   const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
-  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
+  const qrImgUrl = OfflineQR.toDataURL(upiLink, 230) || `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
 
   const switcherHtml = upi2 ? `
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
@@ -3076,25 +3314,25 @@ function openAboutLicenseModal() {
       <div style="width:52px; height:52px; margin:0 auto 8px; border-radius:16px; background:linear-gradient(135deg,#16a34a,#2563eb); color:#fff; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(22,163,74,0.28);">
         HC
       </div>
-      <div style="font-size:17px; font-weight:900;">HisabCalc — Smart Utility App</div>
+      <div style="font-size:17px; font-weight:900;">HisabCalco — Smart Utility App</div>
       <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.0 • Build 2026 • Offline Edition</div>
     </div>
 
     <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
       <strong>About This App:</strong><br/>
-      HisabCalc is designed for fast daily calculations, itemized shop billing, instant Dual UPI QR payments, currency conversion, and brain-training games.<br/><br/>
+      HisabCalco is designed for fast daily calculations, itemized shop billing, instant Dual UPI QR payments, currency conversion, and brain-training games.<br/><br/>
       <strong>Software Licence &amp; Privacy Declaration:</strong><br/>
       • Licensed for personal, educational, and retail counter use.<br/>
       • 100% Local Storage: Your name, photo, UPI IDs, and saved bills never leave your device.<br/>
       • Disclaimer: EMI, SIP, and currency conversions are mathematical estimates; verify financial figures with your bank.<br/>
       • Unauthorized copying or reverse engineering is prohibited.<br/><br/>
       <div style="text-align:center; font-size:12px; color:var(--text-secondary); font-weight:700;">
-        © 2026 HisabCalc. All Rights Reserved.
+        © 2026 HisabCalco. All Rights Reserved.
       </div>
     </div>
 
     <div class="btn-row" style="margin-top:14px;">
-      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='Calculatornewsite.html'">📄 More / Legal</button>
+      <button class="action-btn" style="background:#2563eb;" onclick="window.open('https://hisabcalco.netlify.app/legal.html', '_blank')">📄 More / Legal</button>
       <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
     </div>
   `);
@@ -3214,23 +3452,18 @@ function openOfficialWebsiteModal() {
   const LANDING_URL = "https://hisabcalco.netlify.app";
   openModal("🌐 Official Website & More", `
     <div class="info-note">
-      <strong>HisabCalc Official Portal:</strong><br/>
-      Visit our official website for HisabCalc guides, updates, and Pro version details.
+      <strong>HisabCalco Official Portal:</strong><br/>
+      Visit our official website for HisabCalco guides, updates, and Pro version details.
     </div>
     <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
       <button class="action-btn" style="background:#16a34a;" onclick="window.open('${LANDING_URL}', '_blank')">
-        🌐 Visit HisabCalc Website
+        🌐 Visit HisabCalco Website
       </button>
       <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
     </div>
   `);
 }
-    // Register Service Worker for Offline PWA
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
+
   </script>
 </body>
 </html>
