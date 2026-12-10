@@ -1249,7 +1249,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
-      <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>) 
+      <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
       <div class="menu-divider"></div>
@@ -3067,24 +3067,29 @@ function openAboutLicenseModal() {
         HC
       </div>
       <div style="font-size:17px; font-weight:900;">HisabCalc — Smart Utility App</div>
-      <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.0 • Build 2026 • Lightweight PWA</div>
+      <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.0 • Build 2026 • Offline Edition</div>
     </div>
 
     <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
       <strong>About This App:</strong><br/>
-      HisabCalc is designed for fast daily calculations, retail shop billing, instant Dual UPI QR payments, currency conversion, and brain-training games.<br/><br/>
-      <strong>Software Licence &amp; Privacy:</strong><br/>
+      HisabCalc is designed for fast daily calculations, itemized shop billing, instant Dual UPI QR payments, currency conversion, and brain-training games.<br/><br/>
+      <strong>Software Licence &amp; Privacy Declaration:</strong><br/>
       • Licensed for personal, educational, and retail counter use.<br/>
-      • All your data (Name, Photo, UPI IDs, Saved Calculations) stays 100% private on your own device.<br/>
-      • Unauthorized copying, redistribution, or reverse engineering is prohibited.
+      • 100% Local Storage: Your name, photo, UPI IDs, and saved bills never leave your device.<br/>
+      • Disclaimer: EMI, SIP, and currency conversions are mathematical estimates; verify financial figures with your bank.<br/>
+      • Unauthorized copying or reverse engineering is prohibited.<br/><br/>
+      <div style="text-align:center; font-size:12px; color:var(--text-secondary); font-weight:700;">
+        © 2026 HisabCalc. All Rights Reserved.
+      </div>
     </div>
 
     <div class="btn-row" style="margin-top:14px;">
-      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='legal.html'">📄 More / Legal</button>
+      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='Calculatornewsite.html'">📄 More / Legal</button>
       <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
     </div>
   `);
 }
+
 // --- Mobile Flashlight / Torch Control ---
 let torchStream = null;
 let isTorchOn = false;
