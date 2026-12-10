@@ -1846,17 +1846,23 @@ function backspace() {
           .replace(/log\(/g, "Math.log10(")
           .replace(/\^/g, "**");
 
+                // Agar 'sin(' ya '√(' ke baad abhi number nahi likha hai to Error na dikhayein
+        if (/[+\-*/^(]$/.test(formatted)) {
+          return "";
+        }
+
         const openCount = (formatted.match(/\(/g) || []).length;
         const closeCount = (formatted.match(/\)/g) || []).length;
         if (openCount > closeCount) {
           formatted += ")".repeat(openCount - closeCount);
         }
 
-        // Security Whitelist: Only allow safe math tokens
-        const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10)/g, "");
+        // Security Whitelist: Math functions aur Math.PI dono allowed
+        const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10|PI)/g, "");
         if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) {
           return "Error";
         }
+
 
         const val = Function('"use strict";return (' + formatted + ')')();
         if (typeof val === "number") {
@@ -2741,19 +2747,28 @@ function useHistoryByIdx(idx) {
       `);
     }
 
+        function sanitizePositiveInput(el) {
+      if (el && parseFloat(el.value) < 0) {
+        el.value = "";
+      }
+    }
+
     function openPercentTool() {
       openModal("💯 Percentage Calculator", `
-        <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" id="pctBase" placeholder="e.g. 1200" /></div>
-        <div class="form-group"><label>Percentage (%)</label><input type="number" id="pctRate" placeholder="e.g. 18" /></div>
+        <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" min="0" id="pctBase" oninput="sanitizePositiveInput(this)" placeholder="e.g. 1200" /></div>
+        <div class="form-group"><label>Percentage (%)</label><input type="number" min="0" id="pctRate" oninput="sanitizePositiveInput(this)" placeholder="e.g. 18" /></div>
         <button class="action-btn" onclick="calcPercentTool()">Calculate Percentage</button>
-        <div class="result-card" id="pctResult">Enter an amount and percentage to calculate.</div>
+        <div class="result-card" id="pctResult">Enter a positive amount and percentage to calculate.</div>
       `);
     }
 
     function calcPercentTool() {
       const base = parseFloat(document.getElementById("pctBase").value);
       const pct = parseFloat(document.getElementById("pctRate").value);
-      if (isNaN(base) || isNaN(pct)) return;
+      if (isNaN(base) || isNaN(pct) || base < 0 || pct < 0) {
+        document.getElementById("pctResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Negative values are not allowed.</span>`;
+        return;
+      }
       const part = (base * pct) / 100;
       document.getElementById("pctResult").innerHTML = `
         <strong>${pct}% of ${base}</strong> = <strong>${part.toFixed(2)}</strong><br/>
@@ -2761,6 +2776,7 @@ function useHistoryByIdx(idx) {
         After Discount (-${pct}%): <strong>${(base - part).toFixed(2)}</strong>
       `;
     }
+
 
     function openAgeCalc() {
       openModal("Age Calculator", `
