@@ -1153,6 +1153,45 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       color: #fecaca;
       border-color: #7f1d1d;
     }
+    /* Prevent Bottom Keypad Clipping on All Screen Heights & Scientific Mode */
+    .display-box {
+      min-height: 78px !important;
+      padding: 10px 14px !important;
+      margin-bottom: 6px !important;
+    }
+
+    .expr-line {
+      max-height: 62px;
+      margin-bottom: 3px;
+    }
+
+    .result-line {
+      font-size: clamp(30px, 8.5vw, 42px);
+    }
+
+    .keypad {
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .key-btn {
+      height: clamp(44px, 6.6dvh, 54px);
+    }
+
+    /* Jab Scientific Mode khula ho to buttons aur compact rahein */
+    .app-container:has(.sci-panel.active) .display-box {
+      min-height: 68px !important;
+      padding: 8px 14px !important;
+    }
+
+    .app-container:has(.sci-panel.active) .key-btn {
+      height: clamp(40px, 5.8dvh, 48px);
+      font-size: 20px;
+    }
+
+    .app-container:has(.sci-panel.active) .slot-btn {
+      height: 36px;
+    }
 
   </style>
 </head>
