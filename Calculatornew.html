@@ -1192,6 +1192,9 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     .app-container:has(.sci-panel.active) .slot-btn {
       height: 36px;
     }
+    .currency-strip.hidden {
+      display: none;
+    }
 
   </style>
 </head>
@@ -1249,6 +1252,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
+      <button class="menu-item" onclick="toggleCurrencyStrip()">💱 Show/Hide Currency Strip</button>
       <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
@@ -1282,8 +1286,8 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     </div>
 
     <!-- Live 4 Countries Currency Strip (USA, China, Dubai, Russia) -->
-    <div class="currency-strip" onclick="openCurrencyRatesModal()" title="Tap to edit rates">
-      <div class="curr-pill">
+        <div class="currency-strip" id="currencyStrip" onclick="openCurrencyRatesModal()" title="Tap to edit rates">
+    <div class="curr-pill">
         <span class="curr-label">🇺🇸 USA ($)</span>
         <span class="curr-val" id="rateUsd">$0.00</span>
       </div>
@@ -1712,7 +1716,13 @@ function debouncedSaveSession() {
       el.classList.toggle("hidden");
       localStorage.setItem("smart_calc_clock_hide", el.classList.contains("hidden") ? "1" : "0");
     }
-
+    function toggleCurrencyStrip() {
+      threeDotMenu.classList.remove("open");
+      const el = document.getElementById("currencyStrip");
+      if (!el) return;
+      el.classList.toggle("hidden");
+      localStorage.setItem("smart_calc_curr_hide", el.classList.contains("hidden") ? "1" : "0");
+    }
     // --- Menu & Modal Helpers ---
     threeDotBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -3191,6 +3201,9 @@ document.addEventListener("keydown", (e) => {
     }
         if (localStorage.getItem("smart_calc_gst_hide") === "1") {
       document.getElementById("gstStrip").classList.add("hidden");
+    }
+    if (localStorage.getItem("smart_calc_curr_hide") === "1") {
+      document.getElementById("currencyStrip").classList.add("hidden");
     }
 
 // Play Store Free Version: All features unlocked offline
