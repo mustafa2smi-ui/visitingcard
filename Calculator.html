@@ -4581,7 +4581,76 @@
       handleCalcAction("clear");
     }
   });
+  // ==================== FIX: MISSING requireProPass & SAFE SYSTEM PRINT ====================
+  function requireProPass(featureName = "Pro Feature") {
+    if (typeof isProPassActive === "function" && isProPassActive()) return true;
+    if (typeof updateWatchdogUI === "function") updateWatchdogUI();
+    if (typeof showAppToast === "function") {
+      showAppToast(`🔒 ${featureName} lock hai: 1 second ke liye Internet ON karein`, true);
+    } else {
+      alert(`🔒 ${featureName} lock hai: 1 second ke liye Internet ON karein.`);
+    }
+    return false;
+  }
 
+  function printSystemFallback() {
+    if (!requireProPass("System Print & PDF")) return;
+    const useEnglishOnly = (settings.printLang || "english_auto") === "english_auto";
+    const content = generateReceiptText(useEnglishOnly).replace(/\n+$/, "");
+    const pageSize = settings.desktopPaper || "58mm";
+    const fontSize = (pageSize === "A4" || pageSize === "A5") ? "15px" : "12px";
+
+    const qrImg = document.querySelector("#singleActiveQrCanvas img") || document.querySelector("#singleActiveQrCanvas canvas");
+    const hasQr = document.getElementById("receiptUpiSection")?.style.display !== "none" && qrImg;
+    const qrSrc = hasQr ? (qrImg.tagName === "CANVAS" ? qrImg.toDataURL("image/png") : qrImg.src) : "";
+
+    const w = window.open("", "", "width=420,height=640");
+    if (w) {
+      const pre = w.document.createElement("pre");
+      pre.style.cssText = `font-family:monospace;font-size:${fontSize};white-space:pre-wrap;margin:0;padding:4px 6px 0 6px;`;
+      pre.textContent = content;
+
+      const style = w.document.createElement("style");
+      style.textContent = `@page { size: ${pageSize}; margin: 3mm; } body { margin: 0; }`;
+      w.document.head.appendChild(style);
+      w.document.body.appendChild(pre);
+
+      if (qrSrc) {
+        const qrDiv = w.document.createElement("div");
+        qrDiv.style.cssText = "text-align:center;margin-top:3px;";
+        const imgClone = w.document.createElement("img");
+        imgClone.src = qrSrc;
+        imgClone.style.cssText = "width:125px;height:125px;display:block;margin:0 auto;";
+        const cap = w.document.createElement("div");
+        cap.style.cssText = "font-family:monospace;font-size:11px;font-weight:bold;margin-top:2px;";
+        cap.textContent = "Scan & Pay";
+        qrDiv.appendChild(imgClone);
+        qrDiv.appendChild(cap);
+        w.document.body.appendChild(qrDiv);
+      }
+
+      w.document.close();
+      setTimeout(() => { w.focus(); w.print(); }, 250);
+      return;
+    }
+
+    // Hidden Iframe Fallback (Works even when popups are blocked in Incognito / WebView)
+    let frame = document.getElementById("qhPrintFrame");
+    if (!frame) {
+      frame = document.createElement("iframe");
+      frame.id = "qhPrintFrame";
+      frame.style.cssText = "position:fixed;width:0;height:0;border:0;visibility:hidden;";
+      document.body.appendChild(frame);
+    }
+    const doc = frame.contentWindow.document;
+    doc.open();
+    doc.write(`<!DOCTYPE html><html><head><style>@page{size:${pageSize};margin:3mm;}body{margin:0;font-family:monospace;}</style></head><body><pre style="font-size:${fontSize};white-space:pre-wrap;margin:0;padding:4px;">${escapeHTML(content)}</pre>${qrSrc ? `<div style="text-align:center;margin-top:4px;"><img src="${qrSrc}" style="width:125px;height:125px;"/><div style="font-size:11px;font-weight:bold;">Scan &amp; Pay</div></div>` : ""}</body></html>`);
+    doc.close();
+    setTimeout(() => {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    }, 250);
+  }
 </script>
 </body>
 </html>
