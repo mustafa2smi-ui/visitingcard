@@ -350,12 +350,23 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .exp-line {
-      display: inline-block;
+        .exp-line {
+      display: block;
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: right;
+      color: var(--text-primary);
+      caret-color: var(--accent-blue);
       font-size: calc(29px * var(--calc-font-scale));
       font-weight: 500;
-      white-space: nowrap;
       min-height: 36px;
+      padding: 0;
+    }
+    .exp-line::placeholder {
+      color: var(--text-primary);
+      opacity: 1;
     }
 
     .adj-summary-line {
@@ -1349,8 +1360,8 @@
       <div class="cust-suggest-strip" id="custSuggestStrip"></div>
 
       <div class="standard-view" id="standardView">
-        <div class="h-scroll-wrapper" id="expScrollWrap">
-          <div class="exp-line" id="expLine">0</div>
+                <div class="h-scroll-wrapper" id="expScrollWrap">
+          <input type="text" class="exp-line" id="expLine" inputmode="none" placeholder="0" autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
         <div class="adj-summary-line" id="adjSummary"></div>
         <div class="h-scroll-wrapper" id="resScrollWrap">
@@ -4650,6 +4661,192 @@
       frame.contentWindow.focus();
       frame.contentWindow.print();
     }, 250);
+  }
+    // ==================== CURSOR-AWARE CALCULATION EDITING ====================
+  let calcCaretStart = 0;
+  let calcCaretEnd = 0;
+
+  function syncCaretFromInput() {
+    const inp = document.getElementById("expLine");
+    if (!inp || inp.tagName !== "INPUT") return;
+    calcCaretStart = typeof inp.selectionStart === "number" ? inp.selectionStart : rawExpression.length;
+    calcCaretEnd = typeof inp.selectionEnd === "number" ? inp.selectionEnd : calcCaretStart;
+  }
+
+  (function bindCalcCaretEvents() {
+    const inp = document.getElementById("expLine");
+    if (!inp) return;
+    ["click", "touchend", "keyup", "select", "focus"].forEach(evt => {
+      inp.addEventListener(evt, () => setTimeout(syncCaretFromInput, 0));
+    });
+  })();
+
+  function handleCalcTokenInput(val) {
+    pushUndo();
+    const binaryOps = ["+", "-", "×", "÷", "%", "^"];
+    const isDigitOrDot = /^[0-9.]$/.test(val) || val === "00";
+    const isFuncOrOpen = /^(sin\(|cos\(|tan\(|log\(|ln\(|√\(|\()$/.test(val);
+
+    if (justEvaluated) {
+      if (isDigitOrDot || isFuncOrOpen) {
+        if (rawExpression && !binaryOps.includes(rawExpression.slice(-1))) {
+          rawExpression += "+";
+        }
+      }
+      calcCaretStart = rawExpression.length;
+      calcCaretEnd = rawExpression.length;
+      justEvaluated = false;
+    }
+
+    let pos = Math.min(calcCaretStart, rawExpression.length);
+    let end = Math.min(calcCaretEnd, rawExpression.length);
+
+    const before = rawExpression.slice(0, pos);
+    const after = rawExpression.slice(end);
+    const parts = before.split(/([+\-×÷*/%^()])/);
+    const lastNum = parts[parts.length - 1] || "";
+
+    // Max 4 decimal digits check
+    if (lastNum.includes(".") && (/^[0-9]$/.test(val) || val === "00")) {
+      const decDigits = (lastNum.split(".")[1] || "").length;
+      if (decDigits >= 4) return;
+      if (val === "00" && decDigits === 3) val = "0";
+    }
+
+    // Block multiple decimals in same number
+    if (val === ".") {
+      const nextNumPart = after.split(/[+\-×÷*/%^()]/)[0] || "";
+      if (lastNum.includes(".") || nextNumPart.includes(".")) return;
+      const insertDot = lastNum === "" ? "0." : ".";
+      rawExpression = before + insertDot + after;
+      calcCaretStart = calcCaretEnd = pos + insertDot.length;
+      updateAllViews(true);
+      return;
+    }
+
+    // Leading zero guard
+    if (val === "0" || val === "00") {
+      if (lastNum === "0") return;
+      if (lastNum === "" && val === "00") val = "0";
+    }
+
+    if (/^[1-9]$/.test(val) && lastNum === "0") {
+      rawExpression = before.slice(0, -1) + val + after;
+      calcCaretStart = calcCaretEnd = pos;
+      updateAllViews(true);
+      return;
+    }
+
+    // Operator handling at cursor
+    if (binaryOps.includes(val)) {
+      if (before === "" && val !== "-") return;
+      const prevChar = before.slice(-1);
+      if (binaryOps.includes(prevChar)) {
+        rawExpression = before.slice(0, -1) + val + after;
+        calcCaretStart = calcCaretEnd = pos;
+        updateAllViews(true);
+        return;
+      }
+    }
+
+    rawExpression = before + val + after;
+    calcCaretStart = calcCaretEnd = pos + val.length;
+    updateAllViews(true);
+  }
+
+  function handleCalcAction(act) {
+    if (act === "clear") {
+      pushUndo();
+      rawExpression = "";
+      itemMetaList = [];
+      justEvaluated = false;
+      calcCaretStart = 0;
+      calcCaretEnd = 0;
+      document.getElementById("topCustInput").value = "";
+      resetAdjustments(false);
+      updateAllViews();
+    } else if (act === "back") {
+      if (!rawExpression) return;
+      pushUndo();
+      justEvaluated = false;
+      let pos = Math.min(calcCaretStart, rawExpression.length);
+      let end = Math.min(calcCaretEnd, rawExpression.length);
+
+      if (pos !== end) {
+        // Selected digits delete karein
+        rawExpression = rawExpression.slice(0, pos) + rawExpression.slice(end);
+        calcCaretStart = calcCaretEnd = pos;
+      } else if (pos > 0) {
+        // Cursor ke theek pehle wala 1 digit/sign delete karein
+        rawExpression = rawExpression.slice(0, pos - 1) + rawExpression.slice(pos);
+        calcCaretStart = calcCaretEnd = pos - 1;
+      }
+      updateAllViews(true);
+    } else if (act === "equals") {
+      const res = computeFinalTotal();
+      if (res.error) {
+        updateAllViews();
+        return;
+      }
+      if (res.final !== null) {
+        pushUndo();
+        if (isListMode) {
+          justEvaluated = true;
+          updateAllViews(true);
+          const listWrap = document.getElementById("verticalItemsContainer");
+          if (listWrap) listWrap.scrollTop = listWrap.scrollHeight;
+        } else {
+          rawExpression = String(res.final);
+          itemMetaList = [];
+          justEvaluated = true;
+          calcCaretStart = calcCaretEnd = rawExpression.length;
+          resetAdjustments(false);
+          updateAllViews();
+        }
+      }
+    }
+  }
+
+  function updateAllViews(autoScrollList = false) {
+    const expEl = document.getElementById("expLine");
+    if (expEl) {
+      if (expEl.tagName === "INPUT") {
+        expEl.value = rawExpression;
+        const safePos = Math.min(calcCaretStart, rawExpression.length);
+        try { expEl.setSelectionRange(safePos, safePos); } catch {}
+        if (safePos === rawExpression.length) {
+          expEl.scrollLeft = expEl.scrollWidth;
+        }
+      } else {
+        expEl.textContent = rawExpression || "0";
+      }
+    }
+
+    const totals = computeFinalTotal();
+    const resLine = document.getElementById("resLine");
+    const adjSummary = document.getElementById("adjSummary");
+
+    let adjParts = [];
+    if (totals.lastBal) adjParts.push(`Baaki: +₹${totals.lastBal}`);
+    if (totals.discAmt) adjParts.push(`Disc: -₹${totals.discAmt.toFixed(2)}`);
+    if (totals.taxAmt) adjParts.push(`Tax: +₹${totals.taxAmt.toFixed(2)}`);
+    if (totals.jamaAmt) adjParts.push(`Jama: -₹${totals.jamaAmt}`);
+    adjSummary.textContent = adjParts.join(" | ");
+
+    if (totals.error) {
+      resLine.classList.add("err-msg");
+      resLine.textContent = totals.error;
+    } else {
+      resLine.classList.remove("err-msg");
+      resLine.textContent = totals.final !== null ? "= " + totals.final : "";
+    }
+
+    document.getElementById("listTotalDisplay").textContent = totals.error
+      ? totals.error
+      : ("₹" + (totals.final !== null ? totals.final : 0));
+
+    if (isListMode) renderVerticalList(autoScrollList);
+    persistLiveSession();
   }
 </script>
 </body>
