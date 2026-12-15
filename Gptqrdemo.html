@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual UPI QR Generator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  color: #222;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px #0001;
+}
+
+h2 {
+  text-align: center;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 15px 0 6px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #1769e0;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 15px;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .8;
+}
+
+.results {
+  margin-top: 25px;
+}
+
+.qr-card {
+  border: 1px solid #ddd;
+  padding: 18px;
+  margin-top: 15px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.qr {
+  display: flex;
+  justify-content: center;
+  margin: 15px auto;
+  min-height: 200px;
+}
+
+.qr img, .qr canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.download {
+  background: #159447;
+}
+
+.error {
+  color: #d00;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>UPI QR Generator</h2>
+
+<label>Personal UPI ID</label>
+<input id="personal" placeholder="example@upi">
+
+<label>Merchant UPI ID</label>
+<input id="merchant" placeholder="shop@upi">
+
+<button onclick="saveUPI()">Save UPI IDs</button>
+
+<hr style="margin:22px 0;border:0;border-top:1px solid #eee">
+
+<label>Enter Amount Value (₹)</label>
+<input
+  type="number"
+  id="amount"
+  placeholder="Enter Amount"
+  min="0.01"
+  step="0.01"
+  inputmode="decimal"
+>
+
+<button onclick="generateQR()">Generate QR</button>
+
+<div class="error" id="error"></div>
+
+<div class="results hidden" id="results">
+
+  <div class="qr-card">
+    <h3>Personal UPI</h3>
+    <div class="qr" id="qr1"></div>
+    <p id="amount1"></p>
+    <button class="download" onclick="downloadQR('qr1','Personal-QR.png')">
+      Download QR
+    </button>
+  </div>
+
+  <div class="qr-card">
+    <h3>Merchant UPI</h3>
+    <div class="qr" id="qr2"></div>
+    <p id="amount2"></p>
+    <button class="download" onclick="downloadQR('qr2','Merchant-QR.png')">
+      Download QR
+    </button>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+
+// Load saved UPI IDs
+document.getElementById("personal").value =
+  localStorage.getItem("personalUPI") || "";
+
+document.getElementById("merchant").value =
+  localStorage.getItem("merchantUPI") || "";
+
+// Save both UPI IDs
+function saveUPI() {
+  const p = document.getElementById("personal").value.trim();
+  const m = document.getElementById("merchant").value.trim();
+
+  if (p && !validUPI(p)) {
+    alert("Invalid Personal UPI ID");
+    return;
+  }
+
+  if (m && !validUPI(m)) {
+    alert("Invalid Merchant UPI ID");
+    return;
+  }
+
+  localStorage.setItem("personalUPI", p);
+  localStorage.setItem("merchantUPI", m);
+
+  alert("UPI IDs Saved Successfully!");
+}
+
+// Basic UPI ID format check
+function validUPI(id) {
+  return /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(id);
+}
+
+// Generate one QR for each UPI ID
+function generateQR() {
+
+  const p = document.getElementById("personal").value.trim();
+  const m = document.getElementById("merchant").value.trim();
+  const amount = Number(document.getElementById("amount").value);
+
+  const error = document.getElementById("error");
+  error.textContent = "";
+
+  if (!p && !m) {
+    error.textContent = "Please enter at least one UPI ID.";
+    return;
+  }
+
+  if ((p && !validUPI(p)) || (m && !validUPI(m))) {
+    error.textContent = "Please check your UPI ID.";
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0 ||
+      Math.round(amount * 100) !== amount * 100) {
+    error.textContent = "Please enter a valid amount (maximum 2 decimals).";
+    return;
+  }
+
+  if (!window.QRCode) {
+    error.textContent = "QR Library load nahi hui. Internet check karein.";
+    return;
+  }
+
+  saveWithoutAlert(p, m);
+
+  document.getElementById("results").classList.remove("hidden");
+
+  createQR("qr1", p, amount);
+  createQR("qr2", m, amount);
+
+  document.getElementById("amount1").textContent =
+    p ? "Amount: ₹" + amount.toFixed(2) : "Personal UPI not entered";
+
+  document.getElementById("amount2").textContent =
+    m ? "Amount: ₹" + amount.toFixed(2) : "Merchant UPI not entered";
+}
+
+// Generate UPI QR
+function createQR(elementId, upi, amount) {
+
+  const box = document.getElementById(elementId);
+  box.innerHTML = "";
+
+  if (!upi) return;
+
+  const params = new URLSearchParams({
+    pa: upi,
+    pn: "Shop",
+    am: amount.toFixed(2),
+    cu: "INR",
+    tn: "Bill Payment"
+  });
+
+  const upiLink = "upi://pay?" + params.toString();
+
+  new QRCode(box, {
+    text: upiLink,
+    width: 220,
+    height: 220,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+function saveWithoutAlert(p, m) {
+  localStorage.setItem("personalUPI", p);
+  localStorage.setItem("merchantUPI", m);
+}
+
+// Download QR image
+function downloadQR(elementId, filename) {
+
+  const box = document.getElementById(elementId);
+  const canvas = box.querySelector("canvas");
+
+  if (!canvas) {
+    alert("QR available nahi hai.");
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+</script>
+
+</body>
+</html>
