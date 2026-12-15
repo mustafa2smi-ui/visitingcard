@@ -2392,8 +2392,7 @@ function handleQrClick() {
 }
 
 
-
-    // --- 100% Offline QR Code Generator (Pure JS, Versions 1-10, Byte Mode, ECC-L) ---
+    // --- 100% Offline QR Code Generator (Pure JS, Standard ISO/IEC 18004) ---
     const OfflineQR = (function () {
       const EXP = new Uint8Array(512);
       const LOG = new Uint8Array(256);
@@ -2438,7 +2437,6 @@ function handleQrClick() {
         return res;
       }
 
-      // Version capacities (ECC-L Byte mode): [ver, totalCodewords, eccPerBlock, numBlocks1, dataPerBlock1, numBlocks2, dataPerBlock2, alignCoords]
       const VERSIONS = [
         null,
         [1, 26, 7, 1, 19, 0, 0, []],
@@ -2451,10 +2449,6 @@ function handleQrClick() {
         [8, 242, 24, 2, 97, 0, 0, [6, 24, 42]],
         [9, 292, 30, 2, 116, 0, 0, [6, 26, 46]],
         [10, 346, 18, 2, 68, 2, 69, [6, 28, 50]]
-      ];
-
-      const FORMAT_INFO_L = [
-        0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976
       ];
 
       const VERSION_INFO = {
@@ -2474,16 +2468,15 @@ function handleQrClick() {
         }
         if (!ver) return null;
 
-        const [, totalCW, eccPerBlock, b1, d1, b2, d2, align] = VERSIONS[ver];
+        const [, , eccPerBlock, b1, d1, b2, d2, align] = VERSIONS[ver];
         const totalDataCW = b1 * d1 + b2 * d2;
 
-        // Build bit buffer
         const bits = [];
         const pushBits = (val, len) => {
           for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
         };
 
-        pushBits(0b0100, 4); // Byte mode
+        pushBits(0b0100, 4);
         pushBits(bytes.length, ver <= 9 ? 8 : 16);
         for (const b of bytes) pushBits(b, 8);
         const maxBits = totalDataCW * 8;
@@ -2503,7 +2496,6 @@ function handleQrClick() {
           padIdx++;
         }
 
-        // Split into blocks & compute ECC
         const dataBlocks = [];
         const eccBlocks = [];
         let offset = 0;
@@ -2520,7 +2512,6 @@ function handleQrClick() {
           eccBlocks.push(computeECC(blk, eccPerBlock));
         }
 
-        // Interleave data and ECC codewords
         const finalCW = [];
         const maxD = Math.max(d1, d2);
         for (let i = 0; i < maxD; i++) {
@@ -2531,7 +2522,7 @@ function handleQrClick() {
         }
 
         const size = ver * 4 + 17;
-        const grid = Array.from({ length: size }, () => new Int8Array(size)); // 0=empty, 1=dark, -1=light
+        const grid = Array.from({ length: size }, () => new Int8Array(size));
         const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
 
         const setMod = (r, c, dark) => {
@@ -2556,7 +2547,6 @@ function handleQrClick() {
         placeFinder(0, size - 7);
         placeFinder(size - 7, 0);
 
-        // Alignment patterns
         for (const r of align) {
           for (const c of align) {
             if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
@@ -2568,13 +2558,11 @@ function handleQrClick() {
           }
         }
 
-        // Timing patterns
         for (let i = 8; i < size - 8; i++) {
           if (!isFunc[6][i]) setMod(6, i, i % 2 === 0);
           if (!isFunc[i][6]) setMod(i, 6, i % 2 === 0);
         }
 
-        // Reserve format & version info
         for (let i = 0; i < 9; i++) {
           if (i !== 6) {
             isFunc[8][i] = 1;
@@ -2597,7 +2585,6 @@ function handleQrClick() {
           }
         }
 
-        // Place data bits (Mask 0: (r + c) % 2 === 0)
         const allBits = [];
         for (const cw of finalCW) {
           for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
@@ -2613,7 +2600,7 @@ function handleQrClick() {
               const c = right - j;
               if (!isFunc[r][c]) {
                 let dark = bitIdx < allBits.length ? allBits[bitIdx++] === 1 : false;
-                if ((r + c) % 2 === 0) dark = !dark; // Mask 0
+                if ((r + c) % 2 === 0) dark = !dark;
                 grid[r][c] = dark ? 1 : -1;
               }
             }
@@ -2621,16 +2608,19 @@ function handleQrClick() {
           upward = !upward;
         }
 
-        // Write format info for ECC-L + Mask 0 (0x77c4)
-        const fmt = FORMAT_INFO_L[0];
+        // Fixed Standard ISO Format Info for ECC-L + Mask 0 (0x77c4)
+        const fmt = 0x77c4;
         for (let i = 0; i < 15; i++) {
           const dark = ((fmt >> i) & 1) === 1;
+          // Horizontal format strip (row 8)
           if (i < 6) setMod(8, i, dark);
           else if (i < 8) setMod(8, i + 1, dark);
           else setMod(8, size - 15 + i, dark);
 
-          if (i < 8) setMod(size - 1 - i, 8, dark);
-          else if (i < 9) setMod(15 - i, 8, dark);
+          // Vertical format strip (col 8) — FIXED!
+          if (i < 7) setMod(size - 1 - i, 8, dark);
+          else if (i === 7) setMod(8, 8, dark);
+          else if (i === 8) setMod(7, 8, dark);
           else setMod(14 - i, 8, dark);
         }
 
@@ -2640,7 +2630,7 @@ function handleQrClick() {
       function toDataURL(text, pixelSize = 230) {
         const qr = encode(text);
         if (!qr) return null;
-        const margin = 3;
+        const margin = 4;
         const total = qr.size + margin * 2;
         const scale = Math.max(4, Math.floor(pixelSize / total));
         const dim = total * scale;
@@ -2650,7 +2640,7 @@ function handleQrClick() {
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, dim, dim);
-        ctx.fillStyle = "#0f172a";
+        ctx.fillStyle = "#000000";
         for (let r = 0; r < qr.size; r++) {
           for (let c = 0; c < qr.size; c++) {
             if (qr.grid[r][c] === 1) {
@@ -2664,6 +2654,7 @@ function handleQrClick() {
       return { toDataURL };
     })();
 
+  
 function showQrWindow(slot = 1) {
   const upi1 = localStorage.getItem("smart_calc_upi") || "";
   const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
