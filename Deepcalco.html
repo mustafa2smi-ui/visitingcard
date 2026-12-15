@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CalcChat · Ledger · Invoice</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { background: #f2f4f8; display: flex; justify-content: center; }
+
+.app {
+  width: 100%; max-width: 430px; height: 100vh; height: 100dvh;
+  background: #ffffff; display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+
+/* ---------- HEADER ---------- */
+.header {
+  display: flex; background: #ffffff; border-bottom: 1px solid #eef0f5;
+  padding: 6px 6px 0 6px; flex-shrink: 0;
+}
+.tab {
+  flex: 1; text-align: center; padding: 12px 6px; font-size: 0.95rem;
+  font-weight: 500; color: #7b8394; cursor: pointer;
+  border-bottom: 3px solid transparent; transition: color .15s, border-color .15s;
+  user-select: none;
+}
+.tab.active { color: #ff9f1c; border-bottom-color: #ff9f1c; }
+
+/* ---------- CUSTOMER BAR ---------- */
+.cust-bar {
+  display: none; flex-direction: column; gap: 6px;
+  background: #fffaf2; border-bottom: 1px solid #fde9cf;
+  padding: 10px 12px; flex-shrink: 0;
+}
+.cust-bar.show { display: flex; }
+.cust-summary { display: flex; justify-content: space-between; gap: 6px; }
+.summary-item {
+  flex: 1; background: #ffffff; border-radius: 10px; padding: 8px 6px;
+  text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.summary-label { font-size: 0.65rem; color: #8b93a4; letter-spacing: .3px; }
+.summary-value { font-size: 0.95rem; font-weight: 600; color: #1e2432; margin-top: 2px; }
+.summary-value.bill { color: #ff9f1c; }
+.summary-value.debit { color: #d64545; }
+.summary-value.credit { color: #2e8b57; }
+.cust-chip-row { display: flex; align-items: center; gap: 8px; }
+.cust-chip {
+  flex: 1; display: flex; align-items: center; gap: 8px;
+  background: #fff; border-radius: 20px; padding: 6px 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05); cursor: pointer;
+  font-size: 0.85rem; min-width: 0;
+}
+.cust-chip .name { font-weight: 600; color: #1e2432; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-chip .phone { color: #8b93a4; font-size: 0.75rem; flex-shrink: 0; }
+.cust-chip.empty { color: #ff9f1c; justify-content: center; font-weight: 500; }
+.icon-btn {
+  background: #fff; border: none; border-radius: 50%; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05); flex-shrink: 0;
+}
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; stroke: #5a6273; fill: none; stroke-width: 2; }
+
+/* ---------- CHAT AREA ---------- */
+.chat {
+  flex: 1; overflow-y: auto; padding: 14px 12px 8px 12px;
+  background: #f7f8fb; display: flex; flex-direction: column; gap: 8px;
+  scroll-behavior: smooth;
+}
+.chat::-webkit-scrollbar { width: 4px; }
+.chat::-webkit-scrollbar-thumb { background: #d8dbe2; border-radius: 4px; }
+
+.bubble {
+  max-width: 82%; padding: 8px 12px; border-radius: 16px;
+  font-size: 0.9rem; line-height: 1.35; word-wrap: break-word;
+  position: relative; animation: pop .15s ease-out;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.bubble.left { align-self: flex-start; background: #ffffff; color: #1e2432;
+  border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.bubble.right { align-self: flex-end; background: #ff9f1c; color: #ffffff;
+  border-bottom-right-radius: 4px; box-shadow: 0 1px 3px rgba(255,159,28,.25); }
+.bubble .meta {
+  font-size: 0.62rem; opacity: .7; margin-top: 3px; text-align: right;
+  display: flex; justify-content: flex-end; gap: 6px; align-items: center;
+}
+.bubble .calc-eq { font-weight: 600; }
+.bubble.right .calc-eq { color: #fff; }
+.bubble.left .calc-eq { color: #ff9f1c; }
+.bubble .calc-expr { opacity: .85; }
+
+/* Invoice card bubble */
+.bubble.invoice {
+  max-width: 92%; padding: 0; overflow: hidden; background: #ffffff;
+  border-radius: 14px; border: 1px solid #eef0f5;
+}
+.inv-head {
+  background: #ff9f1c; color: #fff; padding: 8px 12px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.inv-head .inv-num { font-weight: 700; font-size: 0.85rem; letter-spacing: .5px; }
+.inv-head .inv-tag {
+  font-size: 0.62rem; padding: 2px 8px; border-radius: 10px;
+  background: rgba(255,255,255,.25); font-weight: 600;
+}
+.inv-body { padding: 10px 12px; }
+.inv-items { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-bottom: 8px; }
+.inv-items th {
+  text-align: left; color: #8b93a4; font-weight: 500; padding: 3px 4px;
+  border-bottom: 1px solid #eef0f5; font-size: 0.7rem; text-transform: uppercase;
+}
+.inv-items th.num, .inv-items td.num { text-align: right; }
+.inv-items td { padding: 4px 4px; color: #1e2432; border-bottom: 1px solid #f5f6fa; }
+.inv-items tr:last-child td { border-bottom: none; }
+.inv-totals { font-size: 0.78rem; }
+.inv-totals .row {
+  display: flex; justify-content: space-between; padding: 2px 0; color: #5a6273;
+}
+.inv-totals .row.grand {
+  border-top: 1.5px solid #eef0f5; margin-top: 4px; padding-top: 6px;
+  font-weight: 700; color: #1e2432; font-size: 0.9rem;
+}
+.inv-totals .row.disc { color: #2e8b57; }
+.inv-totals .row.gst { color: #7b8394; }
+.inv-foot {
+  padding: 6px 12px; background: #f7f8fb; font-size: 0.62rem;
+  color: #8b93a4; display: flex; justify-content: space-between;
+  border-top: 1px solid #eef0f5;
+}
+
+.empty-chat {
+  margin: auto; text-align: center; color: #b6bcc9; font-size: 0.85rem;
+  padding: 20px; line-height: 1.6;
+}
+.empty-chat svg { width: 48px; height: 48px; stroke: #d8dbe2; fill: none;
+  stroke-width: 1.5; margin-bottom: 10px; }
+
+.bubble .actions {
+  display: none; position: absolute; top: -8px; right: 6px;
+  background: #2b3242; border-radius: 14px; padding: 4px 4px; gap: 2px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 5;
+}
+.bubble.show-actions .actions { display: flex; }
+.actions button {
+  background: transparent; border: none; color: #fff; font-size: 0.7rem;
+  padding: 4px 8px; cursor: pointer; border-radius: 10px;
+}
+.actions button:active { background: rgba(255,255,255,.15); }
+
+/* ---------- INVOICE COMPOSER ---------- */
+.inv-composer {
+  display: none; flex-direction: column; flex-shrink: 0;
+  background: #ffffff; border-top: 1px solid #eef0f5;
+  max-height: 62vh; overflow-y: auto;
+}
+.inv-composer.show { display: flex; }
+
+.inv-row {
+  display: grid; grid-template-columns: 1.6fr 0.6fr 0.9fr 0.9fr;
+  gap: 4px; padding: 6px 10px; align-items: center;
+  border-bottom: 1px solid #f5f6fa;
+}
+.inv-row input {
+  width: 100%; padding: 7px 6px; border: 1.5px solid #e5e8f0;
+  border-radius: 8px; font-size: 0.8rem; color: #1e2432;
+  outline: none; font-family: inherit; background: #fff;
+  min-width: 0;
+}
+.inv-row input:focus { border-color: #ff9f1c; background: #fffaf2; }
+.inv-row input[readonly] { background: #f6f7fa; color: #5a6273; font-weight: 600; text-align: right; }
+.inv-row input.qty, .inv-row input.price { text-align: right; }
+.inv-row .add-row-btn {
+  grid-column: span 4; padding: 8px; border: none; border-radius: 10px;
+  background: #f6f7fa; color: #5a6273; font-size: 0.78rem; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+}
+.inv-row .add-row-btn:active { background: #e5e8f0; }
+.inv-row .add-row-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.inv-items-list {
+  padding: 0 10px; max-height: 180px; overflow-y: auto;
+}
+.inv-item {
+  display: grid; grid-template-columns: 1.6fr 0.6fr 0.9fr 0.9fr 24px;
+  gap: 4px; padding: 6px 0; align-items: center;
+  font-size: 0.78rem; color: #1e2432;
+  border-bottom: 1px solid #f5f6fa;
+}
+.inv-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.inv-item .num { text-align: right; color: #5a6273; }
+.inv-item .rm {
+  background: transparent; border: none; color: #d64545; font-size: 1rem;
+  cursor: pointer; line-height: 1; padding: 0;
+}
+
+.inv-options {
+  padding: 8px 10px; display: flex; gap: 8px; flex-wrap: wrap;
+  border-top: 1px solid #f5f6fa; background: #fafbfd;
+}
+.inv-opt {
+  display: flex; align-items: center; gap: 4px; font-size: 0.75rem;
+  color: #5a6273;
+}
+.inv-opt input, .inv-opt select {
+  padding: 5px 6px; border: 1.5px solid #e5e8f0; border-radius: 8px;
+  font-size: 0.75rem; color: #1e2432; outline: none; font-family: inherit;
+  width: 60px;
+}
+.inv-opt select { width: auto; }
+.inv-opt input:focus, .inv-opt select:focus { border-color: #ff9f1c; }
+
+.inv-summary {
+  padding: 8px 12px; background: #fffaf2; border-top: 1px solid #fde9cf;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.inv-summary .lbl { font-size: 0.72rem; color: #8b93a4; }
+.inv-summary .val { font-size: 1.1rem; font-weight: 700; color: #ff9f1c; }
+
+.inv-footer {
+  display: flex; gap: 6px; padding: 8px 10px; background: #fff;
+  border-top: 1px solid #eef0f5;
+}
+.inv-footer button {
+  flex: 1; padding: 10px; border: none; border-radius: 12px;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit;
+}
+.inv-footer .inv-cancel { background: #f6f7fa; color: #5a6273; }
+.inv-footer .inv-send { background: #ff9f1c; color: #fff; }
+.inv-footer .inv-send:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- INPUT BAR ---------- */
+.input-bar {
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+  background: #ffffff; border-top: 1px solid #eef0f5; flex-shrink: 0;
+}
+.input-bar .kb-toggle {
+  width: 38px; height: 38px; border-radius: 50%; background: #f6f7fa;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; border: none;
+}
+.input-bar .kb-toggle:active { background: #e5e8f0; }
+.input-bar .kb-toggle svg { width: 20px; height: 20px; stroke: #5a6273; fill: none; stroke-width: 1.8; }
+
+.calc-input {
+  flex: 1; display: flex; align-items: center; background: #f6f7fa;
+  border-radius: 20px; padding: 8px 14px; min-height: 38px;
+  font-size: 1rem; color: #1e2432; overflow-x: auto; white-space: nowrap;
+  user-select: none; cursor: default;
+}
+.calc-input::-webkit-scrollbar { display: none; }
+.calc-input.placeholder { color: #b6bcc9; }
+
+.text-input {
+  flex: 1; background: #f6f7fa; border: none; border-radius: 20px;
+  padding: 10px 14px; font-size: 0.9rem; color: #1e2432; outline: none;
+  resize: none; max-height: 80px; line-height: 1.35; display: none;
+  font-family: inherit;
+}
+.text-input.show { display: block; }
+
+.send-btn {
+  width: 40px; height: 40px; border-radius: 50%; background: #ff9f1c;
+  border: none; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; transition: transform .1s, opacity .1s;
+}
+.send-btn:active { transform: scale(0.92); }
+.send-btn:disabled { opacity: .4; cursor: not-allowed; }
+.send-btn svg { width: 18px; height: 18px; fill: #fff; stroke: none; }
+
+.tx-picker { display: none; gap: 4px; padding: 0 10px 8px 10px; background: #fff; }
+.tx-picker.show { display: flex; }
+.tx-btn {
+  flex: 1; padding: 7px 4px; border-radius: 14px; border: 1.5px solid #e5e8f0;
+  background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  color: #7b8394; transition: all .12s;
+}
+.tx-btn.active-credit { border-color: #2e8b57; background: #e8f5ee; color: #2e8b57; }
+.tx-btn.active-debit { border-color: #d64545; background: #fdeaea; color: #d64545; }
+
+/* ---------- KEYPAD ---------- */
+.keypad {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  padding: 10px 12px 14px 12px; background: #ffffff; flex-shrink: 0;
+  border-top: 1px solid #eef0f5;
+}
+.keypad.hide { display: none; }
+.key {
+  background: #f6f7fa; border: none; border-radius: 50%; aspect-ratio: 1/1;
+  font-size: 1.4rem; font-weight: 430; color: #1e2432;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .1s, transform .08s;
+  user-select: none; font-feature-settings: "tnum";
+}
+.key:active { background: #e5e8f0; transform: scale(0.94); }
+.key.op { background: #ff9f1c; color: #fff; font-weight: 500; }
+.key.op:active { background: #e88c0e; }
+.key.fn { background: #eceef4; color: #2b3242; font-weight: 500; }
+.key.fn:active { background: #dfe3ed; }
+.key.eq { background: #ff9f1c; color: #fff; font-weight: 600; }
+.key.eq:active { background: #e88c0e; }
+
+/* ---------- MODAL ---------- */
+.modal-backdrop {
+  display: none; position: absolute; inset: 0; background: rgba(20,24,35,.45);
+  z-index: 100; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  background: #fff; border-radius: 20px; padding: 20px; width: 100%;
+  max-width: 340px; box-shadow: 0 20px 40px rgba(0,0,0,.2);
+  animation: pop .18s ease-out;
+}
+.modal h3 { font-size: 1.05rem; color: #1e2432; margin-bottom: 14px; font-weight: 600; }
+.modal label { font-size: 0.75rem; color: #7b8394; display: block; margin-bottom: 4px; }
+.modal input {
+  width: 100%; padding: 10px 12px; border: 1.5px solid #e5e8f0; border-radius: 12px;
+  font-size: 0.9rem; outline: none; margin-bottom: 12px; color: #1e2432;
+  font-family: inherit;
+}
+.modal input:focus { border-color: #ff9f1c; }
+.modal .error { color: #d64545; font-size: 0.72rem; margin: -8px 0 10px 0; display: none; }
+.modal .error.show { display: block; }
+.modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+.modal-actions button {
+  flex: 1; padding: 11px; border-radius: 12px; border: none;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit;
+}
+.btn-cancel { background: #f6f7fa; color: #5a6273; }
+.btn-save { background: #ff9f1c; color: #fff; }
+.btn-cancel:active { background: #eceef4; }
+.btn-save:active { background: #e88c0e; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="tab active" data-tab="general">General</div>
+    <div class="tab" data-tab="customer">Add Customer</div>
+  </div>
+
+  <!-- CUSTOMER BAR -->
+  <div class="cust-bar" id="custBar">
+    <div class="cust-summary">
+      <div class="summary-item">
+        <div class="summary-label">TOTAL BILL</div>
+        <div class="summary-value bill" id="sumBill">₹0</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">DEBITED</div>
+        <div class="summary-value debit" id="sumDebit">₹0</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">CREDITED</div>
+        <div class="summary-value credit" id="sumCredit">₹0</div>
+      </div>
+    </div>
+    <div class="cust-chip-row">
+      <div class="cust-chip empty" id="custChip">+ Add Customer</div>
+      <button class="icon-btn" id="ledgerBtn" title="Ledger">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat" id="chat"></div>
+
+  <!-- INVOICE COMPOSER -->
+  <div class="inv-composer" id="invComposer">
+    <div class="inv-row">
+      <input type="text" id="invName" placeholder="Item name" autocomplete="off">
+      <input type="text" id="invQty" class="qty" placeholder="Qty" inputmode="decimal" autocomplete="off">
+      <input type="text" id="invPrice" class="price" placeholder="Price" inputmode="decimal" autocomplete="off">
+      <input type="text" id="invAmount" readonly placeholder="Amt" tabindex="-1">
+    </div>
+    <button class="add-row-btn" id="invAddRow" disabled>+ Add Item  (= to add)</button>
+
+    <div class="inv-items-list" id="invItemsList"></div>
+
+    <div class="inv-options">
+      <div class="inv-opt">
+        <span>Disc</span>
+        <input type="text" id="invDiscVal" value="0" inputmode="decimal">
+        <select id="invDiscType">
+          <option value="%">%</option>
+          <option value="₹">₹</option>
+        </select>
+      </div>
+      <div class="inv-opt">
+        <span>GST</span>
+        <input type="text" id="invGstVal" value="18" inputmode="decimal">
+        <span>%</span>
+      </div>
+    </div>
+
+    <div class="inv-summary">
+      <span class="lbl">GRAND TOTAL</span>
+      <span class="val" id="invGrandTotal">₹0</span>
+    </div>
+
+    <div class="inv-footer">
+      <button class="inv-cancel" id="invCancel">Cancel</button>
+      <button class="inv-send" id="invSend" disabled>Send Invoice</button>
+    </div>
+  </div>
+
+  <!-- TX PICKER -->
+  <div class="tx-picker" id="txPicker">
+    <button class="tx-btn" data-tx="credit" id="txCredit">CREDIT</button>
+    <button class="tx-btn" data-tx="debit" id="txDebit">DEBITED</button>
+  </div>
+
+  <!-- INPUT BAR -->
+  <div class="input-bar" id="inputBar">
+    <button class="kb-toggle" id="kbToggle" title="Switch keyboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+    </button>
+    <div class="calc-input placeholder" id="calcInput">0</div>
+    <textarea class="text-input" id="textInput" rows="1" placeholder="Type a message..."></textarea>
+    <button class="send-btn" id="sendBtn" disabled>
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+  <!-- KEYPAD -->
+  <div class="keypad" id="keypad">
+    <button class="key fn" data-k="C">AC</button>
+    <button class="key fn" data-k="DEL">⌫</button>
+    <button class="key fn" data-k="%">%</button>
+    <button class="key op" data-k="÷">÷</button>
+    <button class="key" data-k="7">7</button>
+    <button class="key" data-k="8">8</button>
+    <button class="key" data-k="9">9</button>
+    <button class="key op" data-k="×">×</button>
+    <button class="key" data-k="4">4</button>
+    <button class="key" data-k="5">5</button>
+    <button class="key" data-k="6">6</button>
+    <button class="key op" data-k="−">−</button>
+    <button class="key" data-k="1">1</button>
+    <button class="key" data-k="2">2</button>
+    <button class="key" data-k="3">3</button>
+    <button class="key op" data-k="+">+</button>
+    <button class="key" data-k="00">00</button>
+    <button class="key" data-k="0">0</button>
+    <button class="key" data-k=".">.</button>
+    <button class="key eq" data-k="=">=</button>
+  </div>
+
+  <!-- CUSTOMER MODAL -->
+  <div class="modal-backdrop" id="custModal">
+    <div class="modal">
+      <h3 id="custModalTitle">Add Customer</h3>
+      <label>Customer Name</label>
+      <input type="text" id="custName" placeholder="e.g. Ahmed" autocomplete="off">
+      <label>Contact Number (10 digits)</label>
+      <input type="tel" id="custPhone" placeholder="9876543210" maxlength="10" inputmode="numeric" autocomplete="off">
+      <div class="error" id="custError">Please enter a valid name and 10-digit number.</div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="custCancel">Cancel</button>
+        <button class="btn-save" id="custSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  /* ============ STATE ============ */
+  const STORAGE_KEY = 'calcchat_data_v1';
+  let db = {
+    customers: [],
+    messages: [],
+    ledger: [],
+    settings: { activeTab: 'general', activeCustomerId: null, kbMode: 'calc', gstDefault: 18 }
+  };
+  let currentExpr = '0';
+  let calcMode = true;
+  let pendingTx = null;
+  let invoiceMode = false;   // invoice composer open?
+  let invoiceItems = [];     // draft items
+  let editingInvoiceId = null;
+
+  let saveTimer = null;
+
+  /* ============ HELPERS ============ */
+  const $ = (id) => document.getElementById(id);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const fmt = (n) => {
+    if (n === null || n === undefined || isNaN(n)) return '₹0';
+    const r = round2(n);
+    return '₹' + r.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  };
+  const timeStr = (ts) => {
+    const d = new Date(ts);
+    let h = d.getHours(), m = d.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m < 10 ? '0' + m : m} ${ampm}`;
+  };
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+      catch (e) { console.warn('save failed', e); }
+    }, 200);
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        db = Object.assign(db, parsed);
+        if (!db.settings) db.settings = { activeTab: 'general', activeCustomerId: null, kbMode: 'calc', gstDefault: 18 };
+        if (db.settings.gstDefault === undefined) db.settings.gstDefault = 18;
+      }
+    } catch (e) { console.warn('load failed', e); }
+  }
+
+  /* ============ CALCULATOR ============ */
+  function evalExpr(expr) {
+    if (!expr || expr === '0') return 0;
+    let s = expr.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-')
+                .replace(/%/g, '/100');
+    try {
+      s = s.replace(/[^0-9+\-*/().\s]/g, '');
+      const r = Function('"use strict"; return (' + s + ')')();
+      if (isNaN(r) || !isFinite(r)) return null;
+      return round2(r);
+    } catch (e) { return null; }
+  }
+
+  function updateCalcDisplay() {
+    const el = $('calcInput');
+    if (currentExpr === '' || currentExpr === '0') {
+      el.textContent = '0';
+      el.classList.add('placeholder');
+    } else {
+      el.textContent = currentExpr;
+      el.classList.remove('placeholder');
+    }
+    updateSendButton();
+  }
+
+  function updateSendButton() {
+    const btn = $('sendBtn');
+    const tab = db.settings.activeTab;
+    if (calcMode) {
+      const hasExpr = currentExpr && currentExpr !== '0' && evalExpr(currentExpr) !== null;
+      if (tab === 'general') btn.disabled = !hasExpr;
+      else btn.disabled = !(hasExpr && db.settings.activeCustomerId && pendingTx);
+    } else {
+      const txt = $('textInput').value.trim();
+      if (tab === 'general') btn.disabled = !txt;
+      else btn.disabled = !(txt && db.settings.activeCustomerId);
+    }
+  }
+
+  function pressKey(k) {
+    if (invoiceMode) {
+      // In invoice mode, '=' triggers add row, other keys ignored
+      if (k === '=') { addInvoiceRow(); }
+      return;
+    }
+    if (k === 'C') { currentExpr = '0'; updateCalcDisplay(); return; }
+    if (k === 'DEL') {
+      if (currentExpr.length <= 1) currentExpr = '0';
+      else currentExpr = currentExpr.slice(0, -1);
+      if (currentExpr === '') currentExpr = '0';
+      updateCalcDisplay(); return;
+    }
+    if (k === '%') {
+      const m = currentExpr.match(/(\d+\.?\d*)$/);
+      if (m) {
+        const before = currentExpr.slice(0, m.index);
+        const val = parseFloat(m[0]) / 100;
+        currentExpr = before + val.toString();
+        updateCalcDisplay();
+      }
+      return;
+    }
+    if (k === '=') {
+      const r = evalExpr(currentExpr);
+      if (r !== null) { currentExpr = r.toString(); updateCalcDisplay(); }
+      return;
+    }
+    if (['+','−','×','÷'].includes(k)) {
+      if (currentExpr === '0') currentExpr = '0' + k;
+      else if (['+','−','×','÷'].includes(currentExpr.slice(-1))) currentExpr = currentExpr.slice(0, -1) + k;
+      else currentExpr += k;
+      updateCalcDisplay(); return;
+    }
+    if (k === '00') {
+      if (currentExpr !== '0') currentExpr += '00';
+      updateCalcDisplay(); return;
+    }
+    if (k === '.') {
+      const lastPart = currentExpr.split(/[+\-×÷]/).pop();
+      if (lastPart.includes('.')) return;
+      if (/[+\-×÷]$/.test(currentExpr)) currentExpr += '0.';
+      else currentExpr += '.';
+      updateCalcDisplay(); return;
+    }
+    if (currentExpr === '0') currentExpr = k;
+    else currentExpr += k;
+    updateCalcDisplay();
+  }
+
+  /* ============ CUSTOMER / VIEW ============ */
+  function activeCustomer() {
+    if (!db.settings.activeCustomerId) return null;
+    return db.customers.find(c => c.id === db.settings.activeCustomerId) || null;
+  }
+  function messagesForCurrentView() {
+    if (db.settings.activeTab === 'general') return db.messages.filter(m => m.customerId === null);
+    const cid = db.settings.activeCustomerId;
+    if (!cid) return [];
+    return db.messages.filter(m => m.customerId === cid);
+  }
+
+  /* ============ CHAT RENDER ============ */
+  function renderChat() {
+    const chat = $('chat');
+    const msgs = messagesForCurrentView();
+    chat.innerHTML = '';
+    if (msgs.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-chat';
+      empty.innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <div>No messages yet.<br>Start calculating or typing below.</div>`;
+      chat.appendChild(empty);
+      return;
+    }
+    msgs.forEach(m => {
+      if (m.type === 'invoice') renderInvoiceBubble(chat, m);
+      else renderSimpleBubble(chat, m);
+    });
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function renderSimpleBubble(chat, m) {
+    const b = document.createElement('div');
+    b.className = 'bubble ' + (m.type === 'calc' ? 'left' : 'right');
+    b.dataset.id = m.id;
+    if (m.type === 'calc') {
+      b.innerHTML = `<span class="calc-expr">${escapeHtml(m.content)}</span> = <span class="calc-eq">${fmt(m.amount)}</span>`;
+    } else {
+      b.textContent = m.content;
+    }
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML = `<span>${timeStr(m.ts)}</span>`;
+    b.appendChild(meta);
+    addBubbleActions(b);
+    chat.appendChild(b);
+  }
+
+  function renderInvoiceBubble(chat, m) {
+    const b = document.createElement('div');
+    b.className = 'bubble invoice left';
+    b.dataset.id = m.id;
+
+    let itemsHtml = '';
+    if (m.items && m.items.length) {
+      itemsHtml = `<table class="inv-items">
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amt</th></tr></thead>
+        <tbody>${m.items.map(it => `<tr>
+          <td>${escapeHtml(it.name || 'Item')}</td>
+          <td class="num">${it.qty}</td>
+          <td class="num">${fmt(it.price)}</td>
+          <td class="num">${fmt(it.amount)}</td>
+        </tr>`).join('')}</tbody></table>`;
+    } else if (m.quickAmount) {
+      itemsHtml = `<div style="font-size:0.82rem;color:#5a6273;padding:4px 0;">Quick amount — no item breakdown</div>`;
+    }
+
+    const txLabel = m.txType === 'credit' ? 'CREDIT' : (m.txType === 'debit' ? 'DEBITED' : '');
+    const discRow = m.discount > 0 ? `<div class="row disc"><span>Discount${m.discountType === '%' ? ' (' + m.discountValue + '%)' : ''}</span><span>− ${fmt(m.discount)}</span></div>` : '';
+    const gstRow = m.gst > 0 ? `<div class="row gst"><span>GST (${m.gstValue}%)</span><span>${fmt(m.gst)}</span></div>` : '';
+
+    b.innerHTML = `
+      <div class="inv-head">
+        <span class="inv-num">INVOICE</span>
+        <span class="inv-tag">${txLabel}</span>
+      </div>
+      <div class="inv-body">
+        ${itemsHtml}
+        <div class="inv-totals">
+          <div class="row"><span>Subtotal</span><span>${fmt(m.subtotal)}</span></div>
+          ${discRow}
+          ${gstRow}
+          <div class="row grand"><span>Grand Total</span><span>${fmt(m.grandTotal)}</span></div>
+        </div>
+      </div>
+      <div class="inv-foot"><span>${timeStr(m.ts)}</span><span></span></div>
+    `;
+    addBubbleActions(b);
+    chat.appendChild(b);
+  }
+
+  function addBubbleActions(b) {
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.innerHTML = `<button data-act="edit">Edit</button><button data-act="del">Del</button>`;
+    b.appendChild(actions);
+    b.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      document.querySelectorAll('.bubble.show-actions').forEach(x => { if (x !== b) x.classList.remove('show-actions'); });
+      b.classList.toggle('show-actions');
+    });
+  }
+
+  /* ============ CUSTOMER BAR ============ */
+  function renderCustomerBar() {
+    const bar = $('custBar');
+    if (db.settings.activeTab === 'customer') {
+      bar.classList.add('show');
+      const cust = activeCustomer();
+      const chip = $('custChip');
+      if (cust) {
+        chip.className = 'cust-chip';
+        chip.innerHTML = `<span class="name">${escapeHtml(cust.name)}</span><span class="phone">${escapeHtml(cust.phone)}</span>`;
+      } else {
+        chip.className = 'cust-chip empty';
+        chip.textContent = '+ Add Customer';
+      }
+      if (cust) {
+        const led = db.ledger.filter(l => l.customerId === cust.id);
+        const debited = led.filter(l => l.type === 'debit').reduce((a, b) => a + b.amount, 0);
+        const credited = led.filter(l => l.type === 'credit').reduce((a, b) => a + b.amount, 0);
+        $('sumBill').textContent = fmt(debited - credited);
+        $('sumDebit').textContent = fmt(debited);
+        $('sumCredit').textContent = fmt(credited);
+      } else {
+        $('sumBill').textContent = '₹0';
+        $('sumDebit').textContent = '₹0';
+        $('sumCredit').textContent = '₹0';
+      }
+    } else {
+      bar.classList.remove('show');
+    }
+    // tx picker visibility: only in customer mode, with customer, not invoice mode
+    const picker = $('txPicker');
+    if (db.settings.activeTab === 'customer' && db.settings.activeCustomerId && !invoiceMode) {
+      picker.classList.add('show');
+    } else {
+      picker.classList.remove('show');
+      pendingTx = null;
+      document.querySelectorAll('.tx-btn').forEach(b => b.classList.remove('active-credit', 'active-debit'));
+    }
+    // invoice send button state
+    updateInvoiceUI();
+  }
+
+  /* ============ TAB ============ */
+  function setTab(tab) {
+    db.settings.activeTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    pendingTx = null;
+    document.querySelectorAll('.tx-btn').forEach(b => b.classList.remove('active-credit', 'active-debit'));
+    // close invoice composer when switching tab
+    if (invoiceMode) closeInvoiceComposer(false);
+    renderCustomerBar();
+    renderChat();
+    updateSendButton();
+    save();
+  }
+
+  /* ============ SEND (CALC / TEXT) ============ */
+  function send() {
+    const tab = db.settings.activeTab;
+    if (calcMode) {
+      const r = evalExpr(currentExpr);
+      if (r === null) return;
+      if (tab === 'customer' && (!db.settings.activeCustomerId || !pendingTx)) return;
+      const msg = {
+        id: uid(),
+        customerId: tab === 'customer' ? db.settings.activeCustomerId : null,
+        type: 'calc',
+        content: currentExpr,
+        amount: r,
+        txType: pendingTx,
+        ts: Date.now()
+      };
+      db.messages.push(msg);
+      if (tab === 'customer' && pendingTx) {
+        db.ledger.push({
+          id: uid(), customerId: msg.customerId, messageId: msg.id,
+          type: pendingTx, amount: r, ts: msg.ts
+        });
+      }
+      currentExpr = '0';
+      pendingTx = null;
+      document.querySelectorAll('.tx-btn').forEach(b => b.classList.remove('active-credit', 'active-debit'));
+      updateCalcDisplay();
+      renderCustomerBar();
+      renderChat();
+      save();
+    } else {
+      const txt = $('textInput').value.trim();
+      if (!txt) return;
+      if (tab === 'customer' && !db.settings.activeCustomerId) return;
+      const msg = {
+        id: uid(),
+        customerId: tab === 'customer' ? db.settings.activeCustomerId : null,
+        type: 'text',
+        content: txt,
+        ts: Date.now()
+      };
+      db.messages.push(msg);
+      $('textInput').value = '';
+      $('textInput').style.height = 'auto';
+      renderChat();
+      updateSendButton();
+      save();
+    }
+  }
+
+  /* ============ INVOICE COMPOSER ============ */
+  function openInvoiceComposer() {
+    if (db.settings.activeTab !== 'customer' || !db.settings.activeCustomerId) {
+      alert('Please select a customer first.');
+      return;
+    }
+    invoiceMode = true;
+    editingInvoiceId = null;
+    invoiceItems = [];
+    $('invName').value = '';
+    $('invQty').value = '';
+    $('invPrice').value = '';
+    $('invAmount').value = '';
+    $('invDiscVal').value = '0';
+    $('invDiscType').value = '%';
+    $('invGstVal').value = String(db.settings.gstDefault || 18);
+
+    // hide normal input bar + keypad + tx picker
+    $('inputBar').style.display = 'none';
+    $('txPicker').classList.remove('show');
+    $('keypad').classList.add('hide');
+    $('invComposer').classList.add('show');
+
+    renderInvoiceItems();
+    updateInvoiceUI();
+    setTimeout(() => $('invName').focus(), 100);
+  }
+
+  function closeInvoiceComposer(reset = true) {
+    invoiceMode = false;
+    editingInvoiceId = null;
+    if (reset) invoiceItems = [];
+    $('invComposer').classList.remove('show');
+    $('inputBar').style.display = 'flex';
+    if (calcMode) $('keypad').classList.remove('hide');
+    renderCustomerBar();
+    updateSendButton();
+  }
+
+  function addInvoiceRow() {
+    const name = $('invName').value.trim();
+    const qty = parseFloat($('invQty').value) || 0;
+    const price = parseFloat($('invPrice').value) || 0;
+    // allow row with just amount (quick amount)
+    if (!name && !qty && !price) return;
+    if (qty <= 0 || price <= 0) {
+      // if name empty but both qty/price present, allow as generic item
+      if (!name && qty > 0 && price > 0) {
+        // fall through
+      } else {
+        return;
+      }
+    }
+    const amount = round2(qty * price);
+    if (amount <= 0 && !name) return;
+
+    invoiceItems.push({
+      id: uid(),
+      name: name || 'Item',
+      qty: qty || 1,
+      price: price || amount,
+      amount: amount || price
+    });
+    // clear row
+    $('invName').value = '';
+    $('invQty').value = '';
+    $('invPrice').value = '';
+    $('invAmount').value = '';
+    renderInvoiceItems();
+    updateInvoiceUI();
+    $('invName').focus();
+  }
+
+  function renderInvoiceItems() {
+    const list = $('invItemsList');
+    if (invoiceItems.length === 0) {
+      list.innerHTML = `<div style="font-size:0.72rem;color:#b6bcc9;padding:10px 0;text-align:center;">No items yet. Add at least one item or use quick amount.</div>`;
+      return;
+    }
+    list.innerHTML = invoiceItems.map((it, idx) => `
+      <div class="inv-item" data-idx="${idx}">
+        <span class="nm">${escapeHtml(it.name)}</span>
+        <span class="num">${it.qty}</span>
+        <span class="num">${fmt(it.price)}</span>
+        <span class="num">${fmt(it.amount)}</span>
+        <button class="rm" data-rm="${idx}">×</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-rm]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        invoiceItems.splice(parseInt(btn.dataset.rm), 1);
+        renderInvoiceItems();
+        updateInvoiceUI();
+      });
+    });
+  }
+
+  function computeInvoiceTotals() {
+    const subtotal = round2(invoiceItems.reduce((s, it) => s + it.amount, 0));
+    const discVal = parseFloat($('invDiscVal').value) || 0;
+    const discType = $('invDiscType').value;
+    let discount = 0;
+    if (discType === '%') discount = round2(subtotal * discVal / 100);
+    else discount = round2(Math.min(discVal, subtotal));
+    const taxable = round2(subtotal - discount);
+    const gstVal = parseFloat($('invGstVal').value) || 0;
+    const gst = round2(taxable * gstVal / 100);
+    const grandTotal = round2(taxable + gst);
+    return { subtotal, discount, discType, discVal, taxable, gst, gstVal, grandTotal };
+  }
+
+  function updateInvoiceUI() {
+    // live amount
+    const qty = parseFloat($('invQty').value) || 0;
+    const price = parseFloat($('invPrice').value) || 0;
+    const amount = round2(qty * price);
+    $('invAmount').value = amount > 0 ? fmt(amount) : '';
+
+    // add row button state
+    const name = $('invName').value.trim();
+    const canAdd = (name && qty > 0 && price > 0) || (!name && qty > 0 && price > 0);
+    $('invAddRow').disabled = !canAdd;
+
+    // totals
+    const t = computeInvoiceTotals();
+    $('invGrandTotal').textContent = fmt(t.grandTotal);
+
+    // send button state
+    const cust = activeCustomer();
+    const canSend = cust && (invoiceItems.length > 0 || t.grandTotal > 0);
+    $('invSend').disabled = !canSend;
+  }
+
+  function sendInvoice() {
+    const cust = activeCustomer();
+    if (!cust) return;
+    if (!pendingTx) {
+      alert('Please select CREDIT or DEBITED before sending.');
+      return;
+    }
+    const t = computeInvoiceTotals();
+    const items = invoiceItems.slice();
+    // allow sending with no items if grand total > 0 (quick amount)
+    if (items.length === 0 && t.grandTotal <= 0) return;
+
+    // if editing existing invoice, remove old message + ledger
+    if (editingInvoiceId) {
+      db.messages = db.messages.filter(m => m.id !== editingInvoiceId);
+      db.ledger = db.ledger.filter(l => l.messageId !== editingInvoiceId);
+      editingInvoiceId = null;
+    }
+
+    const msg = {
+      id: uid(),
+      customerId: cust.id,
+      type: 'invoice',
+      items: items,
+      subtotal: t.subtotal,
+      discount: t.discount,
+      discountType: t.discType,
+      discountValue: t.discVal,
+      gst: t.gst,
+      gstValue: t.gstVal,
+      grandTotal: t.grandTotal,
+      txType: pendingTx,
+      quickAmount: items.length === 0,
+      ts: Date.now()
+    };
+    db.messages.push(msg);
+    db.ledger.push({
+      id: uid(), customerId: cust.id, messageId: msg.id,
+      type: pendingTx, amount: t.grandTotal, ts: msg.ts
+    });
+
+    // remember gst default
+    db.settings.gstDefault = t.gstVal;
+
+    pendingTx = null;
+    document.querySelectorAll('.tx-btn').forEach(b => b.classList.remove('active-credit', 'active-debit'));
+    closeInvoiceComposer(true);
+    renderCustomerBar();
+    renderChat();
+    save();
+  }
+
+  /* ============ EDIT / DELETE ============ */
+  function handleAction(e) {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const bubble = btn.closest('.bubble');
+    const id = bubble.dataset.id;
+    const act = btn.dataset.act;
+    const msg = db.messages.find(m => m.id === id);
+    if (!msg) return;
+
+    if (act === 'del') {
+      if (!confirm('Delete this message?')) return;
+      db.messages = db.messages.filter(m => m.id !== id);
+      db.ledger = db.ledger.filter(l => l.messageId !== id);
+      renderCustomerBar();
+      renderChat();
+      save();
+    } else if (act === 'edit') {
+      if (msg.type === 'calc') {
+        currentExpr = msg.content;
+        db.messages = db.messages.filter(m => m.id !== id);
+        db.ledger = db.ledger.filter(l => l.messageId !== id);
+        updateCalcDisplay();
+        renderCustomerBar();
+        renderChat();
+        save();
+      } else if (msg.type === 'text') {
+        const newText = prompt('Edit message:', msg.content);
+        if (newText === null) return;
+        const t = newText.trim();
+        if (!t) return;
+        msg.content = t;
+        msg.editedAt = Date.now();
+        renderChat();
+        save();
+      } else if (msg.type === 'invoice') {
+        // reopen composer with invoice data
+        if (db.settings.activeTab !== 'customer' || db.settings.activeCustomerId !== msg.customerId) {
+          alert('Switch to this customer to edit the invoice.');
+          return;
+        }
+        invoiceMode = true;
+        editingInvoiceId = msg.id;
+        invoiceItems = msg.items.map(it => ({ ...it }));
+        $('invName').value = '';
+        $('invQty').value = '';
+        $('invPrice').value = '';
+        $('invAmount').value = '';
+        $('invDiscVal').value = String(msg.discountValue || 0);
+        $('invDiscType').value = msg.discountType || '%';
+        $('invGstVal').value = String(msg.gstValue || 18);
+        $('inputBar').style.display = 'none';
+        $('txPicker').classList.remove('show');
+        $('keypad').classList.add('hide');
+        $('invComposer').classList.add('show');
+        pendingTx = msg.txType;
+        document.querySelectorAll('.tx-btn').forEach(b => {
+          b.classList.remove('active-credit', 'active-debit');
+          if (b.dataset.tx === msg.txType) b.classList.add(msg.txType === 'credit' ? 'active-credit' : 'active-debit');
+        });
+        renderInvoiceItems();
+        updateInvoiceUI();
+      }
+    }
+  }
+
+  /* ============ CUSTOMER MODAL ============ */
+  function openCustomerModal() {
+    const cust = activeCustomer();
+    $('custModalTitle').textContent = cust ? 'Edit Customer' : 'Add Customer';
+    $('custName').value = cust ? cust.name : '';
+    $('custPhone').value = cust ? cust.phone : '';
+    $('custError').classList.remove('show');
+    $('custModal').classList.add('show');
+    setTimeout(() => $('custName').focus(), 100);
+  }
+  function closeCustomerModal() { $('custModal').classList.remove('show'); }
+  function saveCustomer() {
+    const name = $('custName').value.trim();
+    const phone = $('custPhone').value.trim();
+    if (!name || !/^\d{10}$/.test(phone)) {
+      $('custError').classList.add('show');
+      return;
+    }
+    const existing = activeCustomer();
+    if (existing) { existing.name = name; existing.phone = phone; }
+    else {
+      const c = { id: uid(), name, phone, createdAt: Date.now() };
+      db.customers.push(c);
+      db.settings.activeCustomerId = c.id;
+    }
+    closeCustomerModal();
+    renderCustomerBar();
+    renderChat();
+    updateSendButton();
+    save();
+  }
+
+  /* ============ KEYBOARD TOGGLE ============ */
+  function setCalcMode(on) {
+    calcMode = on;
+    if (invoiceMode) {
+      // in invoice mode, keypad visibility is controlled by invoice
+      $('keypad').classList.toggle('hide', !on);
+    } else {
+      $('keypad').classList.toggle('hide', !on);
+    }
+    $('calcInput').style.display = on ? 'flex' : 'none';
+    $('textInput').classList.toggle('show', !on);
+    if (!on) setTimeout(() => $('textInput').focus(), 50);
+    else $('textInput').blur();
+    updateSendButton();
+    db.settings.kbMode = on ? 'calc' : 'text';
+    save();
+  }
+
+  /* ============ EVENT WIRING ============ */
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => setTab(t.dataset.tab));
+  });
+
+  $('keypad').addEventListener('click', (e) => {
+    const k = e.target.closest('.key');
+    if (!k) return;
+    pressKey(k.dataset.k);
+  });
+
+  $('kbToggle').addEventListener('click', () => setCalcMode(!calcMode));
+
+  $('textInput').addEventListener('input', () => {
+    const el = $('textInput');
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 80) + 'px';
+    updateSendButton();
+  });
+
+  $('sendBtn').addEventListener('click', send);
+  $('chat').addEventListener('click', handleAction);
+  $('custChip').addEventListener('click', openCustomerModal);
+  $('ledgerBtn').addEventListener('click', () => {
+    alert('Ledger history coming in Phase 4.');
+  });
+
+  $('custCancel').addEventListener('click', closeCustomerModal);
+  $('custSave').addEventListener('click', saveCustomer);
+  $('custPhone').addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
+  $('custModal').addEventListener('click', (e) => {
+    if (e.target === $('custModal')) closeCustomerModal();
+  });
+
+  document.querySelectorAll('.tx-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tx = btn.dataset.tx;
+      pendingTx = tx;
+      document.querySelectorAll('.tx-btn').forEach(b => b.classList.remove('active-credit', 'active-debit'));
+      btn.classList.add(tx === 'credit' ? 'active-credit' : 'active-debit');
+      updateSendButton();
+      updateInvoiceUI();
+    });
+  });
+
+  /* --- INVOICE COMPOSER EVENTS --- */
+  $('invName').addEventListener('input', updateInvoiceUI);
+  $('invQty').addEventListener('input', updateInvoiceUI);
+  $('invPrice').addEventListener('input', updateInvoiceUI);
+  $('invDiscVal').addEventListener('input', updateInvoiceUI);
+  $('invDiscType').addEventListener('change', updateInvoiceUI);
+  $('invGstVal').addEventListener('input', updateInvoiceUI);
+  $('invAddRow').addEventListener('click', addInvoiceRow);
+  $('invCancel').addEventListener('click', () => {
+    if (!confirm('Discard this invoice?')) return;
+    closeInvoiceComposer(true);
+  });
+  $('invSend').addEventListener('click', sendInvoice);
+
+  // Enter key on invoice inputs = add row
+  ['invName', 'invQty', 'invPrice'].forEach(id => {
+    $(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!$('invAddRow').disabled) addInvoiceRow();
+      }
+    });
+  });
+
+  // physical keyboard for calc (general mode or customer mode calc)
+  window.addEventListener('keydown', (e) => {
+    if ($('custModal').classList.contains('show')) {
+      if (e.key === 'Escape') closeCustomerModal();
+      return;
+    }
+    if (invoiceMode) return; // invoice inputs handle themselves
+    if (calcMode) {
+      const map = { '*': '×', '/': '÷', '-': '−' };
+      if (e.key >= '0' && e.key <= '9') pressKey(e.key);
+      else if (e.key === '.') pressKey('.');
+      else if (e.key === '+') pressKey('+');
+      else if (map[e.key]) pressKey(map[e.key]);
+      else if (e.key === 'Enter' || e.key === '=') pressKey('=');
+      else if (e.key === 'Backspace') pressKey('DEL');
+      else if (e.key === 'Escape') pressKey('C');
+    }
+  });
+
+  // Long-press on "Send" button replaced by long-press on calcInput? We'll add invoice trigger via a dedicated button
+  // Add a small "Invoice" trigger in customer mode: we'll inject a button in the input bar area
+  // Simplest: attach to calcInput long-press (or a small icon)
+  // We'll add via a floating button in customer mode? Let's add a small "🧾" button next to kbToggle in customer mode.
+  // Since inputBar is fixed, let's inject a button before sendBtn only in customer mode.
+  function injectInvoiceButton() {
+    const bar = $('inputBar');
+    if ($('invOpenBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'invOpenBtn';
+    btn.className = 'kb-toggle';
+    btn.title = 'Create Invoice';
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#5a6273" stroke-width="1.8"><path d="M4 2h16v20l-3-2-3 2-3-2-3 2-2-2V2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>`;
+    btn.addEventListener('click', openInvoiceComposer);
+    bar.insertBefore(btn, $('sendBtn'));
+  }
+  injectInvoiceButton();
+  // hide invoice button in general mode
+  const origRenderCustomerBar = renderCustomerBar;
+  renderCustomerBar = function() {
+    origRenderCustomerBar();
+    const btn = $('invOpenBtn');
+    if (btn) {
+      if (db.settings.activeTab === 'customer' && db.settings.activeCustomerId && !invoiceMode) {
+        btn.style.display = 'flex';
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+  };
+
+  /* ============ INIT ============ */
+  function init() {
+    load();
+    setTab(db.settings.activeTab || 'general');
+    const mode = db.settings.kbMode || 'calc';
+    setCalcMode(mode === 'calc');
+    updateCalcDisplay();
+    renderCustomerBar();
+    renderChat();
+    updateSendButton();
+  }
+  init();
+
+})();
+</script>
+</body>
+</html>
