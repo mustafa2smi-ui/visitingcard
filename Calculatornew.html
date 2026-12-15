@@ -2387,7 +2387,7 @@ function speakTotal() {
     .filter(Boolean)
     .join(" ");
 
-  const utter = new SpeechSynthesisUtterance(speechText);
+  const utter = new SpeechSynthesisUtterance(speechText || totalStr);
   utter.lang = "en-IN";
   utter.rate = 0.95;
 
