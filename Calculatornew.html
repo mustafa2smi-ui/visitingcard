@@ -2789,7 +2789,8 @@ function showQrWindow(slot = 1) {
   const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
   const amt = Math.max(0, getCurrentTotalNumber());
  /* const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;*/
-    const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&cu=INR`;
+   /* const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&cu=INR`;*/
+  const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
   const qrImgUrl = OfflineQR.toDataURL(upiLink, 230) || `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
 
   const switcherHtml = upi2 ? `
@@ -2816,8 +2817,65 @@ function showQrWindow(slot = 1) {
     </div>
   `, true);
 }
+/*
+let qrAutoAmount = localStorage.getItem("smart_calc_qr_auto_amt") !== "0";
 
+function toggleQrAutoAmount(isChecked) {
+  qrAutoAmount = isChecked;
+  localStorage.setItem("smart_calc_qr_auto_amt", isChecked ? "1" : "0");
+  showQrWindow(activeUpiSlot);
+}
 
+function showQrWindow(slot = 1) {
+  const upi1 = localStorage.getItem("smart_calc_upi") || "";
+  const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
+  activeUpiSlot = (slot === 2 && upi2) ? 2 : 1;
+
+  const currentUpi = activeUpiSlot === 2 ? upi2 : upi1;
+  const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
+  const amt = Math.max(0, getCurrentTotalNumber());
+
+  const upiLink = qrAutoAmount
+    ? `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`
+    : `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&cu=INR`;
+
+  const qrImgUrl = OfflineQR.toDataURL(upiLink, 230) || `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
+
+  const switcherHtml = upi2 ? `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+      <button onclick="showQrWindow(1)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 1 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 1 ? '#fff' : 'var(--text-primary)'};">
+        🏦 UPI 1 (Primary)
+      </button>
+      <button onclick="showQrWindow(2)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 2 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 2 ? '#fff' : 'var(--text-primary)'};">
+        🔄 UPI 2 (Backup)
+      </button>
+    </div>
+  ` : "";
+
+  openModal("Scan & Pay QR", `
+    <div style="text-align:center;">
+      ${switcherHtml}
+      <div style="font-size:13px; color:var(--text-secondary); font-weight:700;">${escapeHTML(payee)} (${escapeHTML(currentUpi)})</div>
+      <div style="font-size:26px; font-weight:900; color:#dc2626; margin:4px 0 8px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+
+      <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--text-primary); background:var(--bg-soft); border:1px solid var(--border-color); padding:5px 11px; border-radius:20px; margin-bottom:10px; cursor:pointer;">
+        <input type="checkbox" ${qrAutoAmount ? "checked" : ""} onchange="toggleQrAutoAmount(this.checked)" style="width:15px; height:15px; accent-color:#16a34a; cursor:pointer;" />
+        <span>Auto-fill Amount (Merchant UPI)</span>
+      </label>
+
+      <div>
+        <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2; background:#fff;" />
+      </div>
+
+      <div class="btn-row">
+        <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${escapeHTML(upiLink)}', ${amt})">📤 Share</button>
+        <button class="action-btn" style="background:#b91c1c;" onclick="closeModal()">✕ Close</button>
+      </div>
+    </div>
+  `, true);
+}
+
+*/
     async function shareQrImage(upiLink, amt) {
       const img = document.getElementById("generatedQrImg");
       try {
