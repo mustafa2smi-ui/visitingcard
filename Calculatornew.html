@@ -2354,18 +2354,46 @@
     }
 
     // --- Audio Playback (Total Only) ---
-    function speakTotal() {
-      if (!("speechSynthesis" in window)) {
-        showToast("Audio not supported");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const totalStr = resultDisplay.textContent.trim();
-      const utter = new SpeechSynthesisUtterance(totalStr);
-      utter.lang = "en-IN";
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
-    }
+    
+function speakTotal() {
+  if (!("speechSynthesis" in window)) {
+    showToast("Audio not supported");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const totalStr = resultDisplay.textContent.trim();
+
+  const digitWords = {
+    "0": "Zero",
+    "1": "One",
+    "2": "Two",
+    "3": "Three",
+    "4": "Four",
+    "5": "Five",
+    "6": "Six",
+    "7": "Seven",
+    "8": "Eight",
+    "9": "Nine",
+    ".": "Point",
+    "-": "Minus"
+  };
+
+  const speechText = totalStr
+    .replace(/,/g, "")
+    .split("")
+    .map(char => digitWords[char] || "")
+    .filter(Boolean)
+    .join(" ");
+
+  const utter = new SpeechSynthesisUtterance(speechText);
+  utter.lang = "en-IN";
+  utter.rate = 0.95;
+
+  window.speechSynthesis.speak(utter);
+}
+
 
     // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
     let activeUpiSlot = 1;
