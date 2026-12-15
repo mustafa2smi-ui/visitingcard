@@ -2663,7 +2663,8 @@ function showQrWindow(slot = 1) {
   const currentUpi = activeUpiSlot === 2 ? upi2 : upi1;
   const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
   const amt = Math.max(0, getCurrentTotalNumber());
-  const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
+ /* const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;*/
+  const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&cu=INR`;
   const qrImgUrl = OfflineQR.toDataURL(upiLink, 230) || `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
 
   const switcherHtml = upi2 ? `
