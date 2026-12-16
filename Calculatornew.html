@@ -1062,13 +1062,6 @@
       transform: scale(0.95);
     }
 
-    .quick-pill-btn.torch-on {
-      background: #fef08a;
-      color: #854d0e;
-      border-color: #facc15;
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
-    }
-
     /* Itemized List Mode Display */
     .expr-line.list-active {
       display: flex;
@@ -1245,7 +1238,7 @@
       <div class="avatar-wrap" id="avatarContainer" onclick="openProfileModal()" title="Profile Photo / Logo"></div>
     </div>
 
-    <!-- Expandable Quick Controls Bar (Game, Dark Mode, Torch) -->
+        <!-- Expandable Quick Controls Bar (Game, Dark Mode, History) -->
     <div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
       <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); openFullScreenGame('balloon')">
         <span>🎈</span><small>Game</small>
@@ -1253,8 +1246,8 @@
       <button class="quick-pill-btn" id="darkModeBtn" onclick="toggleDarkMode()">
         <span>🌙</span><small>Dark</small>
       </button>
-      <button class="quick-pill-btn" id="torchBtn" onclick="toggleTorch()">
-        <span>🔦</span><small>Torch</small>
+      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); openHistory()">
+        <span>📜</span><small>History</small>
       </button>
     </div>
 
@@ -3598,55 +3591,6 @@ function speakTotal() {
           <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
         </div>
       `);
-    }
-
-    // --- Mobile Flashlight / Torch Control ---
-    let torchStream = null;
-    let isTorchOn = false;
-
-    async function toggleTorch() {
-      const btn = document.getElementById("torchBtn");
-
-      if (isTorchOn && torchStream) {
-        torchStream.getTracks().forEach(track => track.stop());
-        torchStream = null;
-        isTorchOn = false;
-        btn.classList.remove("torch-on");
-        showToast("Torch OFF");
-        return;
-      }
-
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("Torch is not supported in this browser");
-          return;
-        }
-
-        torchStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" }
-        });
-
-        const track = torchStream.getVideoTracks()[0];
-        const capabilities = track.getCapabilities ? track.getCapabilities() : {};
-
-        if (!capabilities.torch) {
-          track.stop();
-          torchStream = null;
-          showToast("Device flashlight access is unavailable");
-          return;
-        }
-
-        await track.applyConstraints({ advanced: [{ torch: true }] });
-        isTorchOn = true;
-        btn.classList.add("torch-on");
-        showToast("Torch ON 🔦");
-      } catch (err) {
-        if (torchStream) {
-          torchStream.getTracks().forEach(t => t.stop());
-          torchStream = null;
-        }
-        showToast("Please grant camera permission or run over HTTPS");
-      }
     }
 
     // --- Physical Keyboard Input Support ---
