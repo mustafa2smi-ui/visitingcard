@@ -2,527 +2,725 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title>CalcChat · Calculator & Invoice</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box;
+  :root {
+    --primary: #0284c7;
+    --primary-dark: #0369a1;
+    --primary-soft: #e0f2fe;
+    --accent-green: #16a34a;
+    --accent-green-soft: #dcfce7;
+    --accent-red: #dc2626;
+    --accent-red-soft: #fee2e2;
+    --bg-app: #eef4f8;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-light: #e2e8f0;
+  }
+
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    -webkit-tap-highlight-color: transparent; }
+    -webkit-tap-highlight-color: transparent;
+  }
 
-html, body {
-  position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
-  overflow: hidden; background: #eef1f6; display: flex; justify-content: center;
-}
+  html, body {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: #dbeafe;
+    display: flex;
+    justify-content: center;
+  }
 
-.app {
-  width: 100%; max-width: 440px; height: 100%; height: 100dvh;
-  background: #ffffff; display: flex; flex-direction: column;
-  position: relative; overflow: hidden;
-  box-shadow: 0 0 24px rgba(0,0,0,0.06);
-}
+  .app {
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+  }
 
-/* ---------- HEADER (FROZEN TOP) ---------- */
-.header {
-  display: flex; background: #ffffff; border-bottom: 1px solid #eef0f5;
-  padding: 2px 8px 0 8px; flex-shrink: 0; align-items: center;
-  z-index: 20; height: 44px;
-}
-.tab {
-  flex: 1; text-align: center; padding: 10px 4px; font-size: 0.92rem;
-  font-weight: 600; color: #7b8394; cursor: pointer;
-  border-bottom: 3px solid transparent; transition: color .15s, border-color .15s;
-  user-select: none;
-}
-.tab.active { color: #ff9f1c; border-bottom-color: #ff9f1c; }
-.menu-btn {
-  width: 34px; height: 34px; border-radius: 50%; background: transparent;
-  border: none; display: flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0;
-}
-.menu-btn:active { background: #f6f7fa; }
-.menu-btn svg { width: 20px; height: 20px; stroke: #5a6273; fill: none; stroke-width: 2; }
+  /* ---------- UNIFIED TOP LOCKED BLOCK (ZERO GAP) ---------- */
+  #top-locked {
+    flex-shrink: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
+  }
 
-/* ---------- CUSTOMER REGISTRATION (FROZEN) ---------- */
-.cust-reg {
-  display: none; flex-direction: column; gap: 4px;
-  background: #fffaf2; border-bottom: 1px solid #fde9cf;
-  padding: 6px 10px; flex-shrink: 0; z-index: 19;
-}
-.cust-reg.show { display: flex; }
-.cust-reg-row { display: flex; gap: 6px; align-items: center; }
-.cust-reg input {
-  flex: 1; padding: 6px 10px; border: 1.5px solid #e5e8f0; border-radius: 9px;
-  font-size: 0.82rem; color: #1e2432; outline: none; font-family: inherit;
-  background: #fff; min-width: 0;
-}
-.cust-reg input:focus { border-color: #ff9f1c; }
-.cust-reg input.name-in { flex: 1.25; }
-.cust-reg input.phone-in { flex: 1; }
-.cust-reg .new-btn {
-  padding: 6px 12px; border-radius: 9px; border: none; background: #ff9f1c;
-  color: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
-  flex-shrink: 0;
-}
-.cust-reg .new-btn:active { background: #e88c0e; }
-.cust-reg .error { font-size: 0.68rem; color: #d64545; display: none; padding: 0 2px; }
-.cust-reg .error.show { display: block; }
+  .header {
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    height: 42px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
 
-.active-cust {
-  display: none; align-items: center; gap: 6px;
-  background: #fff; border-radius: 10px; padding: 4px 9px;
-  border: 1px solid #fde9cf; font-size: 0.8rem;
-}
-.active-cust.show { display: flex; }
-.active-cust .ac-name {
-  font-weight: 700; color: #1e2432; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap; flex: 1;
-}
-.active-cust .ac-phone { color: #8b93a4; font-size: 0.7rem; flex-shrink: 0; }
-.active-cust .ac-change {
-  background: #f4f6fa; border: none; border-radius: 7px; padding: 3px 8px;
-  font-size: 0.68rem; color: #5a6273; cursor: pointer; font-weight: 600; flex-shrink: 0;
-}
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 9px 4px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .tab.active {
+    color: #ffffff;
+    border-bottom-color: #ffffff;
+  }
 
-/* ---------- SUMMARY BAR (FROZEN) ---------- */
-.cust-summary {
-  display: none; background: #fffaf2; border-bottom: 1px solid #fde9cf;
-  padding: 5px 8px; gap: 5px; flex-shrink: 0; z-index: 18;
-}
-.cust-summary.show { display: flex; }
-.summary-item {
-  flex: 1; background: #ffffff; border-radius: 8px; padding: 4px 4px;
-  text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.04);
-}
-.summary-label { font-size: 0.56rem; color: #8b93a4; letter-spacing: .2px; text-transform: uppercase; font-weight: 600; }
-.summary-value { font-size: 0.82rem; font-weight: 700; color: #1e2432; margin-top: 1px; }
-.summary-value.bill { color: #ff9f1c; }
-.summary-value.received { color: #2e8b57; }
-.summary-value.due { color: #d64545; }
+  .menu-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .menu-btn:active { background: rgba(255, 255, 255, 0.15); }
+  .menu-btn svg { width: 20px; height: 20px; stroke: #ffffff; fill: none; stroke-width: 2.2; }
 
-/* ---------- CHAT AREA (SCROLLABLE CENTER) ---------- */
-.chat {
-  flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 10px 8px 10px;
-  background: #f5f7fb; display: flex; flex-direction: column; gap: 8px;
-  min-height: 0; overscroll-behavior: contain;
-}
-.chat::-webkit-scrollbar { width: 4px; }
-.chat::-webkit-scrollbar-thumb { background: #d8dbe2; border-radius: 4px; }
+  /* Customer Row (Directly attached below tabs, zero gap) */
+  .cust-reg {
+    display: none;
+    flex-direction: column;
+    background: var(--primary-dark);
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .cust-reg.show { display: flex; }
 
-.bubble {
-  max-width: 85%; padding: 7px 11px; border-radius: 14px;
-  font-size: 0.88rem; line-height: 1.35; word-wrap: break-word;
-  position: relative; animation: pop .14s ease-out;
-}
-@keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-.bubble.left {
-  align-self: flex-start; background: #ffffff; color: #1e2432;
-  border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.05);
-}
-.bubble.right {
-  align-self: flex-end; background: #ff9f1c; color: #ffffff;
-  border-bottom-right-radius: 4px; box-shadow: 0 1px 3px rgba(255,159,28,.22);
-}
-.bubble.jama-bubble {
-  align-self: flex-end; background: #e8f7ef; color: #1b5e3a;
-  border: 1px solid #bce6cf; border-bottom-right-radius: 4px;
-}
-.bubble .jama-badge {
-  display: inline-block; font-size: 0.58rem; font-weight: 700;
-  background: #2e8b57; color: #fff; padding: 1px 6px; border-radius: 6px;
-  margin-right: 5px; vertical-align: middle; letter-spacing: .3px;
-}
-.bubble .meta {
-  font-size: 0.6rem; opacity: .72; margin-top: 3px; text-align: right;
-  display: flex; justify-content: flex-end; gap: 6px; align-items: center;
-}
-.bubble .calc-eq { font-weight: 700; color: #ff9f1c; }
-.bubble .calc-expr { opacity: .88; }
+  .cust-reg-row { display: flex; gap: 5px; align-items: center; }
+  .cust-reg input {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+    outline: none;
+    min-width: 0;
+  }
+  .cust-reg input::placeholder { color: rgba(255, 255, 255, 0.7); }
+  .cust-reg input:focus { border-color: #ffffff; background: rgba(0, 0, 0, 0.22); }
+  .cust-reg input.name-in { flex: 1.25; }
+  .cust-reg input.phone-in { flex: 1; }
 
-/* Invoice card bubble */
-.bubble.invoice {
-  max-width: 94%; width: 94%; padding: 0; overflow: hidden; background: #ffffff;
-  border-radius: 13px; border: 1px solid #e6e9f2;
-  box-shadow: 0 2px 6px rgba(0,0,0,.04);
-}
-.inv-head {
-  background: #ff9f1c; color: #fff; padding: 5px 10px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.inv-head .inv-num { font-weight: 700; font-size: 0.78rem; letter-spacing: .3px; }
-.inv-head .inv-tag {
-  font-size: 0.58rem; padding: 2px 7px; border-radius: 10px;
-  background: rgba(255,255,255,.25); font-weight: 700; letter-spacing: .3px;
-}
-.inv-head .inv-tag.credit { background: #d64545; }
-.inv-head .inv-tag.cash { background: #2e8b57; }
-.inv-body { padding: 7px 9px; }
-.inv-items { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-bottom: 5px; }
-.inv-items th {
-  text-align: left; color: #8b93a4; font-weight: 600; padding: 2px 3px;
-  border-bottom: 1px solid #eef0f5; font-size: 0.62rem; text-transform: uppercase;
-}
-.inv-items th.num, .inv-items td.num { text-align: right; }
-.inv-items td { padding: 4px 3px; color: #1e2432; border-bottom: 1px solid #f5f6fa; }
-.inv-items tr:last-child td { border-bottom: none; }
+  .cust-reg .new-btn {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: none;
+    background: #ffffff;
+    color: var(--primary-dark);
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cust-reg .new-btn:active { opacity: 0.85; }
+  .cust-reg .error { font-size: 0.68rem; color: #fecaca; display: none; margin-top: 3px; }
+  .cust-reg .error.show { display: block; }
 
-/* Inline editable invoice fields */
-.inv-items input.in-edit {
-  width: 100%; padding: 3px 4px; border: 1.5px solid #ffd494;
-  border-radius: 6px; font-size: 0.74rem; color: #1e2432;
-  outline: none; font-family: inherit; background: #fffaf2; min-width: 0;
-}
-.inv-items input.in-edit:focus { border-color: #ff9f1c; background: #fff; }
-.inv-items input.in-edit.num { text-align: right; }
-.inv-items input.in-edit:read-only { background: #f4f6fa; border-color: transparent; font-weight: 600; color: #5a6273; }
-.inv-edit-meta {
-  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
-  padding: 5px 0; border-top: 1px dashed #eef0f5; margin-top: 4px; font-size: 0.7rem;
-}
-.inv-edit-meta label { display: flex; align-items: center; gap: 3px; color: #5a6273; }
-.inv-edit-meta input, .inv-edit-meta select {
-  padding: 2px 5px; border: 1.5px solid #e5e8f0; border-radius: 6px;
-  font-size: 0.72rem; width: 46px; outline: none;
-}
-.inv-edit-meta select { width: auto; }
+  .active-cust {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 2px;
+    font-size: 0.82rem;
+  }
+  .active-cust.show { display: flex; }
+  .active-cust .ac-name {
+    font-weight: 700;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .active-cust .ac-phone { color: rgba(255, 255, 255, 0.82); font-size: 0.72rem; flex-shrink: 0; }
+  .active-cust .ac-change {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.68rem;
+    color: #ffffff;
+    cursor: pointer;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
 
-.inv-totals { font-size: 0.74rem; }
-.inv-totals .row {
-  display: flex; justify-content: space-between; padding: 2px 0; color: #5a6273;
-}
-.inv-totals .row.grand {
-  border-top: 1.5px solid #eef0f5; margin-top: 3px; padding-top: 4px;
-  font-weight: 700; color: #1e2432; font-size: 0.86rem;
-}
-.inv-totals .row.disc { color: #2e8b57; }
-.inv-totals .row.gst { color: #7b8394; }
-.inv-foot {
-  padding: 4px 10px; background: #f7f8fb; font-size: 0.6rem;
-  color: #8b93a4; display: flex; justify-content: space-between;
-  border-top: 1px solid #eef0f5;
-}
-.inv-edit-bar {
-  display: flex; gap: 6px; padding: 6px 9px; background: #fffaf2;
-  border-top: 1px solid #fde9cf;
-}
-.inv-edit-bar button {
-  flex: 1; padding: 6px; border: none; border-radius: 8px;
-  font-size: 0.74rem; font-weight: 600; cursor: pointer;
-}
-.inv-edit-bar .save { background: #ff9f1c; color: #fff; }
-.inv-edit-bar .cancel { background: #eef0f5; color: #5a6273; }
+  /* Summary Bar (Directly attached below customer bar, zero gap) */
+  .cust-summary {
+    display: none;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-light);
+    padding: 4px 6px;
+  }
+  .cust-summary.show { display: flex; }
+  .summary-item {
+    flex: 1;
+    text-align: center;
+    border-right: 1px solid var(--border-light);
+    padding: 1px 2px;
+  }
+  .summary-item:last-child { border-right: none; }
+  .summary-label {
+    font-size: 0.56rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .summary-value { font-size: 0.84rem; font-weight: 800; margin-top: 1px; }
+  .summary-value.bill { color: var(--primary-dark); }
+  .summary-value.received { color: var(--accent-green); }
+  .summary-value.due { color: var(--accent-red); }
 
-.empty-chat {
-  margin: auto; text-align: center; color: #b6bcc9; font-size: 0.8rem;
-  padding: 20px; line-height: 1.5;
-}
-.empty-chat svg { width: 40px; height: 40px; stroke: #d8dbe2; fill: none; stroke-width: 1.5; margin-bottom: 6px; }
+  /* ---------- FREE SCROLLABLE CHAT AREA (LIKE MARKET CHATAPP) ---------- */
+  #chat-wrapper {
+    flex: 1 1 auto;
+    min-height: 50px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-app);
+  }
 
-.bubble .actions {
-  display: none; position: absolute; top: -10px; right: 6px;
-  background: #2b3242; border-radius: 12px; padding: 3px 4px; gap: 2px;
-  box-shadow: 0 4px 12px rgba(0,0,0,.22); z-index: 10;
-}
-.bubble.show-actions .actions { display: flex; }
-.actions button {
-  background: transparent; border: none; color: #fff; font-size: 0.68rem;
-  padding: 3px 8px; cursor: pointer; border-radius: 8px; font-weight: 600;
-}
-.actions button:active { background: rgba(255,255,255,.18); }
+  .chat {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch;
+    background-image: radial-gradient(rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .chat::-webkit-scrollbar { width: 4px; }
+  .chat::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
-/* ---------- COMPACT INVOICE COMPOSER (BOTTOM SHEET) ---------- */
-.inv-composer {
-  display: none; flex-direction: column; flex-shrink: 0;
-  background: #ffffff; border-top: 2px solid #ff9f1c;
-  box-shadow: 0 -4px 16px rgba(0,0,0,0.06); z-index: 15;
-}
-.inv-composer.show { display: flex; }
+  .bubble {
+    max-width: 86%;
+    padding: 7px 11px;
+    border-radius: 13px;
+    font-size: 0.88rem;
+    line-height: 1.38;
+    word-wrap: break-word;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  .bubble.left {
+    align-self: flex-start;
+    background: #ffffff;
+    color: var(--text-main);
+    border-bottom-left-radius: 3px;
+    border-left: 3.5px solid var(--primary);
+  }
+  .bubble.right {
+    align-self: flex-end;
+    background: var(--primary);
+    color: #ffffff;
+    border-bottom-right-radius: 3px;
+  }
+  .bubble.tx-jama {
+    align-self: flex-end;
+    background: var(--accent-green-soft);
+    color: #14532d;
+    border-bottom-right-radius: 3px;
+    border-right: 3.5px solid var(--accent-green);
+  }
+  .bubble.tx-credit {
+    align-self: flex-start;
+    background: var(--accent-red-soft);
+    color: #7f1d1d;
+    border-bottom-left-radius: 3px;
+    border-left: 3.5px solid var(--accent-red);
+  }
+  .bubble.tx-cash {
+    align-self: flex-start;
+    background: var(--primary-soft);
+    color: #0c4a6e;
+    border-bottom-left-radius: 3px;
+    border-left: 3.5px solid var(--primary);
+  }
 
-.inv-comp-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 10px; background: #fffaf2; border-bottom: 1px solid #fde9cf;
-}
-.inv-comp-title { font-size: 0.78rem; font-weight: 700; color: #1e2432; }
-.inv-comp-tools { display: flex; gap: 6px; align-items: center; }
-.inv-tool-btn {
-  display: flex; align-items: center; gap: 4px;
-  padding: 4px 9px; border-radius: 8px; border: 1px solid #e5e8f0;
-  background: #fff; color: #3a4252; font-size: 0.7rem; font-weight: 600;
-  cursor: pointer;
-}
-.inv-tool-btn:active { background: #f0f2f7; }
-.inv-tool-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
-.inv-close-btn {
-  width: 26px; height: 26px; border-radius: 50%; border: none;
-  background: #f0f2f7; color: #5a6273; font-size: 1rem; font-weight: 700;
-  cursor: pointer; display: flex; align-items: center; justify-content: center;
-}
+  .tx-badge {
+    display: inline-block;
+    font-size: 0.58rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-right: 5px;
+    vertical-align: middle;
+    color: #ffffff;
+    letter-spacing: 0.3px;
+  }
+  .tx-badge.jama { background: var(--accent-green); }
+  .tx-badge.credit { background: var(--accent-red); }
+  .tx-badge.cash { background: var(--primary); }
 
-.inv-items-list {
-  padding: 0 10px; max-height: 105px; overflow-y: auto;
-  border-bottom: 1px solid #f2f4f8;
-}
-.inv-item {
-  display: grid; grid-template-columns: 1.6fr 0.5fr 0.8fr 0.85fr 20px;
-  gap: 4px; padding: 4px 0; align-items: center;
-  font-size: 0.74rem; color: #1e2432; border-bottom: 1px solid #f5f6fa;
-}
-.inv-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-.inv-item .num { text-align: right; color: #5a6273; }
-.inv-item .rm { background: transparent; border: none; color: #d64545; font-size: 0.95rem; cursor: pointer; }
+  .bubble-foot {
+    font-size: 0.62rem;
+    opacity: 0.78;
+    margin-top: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-acts { display: flex; gap: 6px; align-items: center; }
+  .mini-act-btn {
+    background: rgba(15, 23, 42, 0.08);
+    border: none;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: inherit;
+  }
+  .bubble.right .mini-act-btn { background: rgba(255, 255, 255, 0.22); color: #fff; }
+  .mini-act-btn:active { opacity: 0.7; }
 
-.inv-row {
-  display: grid; grid-template-columns: 1.6fr 0.5fr 0.8fr 0.8fr 34px;
-  gap: 4px; padding: 5px 8px; align-items: center; background: #fafbfd;
-}
-.inv-row input {
-  width: 100%; padding: 5px 6px; border: 1.5px solid #e5e8f0;
-  border-radius: 7px; font-size: 0.76rem; color: #1e2432;
-  outline: none; background: #fff; min-width: 0;
-}
-.inv-row input:focus { border-color: #ff9f1c; }
-.inv-row input[readonly] { background: #f0f2f7; color: #5a6273; font-weight: 600; text-align: right; border-color: transparent; }
-.inv-row input.qty, .inv-row input.price { text-align: right; }
-.inv-add-mini {
-  height: 30px; border-radius: 7px; border: none; background: #ff9f1c;
-  color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;
-}
-.inv-add-mini:disabled { opacity: .35; cursor: not-allowed; }
+  /* Invoice Card Bubble */
+  .bubble.invoice {
+    max-width: 95%;
+    width: 95%;
+    padding: 0;
+    overflow: hidden;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1.5px solid #bae6fd;
+  }
+  .inv-head {
+    background: var(--primary);
+    color: #fff;
+    padding: 5px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .inv-head .inv-num { font-weight: 800; font-size: 0.76rem; letter-spacing: 0.3px; }
+  .inv-head-right { display: flex; align-items: center; gap: 6px; }
+  .inv-tag {
+    font-size: 0.58rem;
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .inv-tag.credit { background: var(--accent-red); }
+  .inv-tag.cash { background: var(--accent-green); }
 
-.inv-mid-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 5px 10px; border-top: 1px solid #f2f4f8; background: #fff; gap: 6px;
-}
-.inv-opts-inline { display: flex; gap: 8px; align-items: center; }
-.inv-opt { display: flex; align-items: center; gap: 3px; font-size: 0.7rem; color: #5a6273; font-weight: 600; }
-.inv-opt input, .inv-opt select {
-  padding: 3px 4px; border: 1.5px solid #e5e8f0; border-radius: 6px;
-  font-size: 0.7rem; color: #1e2432; outline: none; width: 42px; text-align: right;
-}
-.inv-opt select { width: auto; text-align: left; }
-.inv-gt-box { text-align: right; }
-.inv-gt-box .lbl { font-size: 0.6rem; color: #8b93a4; display: block; }
-.inv-gt-box .val { font-size: 0.96rem; font-weight: 800; color: #ff9f1c; }
+  .inv-body { padding: 7px 9px; }
+  .inv-items { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-bottom: 5px; }
+  .inv-items th {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 2px 3px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+  }
+  .inv-items th.num, .inv-items td.num { text-align: right; }
+  .inv-items td { padding: 4px 3px; color: var(--text-main); border-bottom: 1px dashed #e2e8f0; }
+  .inv-items tr:last-child td { border-bottom: none; }
 
-.inv-footer {
-  display: flex; gap: 6px; padding: 6px 10px 8px 10px; background: #fffaf2;
-  border-top: 1px solid #fde9cf; align-items: center;
-}
-.inv-tx-switch {
-  display: flex; background: #eef0f5; border-radius: 9px; padding: 2px; flex-shrink: 0;
-}
-.inv-tx-opt {
-  padding: 6px 10px; border: none; border-radius: 7px; font-size: 0.72rem;
-  font-weight: 700; cursor: pointer; background: transparent; color: #5a6273;
-  transition: all .12s;
-}
-.inv-tx-opt.active-credit { background: #d64545; color: #fff; }
-.inv-tx-opt.active-cash { background: #2e8b57; color: #fff; }
-.inv-footer .inv-send {
-  flex: 1; padding: 8px 10px; border: none; border-radius: 9px;
-  background: #ff9f1c; color: #fff; font-size: 0.8rem; font-weight: 700;
-  cursor: pointer;
-}
-.inv-footer .inv-send:disabled { opacity: .4; cursor: not-allowed; }
+  /* In-place Card Edit Inputs */
+  .inv-items input.in-edit {
+    width: 100%;
+    padding: 3px 4px;
+    border: 1.5px solid #7dd3fc;
+    border-radius: 5px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-main);
+    outline: none;
+    background: #f0f9ff;
+  }
+  .inv-items input.in-edit:focus { border-color: var(--primary); background: #ffffff; }
+  .inv-items input.in-edit.num { text-align: right; }
+  .inv-items input.in-edit:read-only { background: #f1f5f9; border-color: transparent; color: var(--text-muted); }
 
-/* ---------- INPUT BAR (FROZEN BOTTOM) ---------- */
-.input-bar {
-  display: flex; align-items: center; gap: 5px; padding: 5px 8px;
-  background: #ffffff; border-top: 1px solid #eef0f5; flex-shrink: 0;
-  z-index: 14;
-}
-.icon-btn {
-  width: 34px; height: 34px; border-radius: 50%; background: #f4f6fa;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0; border: none; position: relative;
-}
-.icon-btn:active { background: #e5e8f0; }
-.icon-btn svg { width: 17px; height: 17px; stroke: #4a5262; fill: none; stroke-width: 1.9; }
-.icon-btn.has-draft::after {
-  content: ''; position: absolute; top: 5px; right: 5px;
-  width: 7px; height: 7px; border-radius: 50%; background: #ff9f1c;
-}
+  .inv-edit-meta {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 5px 0; border-top: 1px dashed var(--border-light); margin-top: 4px; font-size: 0.7rem;
+  }
+  .inv-edit-meta label { display: flex; align-items: center; gap: 3px; color: var(--text-muted); font-weight: 700; }
+  .inv-edit-meta input, .inv-edit-meta select {
+    padding: 2px 5px; border: 1.5px solid #cbd5e1; border-radius: 5px;
+    font-size: 0.72rem; font-weight: 700; width: 46px; outline: none;
+  }
+  .inv-edit-meta select { width: auto; }
 
-.calc-display-box {
-  flex: 1; display: flex; align-items: center; justify-content: space-between;
-  background: #f4f6fa; border-radius: 17px; padding: 5px 11px; min-height: 34px;
-  overflow: hidden; gap: 6px;
-}
-.calc-input {
-  flex: 1; font-size: 0.94rem; font-weight: 500; color: #1e2432;
-  overflow-x: auto; white-space: nowrap; user-select: none;
-}
-.calc-input::-webkit-scrollbar { display: none; }
-.calc-input.placeholder { color: #a8b0bf; }
-.calc-live {
-  font-size: 0.78rem; font-weight: 700; color: #2e8b57;
-  background: #e6f5ed; padding: 2px 7px; border-radius: 10px;
-  flex-shrink: 0; display: none;
-}
-.calc-live.show { display: inline-block; }
+  .inv-totals { font-size: 0.75rem; }
+  .inv-totals .row { display: flex; justify-content: space-between; padding: 2px 0; color: var(--text-muted); }
+  .inv-totals .row.grand {
+    border-top: 1.5px solid var(--border-light);
+    margin-top: 3px;
+    padding-top: 4px;
+    font-weight: 800;
+    color: var(--text-main);
+    font-size: 0.88rem;
+  }
+  .inv-totals .row.disc { color: var(--accent-green); }
 
-.text-input {
-  flex: 1; background: #f4f6fa; border: none; border-radius: 17px;
-  padding: 8px 12px; font-size: 0.86rem; color: #1e2432; outline: none;
-  resize: none; max-height: 64px; line-height: 1.3; display: none;
-  font-family: inherit;
-}
-.text-input.show { display: block; }
+  .inv-foot {
+    padding: 4px 9px;
+    background: #f8fafc;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-light);
+  }
+  .inv-edit-bar {
+    display: flex; gap: 6px; padding: 6px 9px;
+    background: #f0f9ff; border-top: 1px solid #bae6fd;
+  }
+  .inv-edit-bar button {
+    flex: 1; padding: 6px; border: none; border-radius: 7px;
+    font-size: 0.75rem; font-weight: 800; cursor: pointer;
+  }
+  .inv-edit-bar .add-it { background: #e0f2fe; color: var(--primary-dark); }
+  .inv-edit-bar .save { background: var(--accent-green); color: #fff; }
+  .inv-edit-bar .cancel { background: #e2e8f0; color: #334155; }
 
-/* Direct Fast Jama Button */
-.jama-btn {
-  display: none; height: 34px; padding: 0 10px; border-radius: 17px;
-  background: #2e8b57; color: #fff; border: none; font-size: 0.74rem;
-  font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;
-}
-.jama-btn.show { display: flex; align-items: center; justify-content: center; }
-.jama-btn:active { background: #236e44; transform: scale(0.96); }
-.jama-btn:disabled { opacity: .38; cursor: not-allowed; }
+  .empty-chat {
+    margin: auto;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .empty-chat svg { width: 40px; height: 40px; stroke: #cbd5e1; fill: none; stroke-width: 1.6; margin-bottom: 6px; }
 
-.send-btn {
-  width: 34px; height: 34px; border-radius: 50%; background: #ff9f1c;
-  border: none; display: flex; align-items: center; justify-content: center;
-  cursor: pointer; flex-shrink: 0; transition: transform .1s, opacity .1s;
-}
-.send-btn:active { transform: scale(0.92); }
-.send-btn:disabled { opacity: .38; cursor: not-allowed; }
-.send-btn svg { width: 15px; height: 15px; fill: #fff; stroke: none; }
+  /* ---------- COMPACT INVOICE COMPOSER ---------- */
+  .inv-composer {
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 2px solid var(--primary);
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+    z-index: 50;
+  }
+  .inv-composer.show { display: flex; }
 
-/* ---------- SLIM COMPACT KEYPAD ---------- */
-.keypad {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-  padding: 6px 8px 8px 8px; background: #ffffff; flex-shrink: 0;
-  border-top: 1px solid #eef0f5;
-}
-.keypad.hide { display: none; }
-.key {
-  background: #f5f7fb; border: none; border-radius: 11px; height: 39px;
-  font-size: 1.08rem; font-weight: 500; color: #1e2432;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: background .08s, transform .06s;
-  user-select: none; font-feature-settings: "tnum";
-}
-.key:active { background: #e2e6f0; transform: scale(0.96); }
-.key.op { background: #fff3e0; color: #e68200; font-weight: 700; font-size: 1.15rem; }
-.key.op:active { background: #ffe4bd; }
-.key.fn { background: #eceff5; color: #3a4252; font-weight: 600; font-size: 0.96rem; }
-.key.fn:active { background: #dfe3ed; }
-.key.eq { background: #ff9f1c; color: #fff; font-weight: 700; font-size: 1.2rem; }
-.key.eq:active { background: #e88c0e; }
+  .inv-comp-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 10px; background: var(--primary-soft); border-bottom: 1px solid #bae6fd;
+  }
+  .inv-comp-title { font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); }
+  .inv-comp-tools { display: flex; gap: 6px; align-items: center; }
+  .inv-tool-btn {
+    display: flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 7px; border: 1px solid #7dd3fc;
+    background: #ffffff; color: var(--primary-dark); font-size: 0.7rem; font-weight: 700;
+    cursor: pointer;
+  }
+  .inv-tool-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .inv-close-btn {
+    width: 25px; height: 25px; border-radius: 50%; border: none;
+    background: #ffffff; color: #475569; font-size: 1rem; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
 
-/* ---------- CUSTOMER DRAWER ---------- */
-.drawer-backdrop {
-  display: none; position: absolute; inset: 0; background: rgba(20,24,35,.45);
-  z-index: 90;
-}
-.drawer-backdrop.show { display: block; }
-.drawer {
-  position: absolute; top: 0; left: 0; bottom: 0; width: 78%; max-width: 300px;
-  background: #ffffff; z-index: 91; transform: translateX(-100%);
-  transition: transform .2s ease-out; display: flex; flex-direction: column;
-  box-shadow: 4px 0 20px rgba(0,0,0,.15);
-}
-.drawer.show { transform: translateX(0); }
-.drawer-head {
-  padding: 12px 14px; border-bottom: 1px solid #eef0f5;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.drawer-head h3 { font-size: 0.96rem; color: #1e2432; font-weight: 700; }
-.drawer-close {
-  background: transparent; border: none; font-size: 1.25rem; color: #8b93a4;
-  cursor: pointer; padding: 2px 6px;
-}
-.drawer-list { flex: 1; overflow-y: auto; padding: 8px; }
-.drawer-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 9px 10px; border-radius: 11px; cursor: pointer;
-  margin-bottom: 5px; background: #fafbfd;
-}
-.drawer-item:active { background: #f0f2f7; }
-.drawer-item.active { background: #fffaf2; border: 1.5px solid #ff9f1c; }
-.drawer-item .di-info { flex: 1; min-width: 0; }
-.drawer-item .di-name { font-weight: 600; font-size: 0.84rem; color: #1e2432; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.drawer-item .di-phone { font-size: 0.7rem; color: #8b93a4; margin-top: 1px; }
-.drawer-item .di-due { font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
-.drawer-item .di-due.positive { color: #d64545; }
-.drawer-item .di-due.zero { color: #2e8b57; }
-.drawer-item .di-del {
-  background: transparent; border: none; color: #d64545; font-size: 0.95rem;
-  cursor: pointer; padding: 4px; flex-shrink: 0;
-}
-.drawer-empty { text-align: center; color: #b6bcc9; font-size: 0.8rem; padding: 30px 16px; line-height: 1.5; }
+  .inv-items-list {
+    padding: 0 10px; max-height: 100px; overflow-y: auto;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .inv-item {
+    display: grid; grid-template-columns: 1.6fr 0.5fr 0.8fr 0.85fr 20px;
+    gap: 4px; padding: 4px 0; align-items: center;
+    font-size: 0.74rem; color: var(--text-main); border-bottom: 1px solid #f1f5f9;
+  }
+  .inv-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .inv-item .num { text-align: right; color: var(--text-muted); }
+  .inv-item .rm { background: transparent; border: none; color: var(--accent-red); font-size: 0.95rem; cursor: pointer; font-weight: 800; }
 
-/* ---------- MODAL ---------- */
-.modal-backdrop {
-  display: none; position: absolute; inset: 0; background: rgba(20,24,35,.45);
-  z-index: 100; align-items: center; justify-content: center; padding: 20px;
-}
-.modal-backdrop.show { display: flex; }
-.modal {
-  background: #fff; border-radius: 16px; padding: 16px; width: 100%;
-  max-width: 310px; box-shadow: 0 16px 36px rgba(0,0,0,.2);
-  animation: pop .15s ease-out;
-}
-.modal h3 { font-size: 0.95rem; color: #1e2432; margin-bottom: 8px; font-weight: 700; }
-.modal p { font-size: 0.8rem; color: #5a6273; line-height: 1.4; margin-bottom: 12px; }
-.modal-actions { display: flex; gap: 8px; }
-.modal-actions button {
-  flex: 1; padding: 9px; border-radius: 10px; border: none;
-  font-size: 0.8rem; font-weight: 600; cursor: pointer;
-}
-.btn-cancel { background: #f2f4f8; color: #5a6273; }
-.btn-save { background: #ff9f1c; color: #fff; }
+  .inv-row {
+    display: grid; grid-template-columns: 1.6fr 0.5fr 0.8fr 0.8fr 32px;
+    gap: 4px; padding: 5px 8px; align-items: center; background: #f8fafc;
+  }
+  .inv-row input {
+    width: 100%; padding: 5px 6px; border: 1.5px solid #cbd5e1;
+    border-radius: 7px; font-size: 0.76rem; font-weight: 600; color: var(--text-main);
+    outline: none; background: #fff; min-width: 0;
+  }
+  .inv-row input:focus { border-color: var(--primary); }
+  .inv-row input[readonly] { background: #e2e8f0; color: #475569; font-weight: 700; text-align: right; border-color: transparent; }
+  .inv-row input.qty, .inv-row input.price { text-align: right; }
+  .inv-add-mini {
+    height: 30px; border-radius: 7px; border: none; background: var(--primary);
+    color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
+  }
+  .inv-add-mini:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .inv-mid-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 10px; border-top: 1px solid var(--border-light); background: #fff; gap: 6px;
+  }
+  .inv-opts-inline { display: flex; gap: 8px; align-items: center; }
+  .inv-opt { display: flex; align-items: center; gap: 3px; font-size: 0.7rem; color: var(--text-muted); font-weight: 700; }
+  .inv-opt input, .inv-opt select {
+    padding: 3px 4px; border: 1.5px solid #cbd5e1; border-radius: 6px;
+    font-size: 0.7rem; font-weight: 700; color: var(--text-main); outline: none; width: 42px; text-align: right;
+  }
+  .inv-opt select { width: auto; text-align: left; }
+  .inv-gt-box { text-align: right; }
+  .inv-gt-box .lbl { font-size: 0.58rem; color: var(--text-muted); display: block; font-weight: 700; }
+  .inv-gt-box .val { font-size: 0.96rem; font-weight: 800; color: var(--primary-dark); }
+
+  .inv-footer {
+    display: flex; gap: 6px; padding: 6px 10px 8px 10px; background: #f8fafc;
+    border-top: 1px solid var(--border-light); align-items: center;
+  }
+  .inv-tx-switch {
+    display: flex; background: #e2e8f0; border-radius: 8px; padding: 2px; flex-shrink: 0;
+  }
+  .inv-tx-opt {
+    padding: 6px 10px; border: none; border-radius: 6px; font-size: 0.72rem;
+    font-weight: 800; cursor: pointer; background: transparent; color: #475569;
+  }
+  .inv-tx-opt.active-credit { background: var(--accent-red); color: #fff; }
+  .inv-tx-opt.active-cash { background: var(--accent-green); color: #fff; }
+  .inv-footer .inv-send {
+    flex: 1; padding: 8px 10px; border: none; border-radius: 8px;
+    background: var(--accent-green); color: #fff; font-size: 0.8rem; font-weight: 800;
+    cursor: pointer;
+  }
+  .inv-footer .inv-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ---------- BOTTOM INPUT BAR + DIRECT TX PILLS ---------- */
+  #bottom-locked {
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border-light);
+    z-index: 40;
+  }
+
+  /* Quick Credit / Cash / Jama Strip (Only in Invoice Tab when Calc Mode active) */
+  .quick-tx-strip {
+    display: none;
+    gap: 5px;
+    padding: 5px 8px 2px 8px;
+    background: #ffffff;
+  }
+  .quick-tx-strip.show { display: flex; }
+  .qtx-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #ffffff;
+    transition: transform 0.08s, opacity 0.1s;
+  }
+  .qtx-btn:active { transform: scale(0.96); }
+  .qtx-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .qtx-credit { background: var(--accent-red); }
+  .qtx-cash { background: var(--primary); }
+  .qtx-jama { background: var(--accent-green); }
+
+  .input-bar {
+    display: flex; align-items: center; gap: 5px; padding: 5px 8px;
+    background: #ffffff;
+  }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 50%; background: #f1f5f9;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; border: none; position: relative;
+  }
+  .icon-btn:active { background: #e2e8f0; }
+  .icon-btn svg { width: 17px; height: 17px; stroke: #334155; fill: none; stroke-width: 2; }
+  .icon-btn.has-draft::after {
+    content: ''; position: absolute; top: 5px; right: 5px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--primary);
+  }
+
+  .calc-display-box {
+    flex: 1; display: flex; align-items: center; justify-content: space-between;
+    background: #f1f5f9; border-radius: 17px; padding: 5px 11px; min-height: 34px;
+    overflow: hidden; gap: 6px;
+  }
+  .calc-input {
+    flex: 1; font-size: 0.95rem; font-weight: 700; color: var(--text-main);
+    overflow-x: auto; white-space: nowrap; user-select: none;
+  }
+  .calc-input::-webkit-scrollbar { display: none; }
+  .calc-input.placeholder { color: #94a3b8; }
+  .calc-live {
+    font-size: 0.78rem; font-weight: 800; color: var(--accent-green);
+    background: var(--accent-green-soft); padding: 2px 7px; border-radius: 10px;
+    flex-shrink: 0; display: none;
+  }
+  .calc-live.show { display: inline-block; }
+
+  .text-input {
+    flex: 1; background: #f1f5f9; border: none; border-radius: 17px;
+    padding: 8px 12px; font-size: 0.86rem; font-weight: 600; color: var(--text-main);
+    outline: none; resize: none; max-height: 64px; line-height: 1.3; display: none;
+  }
+  .text-input.show { display: block; }
+
+  .send-btn {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--primary);
+    border: none; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: transform 0.1s, opacity 0.1s;
+  }
+  .send-btn:active { transform: scale(0.92); }
+  .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .send-btn svg { width: 15px; height: 15px; fill: #fff; stroke: none; }
+
+  /* ---------- SLIM COMPACT KEYPAD ---------- */
+  .keypad {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    padding: 5px 8px 8px 8px; background: #ffffff;
+    border-top: 1px solid #f1f5f9;
+  }
+  .keypad.hide { display: none; }
+  .key {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; height: 38px;
+    font-size: 1.06rem; font-weight: 700; color: var(--text-main);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; font-feature-settings: "tnum";
+  }
+  .key:active { background: #e2e8f0; transform: scale(0.96); }
+  .key.op { background: var(--primary-soft); border-color: #bae6fd; color: var(--primary-dark); font-size: 1.15rem; }
+  .key.fn { background: #f1f5f9; color: #475569; font-size: 0.94rem; }
+  .key.eq { background: var(--accent-green); border-color: var(--accent-green); color: #fff; font-size: 1.2rem; }
+
+  /* ---------- CUSTOMER DRAWER ---------- */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    z-index: 200;
+  }
+  .drawer-backdrop.show { display: block; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 300px;
+    background: #ffffff; z-index: 201; transform: translateX(-100%);
+    transition: transform 0.2s ease-out; display: flex; flex-direction: column;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+  }
+  .drawer.show { transform: translateX(0); }
+  .drawer-head {
+    padding: 12px 14px; background: var(--primary); color: #fff;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .drawer-head h3 { font-size: 0.96rem; font-weight: 800; }
+  .drawer-close { background: transparent; border: none; font-size: 1.3rem; color: #fff; cursor: pointer; }
+  .drawer-list { flex: 1; overflow-y: auto; padding: 8px; }
+  .drawer-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 10px; border-radius: 10px; cursor: pointer;
+    margin-bottom: 5px; background: #f8fafc; border: 1px solid var(--border-light);
+  }
+  .drawer-item.active { background: var(--primary-soft); border-color: var(--primary); }
+  .drawer-item .di-info { flex: 1; min-width: 0; }
+  .drawer-item .di-name { font-weight: 700; font-size: 0.84rem; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drawer-item .di-phone { font-size: 0.7rem; color: var(--text-muted); }
+  .drawer-item .di-due { font-size: 0.75rem; font-weight: 800; flex-shrink: 0; }
+  .drawer-item .di-due.positive { color: var(--accent-red); }
+  .drawer-item .di-due.zero { color: var(--accent-green); }
+  .drawer-item .di-del { background: transparent; border: none; color: var(--accent-red); font-size: 0.95rem; cursor: pointer; padding: 4px; }
+  .drawer-empty { text-align: center; color: #94a3b8; font-size: 0.8rem; padding: 30px 16px; }
+
+  /* ---------- MODAL ---------- */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    z-index: 300; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 16px; width: 100%;
+    max-width: 310px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
+  }
+  .modal h3 { font-size: 0.95rem; color: var(--text-main); margin-bottom: 8px; font-weight: 800; }
+  .modal p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px; }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button {
+    flex: 1; padding: 9px; border-radius: 9px; border: none;
+    font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-cancel { background: #f1f5f9; color: #475569; }
+  .btn-save { background: var(--primary); color: #fff; }
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- HEADER (FROZEN) -->
-  <div class="header">
-    <div class="tab active" data-tab="calculator">Calculator</div>
-    <div class="tab" data-tab="invoice">Invoice</div>
-    <button class="menu-btn" id="menuBtn" title="Customers List">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
-    </button>
+  <!-- UNIFIED TOP LOCKED HEADER (ZERO GAP) -->
+  <div id="top-locked">
+    <div class="header">
+      <div class="tab active" data-tab="calculator">Calculator</div>
+      <div class="tab" data-tab="invoice">Invoice</div>
+      <button class="menu-btn" id="menuBtn" title="Customers List">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+      </button>
+    </div>
+
+    <div class="cust-reg" id="custReg">
+      <div class="active-cust" id="activeCust">
+        <span class="ac-name" id="acName"></span>
+        <span class="ac-phone" id="acPhone"></span>
+        <button class="ac-change" id="acChange">Change</button>
+      </div>
+      <div class="cust-reg-row" id="custRegRow">
+        <input type="text" id="regName" class="name-in" placeholder="Customer Name" autocomplete="off">
+        <input type="tel" id="regPhone" class="phone-in" placeholder="10-digit mobile" maxlength="10" inputmode="numeric" autocomplete="off">
+        <button class="new-btn" id="regNewBtn">+ Add</button>
+      </div>
+      <div class="error" id="regError">Enter valid name and 10-digit mobile number.</div>
+    </div>
+
+    <div class="cust-summary" id="custSummary">
+      <div class="summary-item">
+        <div class="summary-label">Total Bill</div>
+        <div class="summary-value bill" id="sumBill">₹0</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Total Jama</div>
+        <div class="summary-value received" id="sumReceived">₹0</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label" id="sumDueLabel">Baaki / Due</div>
+        <div class="summary-value due" id="sumDue">₹0</div>
+      </div>
+    </div>
   </div>
 
-  <!-- CUSTOMER REGISTRATION (FROZEN) -->
-  <div class="cust-reg" id="custReg">
-    <div class="active-cust" id="activeCust">
-      <span class="ac-name" id="acName"></span>
-      <span class="ac-phone" id="acPhone"></span>
-      <button class="ac-change" id="acChange">Change</button>
-    </div>
-    <div class="cust-reg-row" id="custRegRow">
-      <input type="text" id="regName" class="name-in" placeholder="Customer Name" autocomplete="off">
-      <input type="tel" id="regPhone" class="phone-in" placeholder="10-digit mobile" maxlength="10" inputmode="numeric" autocomplete="off">
-      <button class="new-btn" id="regNewBtn">Add</button>
-    </div>
-    <div class="error" id="regError">Enter valid name and 10-digit mobile number.</div>
+  <!-- FREE SCROLLABLE CHAT STREAM -->
+  <div id="chat-wrapper">
+    <div class="chat" id="chat"></div>
   </div>
-
-  <!-- SUMMARY BAR (FROZEN) -->
-  <div class="cust-summary" id="custSummary">
-    <div class="summary-item">
-      <div class="summary-label">Total Bill</div>
-      <div class="summary-value bill" id="sumBill">₹0</div>
-    </div>
-    <div class="summary-item">
-      <div class="summary-label">Total Jama</div>
-      <div class="summary-value received" id="sumReceived">₹0</div>
-    </div>
-    <div class="summary-item">
-      <div class="summary-label" id="sumDueLabel">Baaki / Due</div>
-      <div class="summary-value due" id="sumDue">₹0</div>
-    </div>
-  </div>
-
-  <!-- CHAT STREAM (SCROLLABLE) -->
-  <div class="chat" id="chat"></div>
 
   <!-- COMPACT INVOICE COMPOSER -->
   <div class="inv-composer" id="invComposer">
     <div class="inv-comp-head">
-      <span class="inv-comp-title">Create Bill / Invoice</span>
+      <span class="inv-comp-title">Create Itemized Invoice</span>
       <div class="inv-comp-tools">
         <button class="inv-tool-btn" id="invSwitchKeypad" title="Switch to Keypad">
           <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
@@ -573,55 +771,58 @@ html, body {
     </div>
   </div>
 
-  <!-- INPUT BAR (FROZEN) -->
-  <div class="input-bar" id="inputBar">
-    <button class="icon-btn" id="kbToggle" title="Text / Calculator Toggle">
-      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
-    </button>
-
-    <div class="calc-display-box" id="calcDisplayBox">
-      <div class="calc-input placeholder" id="calcInput">0</div>
-      <span class="calc-live" id="calcLive"></span>
+  <!-- BOTTOM INPUT & KEYPAD (HIDDEN DURING IN-PLACE INVOICE EDIT) -->
+  <div id="bottom-locked">
+    <!-- Direct Credit / Cash / Jama Strip (Invoice Tab Only) -->
+    <div class="quick-tx-strip" id="quickTxStrip">
+      <button class="qtx-btn qtx-credit" id="btnQuickCredit" disabled>+ Credit</button>
+      <button class="qtx-btn qtx-cash" id="btnQuickCash" disabled>+ Cash</button>
+      <button class="qtx-btn qtx-jama" id="btnQuickJama" disabled>+ Jama</button>
     </div>
 
-    <textarea class="text-input" id="textInput" rows="1" placeholder="Type note..."></textarea>
+    <div class="input-bar" id="inputBar">
+      <button class="icon-btn" id="kbToggle" title="Text / Calculator Toggle">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+      </button>
 
-    <!-- Invoice Drawer Open Button (Invoice Tab Only) -->
-    <button class="icon-btn" id="invOpenBtn" title="Create Invoice" style="display:none;">
-      <svg viewBox="0 0 24 24"><path d="M4 2h16v20l-3-2-3 2-3-2-3 2-2-2V2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
-    </button>
+      <div class="calc-display-box" id="calcDisplayBox">
+        <div class="calc-input placeholder" id="calcInput">0</div>
+        <span class="calc-live" id="calcLive"></span>
+      </div>
 
-    <!-- Direct Fast Jama Button (Invoice Tab Only) -->
-    <button class="jama-btn" id="jamaBtn" disabled title="Direct Jama Entry">+ Jama</button>
+      <textarea class="text-input" id="textInput" rows="1" placeholder="Type note..."></textarea>
 
-    <!-- Send Button -->
-    <button class="send-btn" id="sendBtn" disabled title="Send">
-      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-    </button>
-  </div>
+      <button class="icon-btn" id="invOpenBtn" title="Create Itemized Invoice" style="display:none;">
+        <svg viewBox="0 0 24 24"><path d="M4 2h16v20l-3-2-3 2-3-2-3 2-2-2V2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      </button>
 
-  <!-- SLIM KEYPAD (FROZEN) -->
-  <div class="keypad" id="keypad">
-    <button class="key fn" data-k="C">AC</button>
-    <button class="key fn" data-k="DEL">⌫</button>
-    <button class="key fn" data-k="%">%</button>
-    <button class="key op" data-k="÷">÷</button>
-    <button class="key" data-k="7">7</button>
-    <button class="key" data-k="8">8</button>
-    <button class="key" data-k="9">9</button>
-    <button class="key op" data-k="×">×</button>
-    <button class="key" data-k="4">4</button>
-    <button class="key" data-k="5">5</button>
-    <button class="key" data-k="6">6</button>
-    <button class="key op" data-k="−">−</button>
-    <button class="key" data-k="1">1</button>
-    <button class="key" data-k="2">2</button>
-    <button class="key" data-k="3">3</button>
-    <button class="key op" data-k="+">+</button>
-    <button class="key" data-k="00">00</button>
-    <button class="key" data-k="0">0</button>
-    <button class="key" data-k=".">.</button>
-    <button class="key eq" data-k="=">=</button>
+      <button class="send-btn" id="sendBtn" disabled title="Send">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+
+    <div class="keypad" id="keypad">
+      <button class="key fn" data-k="C">AC</button>
+      <button class="key fn" data-k="DEL">⌫</button>
+      <button class="key fn" data-k="%">%</button>
+      <button class="key op" data-k="÷">÷</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key op" data-k="×">×</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key op" data-k="−">−</button>
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key op" data-k="+">+</button>
+      <button class="key" data-k="00">00</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key" data-k=".">.</button>
+      <button class="key eq" data-k="=">=</button>
+    </div>
   </div>
 
   <!-- CUSTOMER DRAWER -->
@@ -652,15 +853,15 @@ html, body {
 (function() {
   "use strict";
 
-  /* ============ STATE ============ */
-  const STORAGE_KEY = 'calcchat_data_v3';
-  const OLD_STORAGE_KEY = 'calcchat_data_v2';
+  const STORAGE_KEY = 'calcchat_data_v4';
+  const OLD_KEYS = ['calcchat_data_v3', 'calcchat_data_v2'];
   let db = {
     customers: [],
     messages: [],
     ledger: [],
-    settings: { activeTab: 'calculator', activeCustomerId: null, kbMode: 'calc', gstDefault: 0 }
+    settings: { activeTab: 'calculator', activeCustomerId: null, kbMode: 'calc' }
   };
+
   let currentExpr = '0';
   let calcMode = true;
   let invoiceMode = false;
@@ -670,7 +871,6 @@ html, body {
   let editingBackup = null;
   let saveTimer = null;
 
-  /* ============ HELPERS ============ */
   const $ = (id) => document.getElementById(id);
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -693,28 +893,29 @@ html, body {
     saveTimer = setTimeout(() => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
       catch (e) { console.warn('save failed', e); }
-    }, 150);
+    }, 120);
   }
 
   function load() {
     try {
-      let raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const k of OLD_KEYS) {
+          raw = localStorage.getItem(k);
+          if (raw) break;
+        }
+      }
       if (raw) {
         const parsed = JSON.parse(raw);
         db = Object.assign(db, parsed);
-        if (!db.settings) db.settings = { activeTab: 'calculator', activeCustomerId: null, kbMode: 'calc', gstDefault: 0 };
+        if (!db.settings) db.settings = { activeTab: 'calculator', activeCustomerId: null, kbMode: 'calc' };
         if (db.settings.activeTab === 'general') db.settings.activeTab = 'calculator';
         if (db.settings.activeTab === 'customer') db.settings.activeTab = 'invoice';
       }
     } catch (e) { console.warn('load failed', e); }
   }
 
-  /* ============ ACCURATE JAMA / BAAKI LEDGER ============
-     - credit:   Bill += amount, Jama += 0
-     - cash:     Bill += amount, Jama += amount (paid immediately)
-     - received: Bill += 0,      Jama += amount (direct jama)
-     Balance / Baaki = Total Bill - Total Jama
-  */
+  /* ============ LEDGER CALCULATION ============ */
   function ledgerEffect(type, amount) {
     const amt = round2(Number(amount) || 0);
     if (type === 'credit')   return { bill: amt, received: 0 };
@@ -734,11 +935,10 @@ html, body {
     return { bill, received, due };
   }
 
-  /* ============ CALCULATOR + LIVE RESULT ============ */
+  /* ============ CALCULATOR & LIVE RESULT ============ */
   function evalExpr(expr) {
     if (!expr || expr === '0') return 0;
     let s = expr.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-');
-    // Remove trailing operator for live preview
     s = s.replace(/[+\-*/.]+$/, '');
     if (!s) return 0;
     s = s.replace(/(\d+\.?\d*)%/g, '($1/100)');
@@ -778,24 +978,31 @@ html, body {
 
   function updateActionButtons() {
     const sendBtn = $('sendBtn');
-    const jamaBtn = $('jamaBtn');
+    const strip = $('quickTxStrip');
+    const btnCr = $('btnQuickCredit');
+    const btnCa = $('btnQuickCash');
+    const btnJa = $('btnQuickJama');
     const tab = db.settings.activeTab;
     const custId = db.settings.activeCustomerId;
 
     if (calcMode) {
       const val = evalExpr(currentExpr);
       const validNum = currentExpr && currentExpr !== '0' && val !== null;
+      const positiveNum = validNum && val > 0;
+
       if (tab === 'calculator') {
         sendBtn.disabled = !validNum;
-        jamaBtn.classList.remove('show');
+        strip.classList.remove('show');
       } else {
         sendBtn.disabled = !(validNum && custId);
-        jamaBtn.classList.toggle('show', Boolean(custId));
-        jamaBtn.disabled = !(validNum && val > 0 && custId);
+        strip.classList.toggle('show', Boolean(custId) && !invoiceMode);
+        btnCr.disabled = !(positiveNum && custId);
+        btnCa.disabled = !(positiveNum && custId);
+        btnJa.disabled = !(positiveNum && custId);
       }
     } else {
       const txt = $('textInput').value.trim();
-      jamaBtn.classList.remove('show');
+      strip.classList.remove('show');
       if (tab === 'calculator') sendBtn.disabled = !txt;
       else sendBtn.disabled = !(txt && custId);
     }
@@ -859,47 +1066,79 @@ html, body {
     return db.messages.filter(m => m.customerId === cid);
   }
 
-  /* ============ CHAT RENDER ============ */
-  function renderChat() {
+  function scrollChatToBottom() {
     const chat = $('chat');
+    requestAnimationFrame(() => {
+      chat.scrollTop = chat.scrollHeight;
+    });
+  }
+
+  /* ============ SYNC BOTTOM VISIBILITY DURING INLINE EDIT ============ */
+  function syncBottomVisibility() {
+    const isEditing = (editingInlineId !== null);
+    $('bottom-locked').style.display = isEditing ? 'none' : 'block';
+    if (isEditing && invoiceMode) {
+      closeInvoiceComposer(false);
+    }
+  }
+
+  /* ============ CHAT RENDER ============ */
+  function renderChat(keepScroll = false) {
+    const chat = $('chat');
+    const prevScroll = chat.scrollTop;
     const msgs = messagesForCurrentView();
     chat.innerHTML = '';
+
     if (msgs.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-chat';
       const hint = db.settings.activeTab === 'invoice' && !db.settings.activeCustomerId
         ? 'Select or add a customer above to start.'
-        : 'No entries yet.<br>Calculate, add Jama, or create an Invoice below.';
+        : 'No entries yet.<br>Calculate, tag Credit/Cash/Jama, or create an Invoice.';
       empty.innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div>${hint}</div>`;
       chat.appendChild(empty);
       return;
     }
+
     msgs.forEach(m => {
       if (m.type === 'invoice') renderInvoiceBubble(chat, m);
       else renderSimpleBubble(chat, m);
     });
-    if (!editingInlineId) chat.scrollTop = chat.scrollHeight;
+
+    if (keepScroll) chat.scrollTop = prevScroll;
+    else scrollChatToBottom();
   }
 
   function renderSimpleBubble(chat, m) {
     const b = document.createElement('div');
+    b.dataset.id = m.id;
+
     if (m.txType === 'received') {
-      b.className = 'bubble jama-bubble';
-      b.innerHTML = `<span class="jama-badge">JAMA</span><strong>${fmt(m.amount)}</strong>${m.content && m.content !== String(m.amount) ? ` <span style="opacity:.75;font-size:0.78rem;">(${escapeHtml(m.content)})</span>` : ''}`;
+      b.className = 'bubble tx-jama';
+      b.innerHTML = `<span class="tx-badge jama">JAMA</span><strong>${fmt(m.amount)}</strong>${m.content && m.content !== String(m.amount) ? ` <span style="opacity:.75;font-size:0.78rem;">(${escapeHtml(m.content)})</span>` : ''}`;
+    } else if (m.txType === 'credit') {
+      b.className = 'bubble tx-credit';
+      b.innerHTML = `<span class="tx-badge credit">CREDIT</span><strong>${fmt(m.amount)}</strong>${m.content && m.content !== String(m.amount) ? ` <span style="opacity:.75;font-size:0.78rem;">(${escapeHtml(m.content)})</span>` : ''}`;
+    } else if (m.txType === 'cash') {
+      b.className = 'bubble tx-cash';
+      b.innerHTML = `<span class="tx-badge cash">CASH</span><strong>${fmt(m.amount)}</strong>${m.content && m.content !== String(m.amount) ? ` <span style="opacity:.75;font-size:0.78rem;">(${escapeHtml(m.content)})</span>` : ''}`;
     } else {
       b.className = 'bubble ' + (m.type === 'calc' ? 'left' : 'right');
       if (m.type === 'calc') {
-        b.innerHTML = `<span class="calc-expr">${escapeHtml(m.content)}</span> = <span class="calc-eq">${fmt(m.amount)}</span>`;
+        b.innerHTML = `<span style="opacity:.85;">${escapeHtml(m.content)}</span> = <strong style="color:var(--primary-dark);">${fmt(m.amount)}</strong>`;
       } else {
         b.textContent = m.content;
       }
     }
-    b.dataset.id = m.id;
-    const meta = document.createElement('div');
-    meta.className = 'meta';
-    meta.innerHTML = `<span>${timeStr(m.ts)}</span>`;
-    b.appendChild(meta);
-    addBubbleActions(b);
+
+    const foot = document.createElement('div');
+    foot.className = 'bubble-foot';
+    foot.innerHTML = `<span>${timeStr(m.ts)}</span>
+      <span class="mini-acts">
+        <button class="mini-act-btn" data-act="edit">✎</button>
+        <button class="mini-act-btn" data-act="del">🗑</button>
+      </span>`;
+    b.appendChild(foot);
     chat.appendChild(b);
   }
 
@@ -907,7 +1146,7 @@ html, body {
     const b = document.createElement('div');
     b.className = 'bubble invoice left';
     b.dataset.id = m.id;
-    const isEditing = editingInlineId === m.id;
+    const isEditing = (editingInlineId === m.id);
 
     let itemsHtml = '';
     if (m.items && m.items.length) {
@@ -948,14 +1187,16 @@ html, body {
     }
 
     const discRow = m.discount > 0 ? `<div class="row disc"><span>Discount${m.discountType === '%' ? ' (' + m.discountValue + '%)' : ''}</span><span>− ${fmt(m.discount)}</span></div>` : '';
-    const gstRow = m.gst > 0 ? `<div class="row gst"><span>GST (${m.gstValue}%)</span><span>${fmt(m.gst)}</span></div>` : '';
+    const gstRow = m.gst > 0 ? `<div class="row"><span>GST (${m.gstValue}%)</span><span>${fmt(m.gst)}</span></div>` : '';
     const tagLabel = m.txType === 'cash' ? 'CASH' : 'CREDIT';
     const tagClass = m.txType === 'cash' ? 'cash' : 'credit';
 
     b.innerHTML = `
       <div class="inv-head">
-        <span class="inv-num">INVOICE</span>
-        <span class="inv-tag ${tagClass}">${tagLabel}</span>
+        <span class="inv-num">${isEditing ? '✏️ EDITING INVOICE' : 'INVOICE'}</span>
+        <div class="inv-head-right">
+          <span class="inv-tag ${tagClass}">${tagLabel}</span>
+        </div>
       </div>
       <div class="inv-body">
         ${itemsHtml}
@@ -966,11 +1207,17 @@ html, body {
           <div class="row grand"><span>Grand Total</span><span>${fmt(m.grandTotal)}</span></div>
         </div>
       </div>
-      <div class="inv-foot"><span>${timeStr(m.ts)}</span><span>${isEditing ? 'Editing...' : 'Tap to edit/delete'}</span></div>
       ${isEditing ? `<div class="inv-edit-bar">
+        <button class="add-it" data-inv-act="addrow">+ Item</button>
         <button class="cancel" data-inv-act="cancel">Cancel</button>
-        <button class="save" data-inv-act="save">Save Changes</button>
-      </div>` : ''}
+        <button class="save" data-inv-act="save">✔ Done</button>
+      </div>` : `<div class="inv-foot">
+        <span>${timeStr(m.ts)}</span>
+        <span class="mini-acts">
+          <button class="mini-act-btn" data-act="edit">✏️ Edit</button>
+          <button class="mini-act-btn" data-act="del" style="color:var(--accent-red);">🗑</button>
+        </span>
+      </div>`}
     `;
 
     if (isEditing) {
@@ -1015,15 +1262,22 @@ html, body {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const act = btn.dataset.invAct;
-          if (act === 'cancel') {
+          if (act === 'addrow') {
+            m.items.push({ id: uid(), name: 'Item', qty: 1, price: 0, amount: 0 });
+            renderChat(true);
+          } else if (act === 'cancel') {
             if (editingBackup) {
               const idx = db.messages.findIndex(x => x.id === m.id);
               if (idx !== -1) db.messages[idx] = editingBackup;
             }
             editingInlineId = null;
             editingBackup = null;
-            renderChat();
+            syncBottomVisibility();
+            renderChat(true);
           } else if (act === 'save') {
+            m.items = m.items.filter(it => (it.name && it.name.trim()) || it.amount > 0);
+            if (m.items.length === 0) m.items = [{ id: uid(), name: 'Item', qty: 1, price: 0, amount: 0 }];
+            recalcAndUpdateInvoiceTotals(m, b);
             const led = db.ledger.find(l => l.messageId === m.id);
             if (led) {
               led.amount = m.grandTotal;
@@ -1031,15 +1285,15 @@ html, body {
             }
             editingInlineId = null;
             editingBackup = null;
-            renderChat();
+            syncBottomVisibility();
             renderCustomerBar();
+            renderChat(true);
             save();
           }
         });
       });
-    } else {
-      addBubbleActions(b);
     }
+
     chat.appendChild(b);
   }
 
@@ -1061,23 +1315,10 @@ html, body {
       body.innerHTML = `
         <div class="row"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
         ${discount > 0 ? `<div class="row disc"><span>Discount${discType === '%' ? ' (' + discVal + '%)' : ''}</span><span>− ${fmt(discount)}</span></div>` : ''}
-        ${gst > 0 ? `<div class="row gst"><span>GST (${gstVal}%)</span><span>${fmt(gst)}</span></div>` : ''}
+        ${gst > 0 ? `<div class="row"><span>GST (${gstVal}%)</span><span>${fmt(gst)}</span></div>` : ''}
         <div class="row grand"><span>Grand Total</span><span>${fmt(grand)}</span></div>
       `;
     }
-  }
-
-  function addBubbleActions(b) {
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    actions.innerHTML = `<button data-act="edit">Edit</button><button data-act="del">Delete</button>`;
-    b.appendChild(actions);
-    b.addEventListener('click', (e) => {
-      if (e.target.closest('button') || e.target.closest('input') || e.target.closest('select')) return;
-      if (editingInlineId) return;
-      document.querySelectorAll('.bubble.show-actions').forEach(x => { if (x !== b) x.classList.remove('show-actions'); });
-      b.classList.toggle('show-actions');
-    });
   }
 
   /* ============ CUSTOMER BAR & SUMMARY ============ */
@@ -1103,11 +1344,11 @@ html, body {
         if (t.due < 0) {
           $('sumDueLabel').textContent = 'Advance';
           $('sumDue').textContent = fmt(Math.abs(t.due));
-          $('sumDue').style.color = '#2e8b57';
+          $('sumDue').style.color = '#16a34a';
         } else {
           $('sumDueLabel').textContent = 'Baaki / Due';
           $('sumDue').textContent = fmt(t.due);
-          $('sumDue').style.color = t.due > 0 ? '#d64545' : '#2e8b57';
+          $('sumDue').style.color = t.due > 0 ? '#dc2626' : '#16a34a';
         }
       } else {
         $('activeCust').classList.remove('show');
@@ -1116,7 +1357,7 @@ html, body {
         $('sumReceived').textContent = '₹0';
         $('sumDueLabel').textContent = 'Baaki / Due';
         $('sumDue').textContent = '₹0';
-        $('sumDue').style.color = '#2e8b57';
+        $('sumDue').style.color = '#16a34a';
       }
     } else {
       reg.classList.remove('show');
@@ -1142,13 +1383,14 @@ html, body {
       }
       editingInlineId = null;
       editingBackup = null;
+      syncBottomVisibility();
     }
     renderCustomerBar();
     renderChat();
     save();
   }
 
-  /* ============ SEND & DIRECT JAMA ============ */
+  /* ============ SEND & DIRECT CREDIT / CASH / JAMA ============ */
   function sendNormal() {
     const tab = db.settings.activeTab;
     if (calcMode) {
@@ -1189,17 +1431,18 @@ html, body {
     }
   }
 
-  function sendDirectJama() {
+  function sendQuickLedger(txType) {
     if (db.settings.activeTab !== 'invoice' || !db.settings.activeCustomerId) return;
     const r = evalExpr(currentExpr);
     if (r === null || r <= 0) return;
+
     const msg = {
       id: uid(),
       customerId: db.settings.activeCustomerId,
       type: 'calc',
       content: currentExpr,
       amount: r,
-      txType: 'received',
+      txType: txType, // 'credit' | 'cash' | 'received'
       ts: Date.now()
     };
     db.messages.push(msg);
@@ -1207,10 +1450,11 @@ html, body {
       id: uid(),
       customerId: msg.customerId,
       messageId: msg.id,
-      type: 'received',
+      type: txType,
       amount: r,
       ts: msg.ts
     });
+
     currentExpr = '0';
     updateCalcDisplay();
     renderCustomerBar();
@@ -1218,19 +1462,21 @@ html, body {
     save();
   }
 
-  /* ============ INVOICE COMPOSER ============ */
+  /* ============ INVOICE COMPOSER (DEFAULT 0 GST & DISC) ============ */
   function openInvoiceComposer() {
     if (db.settings.activeTab !== 'invoice' || !db.settings.activeCustomerId) return;
     invoiceMode = true;
-    $('inputBar').style.display = 'none';
-    $('keypad').classList.add('hide');
+    $('bottom-locked').style.display = 'none';
     $('invComposer').classList.add('show');
+
     if (invoiceItems.length === 0) {
-      $('invGstVal').value = String(db.settings.gstDefault || 0);
+      $('invDiscVal').value = '0';
+      $('invDiscType').value = '%';
+      $('invGstVal').value = '0';
     }
     renderInvoiceItems();
     updateInvoiceUI();
-    setTimeout(() => $('invName').focus(), 80);
+    setTimeout(() => $('invName').focus(), 60);
   }
 
   function closeInvoiceComposer(reset = true) {
@@ -1242,10 +1488,12 @@ html, body {
       $('invPrice').value = '';
       $('invAmount').value = '';
       $('invDiscVal').value = '0';
+      $('invGstVal').value = '0';
     }
     $('invComposer').classList.remove('show');
-    $('inputBar').style.display = 'flex';
-    if (calcMode) $('keypad').classList.remove('hide');
+    if (editingInlineId === null) {
+      $('bottom-locked').style.display = 'block';
+    }
     renderCustomerBar();
   }
 
@@ -1255,13 +1503,7 @@ html, body {
     const price = parseFloat($('invPrice').value) || 0;
     if (qty <= 0 || price <= 0) return;
     const amount = round2(qty * price);
-    invoiceItems.push({
-      id: uid(),
-      name: name || 'Item',
-      qty,
-      price,
-      amount
-    });
+    invoiceItems.push({ id: uid(), name: name || 'Item', qty, price, amount });
     $('invName').value = '';
     $('invQty').value = '';
     $('invPrice').value = '';
@@ -1274,7 +1516,7 @@ html, body {
   function renderInvoiceItems() {
     const list = $('invItemsList');
     if (invoiceItems.length === 0) {
-      list.innerHTML = `<div style="font-size:0.7rem;color:#b6bcc9;padding:8px 0;text-align:center;">Add items below using + button</div>`;
+      list.innerHTML = `<div style="font-size:0.7rem;color:#94a3b8;padding:8px 0;text-align:center;">Add items below using + button</div>`;
       return;
     }
     list.innerHTML = invoiceItems.map((it, idx) => `
@@ -1352,7 +1594,6 @@ html, body {
       amount: t.grandTotal,
       ts: msg.ts
     });
-    db.settings.gstDefault = t.gstVal;
     closeInvoiceComposer(true);
     renderCustomerBar();
     renderChat();
@@ -1360,18 +1601,19 @@ html, body {
   }
 
   /* ============ EDIT / DELETE ============ */
-  function handleAction(e) {
+  function handleChatAction(e) {
     const btn = e.target.closest('button[data-act]');
     if (!btn) return;
     e.stopPropagation();
     const bubble = btn.closest('.bubble');
+    if (!bubble) return;
     const id = bubble.dataset.id;
     const act = btn.dataset.act;
     const msg = db.messages.find(m => m.id === id);
-    if (!msg || editingInlineId) return;
+    if (!msg) return;
 
     if (act === 'del') {
-      showConfirm('Delete entry?', 'This will remove the message and update customer balance.', () => {
+      showConfirm('Delete entry?', 'This will remove the entry and update balance.', () => {
         db.messages = db.messages.filter(m => m.id !== id);
         db.ledger = db.ledger.filter(l => l.messageId !== id);
         renderCustomerBar();
@@ -1391,14 +1633,18 @@ html, body {
         const newText = prompt('Edit note:', msg.content);
         if (newText && newText.trim()) {
           msg.content = newText.trim();
-          renderChat();
+          renderChat(true);
           save();
         }
       } else if (msg.type === 'invoice') {
-        if (invoiceMode) closeInvoiceComposer(false);
+        if (editingInlineId && editingBackup) {
+          const prevIdx = db.messages.findIndex(x => x.id === editingInlineId);
+          if (prevIdx !== -1) db.messages[prevIdx] = editingBackup;
+        }
         editingBackup = JSON.parse(JSON.stringify(msg));
         editingInlineId = msg.id;
-        renderChat();
+        syncBottomVisibility();
+        renderChat(true);
       }
     }
   }
@@ -1500,10 +1746,11 @@ html, body {
   });
 
   $('sendBtn').addEventListener('click', sendNormal);
-  $('jamaBtn').addEventListener('click', sendDirectJama);
-  $('chat').addEventListener('click', handleAction);
+  $('btnQuickCredit').addEventListener('click', () => sendQuickLedger('credit'));
+  $('btnQuickCash').addEventListener('click', () => sendQuickLedger('cash'));
+  $('btnQuickJama').addEventListener('click', () => sendQuickLedger('received'));
+  $('chat').addEventListener('click', handleChatAction);
 
-  // Customer registration
   $('regPhone').addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
   });
@@ -1532,9 +1779,8 @@ html, body {
     save();
   });
 
-  // Invoice composer events
   $('invOpenBtn').addEventListener('click', openInvoiceComposer);
-  $('invSwitchKeypad').addEventListener('click', () => closeInvoiceComposer(false)); // keeps draft items!
+  $('invSwitchKeypad').addEventListener('click', () => closeInvoiceComposer(false));
   $('invCloseBtn').addEventListener('click', () => closeInvoiceComposer(true));
 
   document.querySelectorAll('.inv-tx-opt').forEach(btn => {
@@ -1561,7 +1807,6 @@ html, body {
     });
   });
 
-  // Confirm modal
   $('confirmCancel').addEventListener('click', hideConfirm);
   $('confirmOk').addEventListener('click', () => {
     const cb = confirmCb;
@@ -1570,13 +1815,12 @@ html, body {
   });
   $('confirmModal').addEventListener('click', (e) => { if (e.target === $('confirmModal')) hideConfirm(); });
 
-  // Physical keyboard support
   window.addEventListener('keydown', (e) => {
     if ($('confirmModal').classList.contains('show')) {
       if (e.key === 'Escape') hideConfirm();
       return;
     }
-    if (invoiceMode || !calcMode) return;
+    if (invoiceMode || !calcMode || editingInlineId) return;
     const map = { '*': '×', '/': '÷', '-': '−' };
     if (e.key >= '0' && e.key <= '9') pressKey(e.key);
     else if (e.key === '.') pressKey('.');
@@ -1587,7 +1831,6 @@ html, body {
     else if (e.key === 'Escape') pressKey('C');
   });
 
-  /* ============ INIT ============ */
   function init() {
     load();
     setTab(db.settings.activeTab || 'calculator');
