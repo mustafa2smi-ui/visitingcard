@@ -381,114 +381,7 @@ function closeImgbbHelp() {
 
 </body>
 </html>
-dependencies {
-    // ... aapki purani lines yahin rahengi ...
-    implementation("com.google.android.gms:play-services-ads:23.6.0")
-}
-/* second */
-<meta-data
-    android:name="com.google.android.gms.ads.APPLICATION_ID"
-    android:value="YAHAN_APNI_APP_ID_DALEIN"/>
-/*3rd */
-  <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:ads="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
 
-    <WebView
-        android:id="@+id/webView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <com.google.android.gms.ads.AdView
-        android:id="@+id/adView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        ads:adSize="BANNER"
-        ads:adUnitId="ca-app-pub-3940256099942544/6300978111" />
-
-</LinearLayout>
-/* 4th */
-      import android.annotation.SuppressLint
-import android.os.Bundle
-import android.webkit.PermissionRequest
-import android.webkit.WebChromeClient
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.MobileAds
-
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var webView: WebView
-    private lateinit var adView: AdView
-
-    @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        // 1. AdMob Initialize aur Banner Load karein
-        MobileAds.initialize(this) {}
-        adView = findViewById(R.id.adView)
-        val adRequest = AdRequest.Builder().build()
-        adView.loadAd(adRequest)
-
-        // 2. WebView Setup
-        webView = findViewById(R.id.webView)
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            cacheMode = WebSettings.LOAD_DEFAULT
-            allowFileAccess = true
-        }
-
-        webView.webViewClient = WebViewClient()
-        webView.webChromeClient = object : WebChromeClient() {
-            override fun onPermissionRequest(request: PermissionRequest?) {
-                request?.grant(request.resources)
-            }
-        }
-
-        // Aapki HisabCalco Website Load karein
-        webView.loadUrl("https://hisabcalco.netlify.app")
-
-        // Back Button Handle karein
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    finish()
-                }
-            }
-        })
-    }
-
-    override fun onPause() {
-        adView.pause()
-        super.onPause()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        adView.resume()
-    }
-
-    override fun onDestroy() {
-        adView.destroy()
-        super.onDestroy()
-    }
-}
 /* id */
       My set up
 
@@ -499,36 +392,56 @@ ca-app-pub-6353373255957554~8660899588
 ca-app-pub-6353373255957554~8660899588
 
 ca-app-pub-6353373255957554/8039238007
-/* 5th*/
-      import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.MobileAds
+/* 1st */
+      import android.speech.tts.TextToSpeech
+import android.webkit.JavascriptInterface
+import java.util.Locale
+/*2nd*/
+class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
-      /*6th*/
-      private lateinit var adView: AdView
+    private lateinit var tts: TextToSpeech
+    private lateinit var webView: WebView
 
-      /*7th*/
-      <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:ads="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-    <WebView
-        android:id="@+id/hisabWebView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        tts = TextToSpeech(this, this)
 
-    <com.google.android.gms.ads.AdView
-        android:id="@+id/adView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        ads:adSize="BANNER"
-        ads:adUnitId="ca-app-pub-3940256099942544/6300978111" />
+        webView = findViewById(R.id.webView) // agar aapka id alag ho to wahi rakhein
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.settings.mediaPlaybackRequiresUserGesture = false // keypad beep ke liye
 
-</LinearLayout>
+        // JavaScript se Android awaz ko jodne wala bridge
+        webView.addJavascriptInterface(WebAppInterface(), "AndroidTTS")
 
+        webView.loadUrl("file:///android_asset/HisabCalco.html")
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            tts.language = Locale("en", "IN") // Indian English / Hindi-friendly voice
+        }
+    }
+
+    inner class WebAppInterface {
+        @JavascriptInterface
+        fun speak(text: String) {
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+        }
+    }
+
+    override fun onDestroy() {
+        if (::tts.isInitialized) {
+            tts.stop()
+            tts.shutdown()
+        }
+        super.onDestroy()
+    }
+}
+/*3rd*/
+if (window.AndroidTTS) {
+    window.AndroidTTS.speak(text); // yahan wahi variable rakhein jisme total/text hai
+    return;
+}
