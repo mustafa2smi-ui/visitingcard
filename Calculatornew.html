@@ -3099,6 +3099,12 @@ function speakTotal() {
       const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
       const amt = Math.max(0, getCurrentTotalNumber());
 
+      // ₹20,000 Amount QR Limit Check
+      if (qrAutoAmount && amt > 20000) {
+        showToast("QR limit ₹20,000 tak hi hai");
+        return;
+      }
+
       const upiLink = qrAutoAmount
         ? `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`
         : `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&cu=INR`;
@@ -3138,6 +3144,7 @@ function speakTotal() {
         </div>
       `, true);
     }
+
 
     async function shareQrImage(upiLink, amt) {
       const img = document.getElementById("generatedQrImg");
