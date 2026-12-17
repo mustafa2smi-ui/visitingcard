@@ -2347,7 +2347,7 @@
     }
 
     // --- Audio Playback (Total Only) ---
-    
+    /*
 function speakTotal() {
   if (!("speechSynthesis" in window)) {
     showToast("Audio not supported");
@@ -2386,7 +2386,108 @@ function speakTotal() {
 
   window.speechSynthesis.speak(utter);
 }
+*/
 
+function numberToWords(num) {
+  const ones = [
+    "Zero", "One", "Two", "Three", "Four", "Five",
+    "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
+    "Twelve", "Thirteen", "Fourteen", "Fifteen",
+    "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+  ];
+
+  const tens = [
+    "", "", "Twenty", "Thirty", "Forty",
+    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
+  ];
+
+  function underThousand(n) {
+    let words = "";
+
+    if (n >= 100) {
+      words += ones[Math.floor(n / 100)] + " Hundred ";
+      n %= 100;
+    }
+
+    if (n >= 20) {
+      words += tens[Math.floor(n / 10)] + " ";
+      n %= 10;
+    }
+
+    if (n > 0) {
+      words += ones[n] + " ";
+    }
+
+    return words.trim();
+  }
+
+  if (num === 0) return "Zero";
+
+  let words = "";
+
+  const units = [
+    [10000000, "Crore"],
+    [100000, "Lakh"],
+    [1000, "Thousand"],
+    [1, ""]
+  ];
+
+  for (const [value, name] of units) {
+    if (num >= value) {
+      const part = Math.floor(num / value);
+      words += underThousand(part) + " ";
+
+      if (name) words += name + " ";
+
+      num %= value;
+    }
+  }
+
+  return words.trim();
+}
+
+function speakTotal() {
+  if (!("speechSynthesis" in window)) {
+    showToast("Audio not supported");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  let totalStr = resultDisplay.textContent.trim();
+  totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
+
+  const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+
+  if (!match) {
+    showToast("Invalid number");
+    return;
+  }
+
+  const negative = match[1] === "-";
+  const integerPart = parseInt(match[2], 10);
+  const decimalPart = match[3];
+
+  let speechText = numberToWords(integerPart);
+
+  if (negative) speechText = "Minus " + speechText;
+
+  if (decimalPart) {
+    const digitWords = [
+      "Zero", "One", "Two", "Three", "Four",
+      "Five", "Six", "Seven", "Eight", "Nine"
+    ];
+
+    speechText += " Point " +
+      decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
+  }
+
+  const utter = new SpeechSynthesisUtterance(speechText);
+  utter.lang = "en-IN";
+  utter.rate = 0.95;
+
+  window.speechSynthesis.speak(utter);
+}
 
     // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
     let activeUpiSlot = 1;
