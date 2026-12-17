@@ -476,20 +476,120 @@ webView.addJavascriptInterface(WebAppInterface(), "AndroidTTS")
     }
 ////*/////
 
-function speakKeyPress(val) {
-    if (!isKeySoundOn) return;
-    const wordMap = {
-        // ... aapka purana wordMap waise hi rehne dein ...
-    };
-    const spoken = wordMap[val] || val;
-    if (window.AndroidTTS) {
-        window.AndroidTTS.speak(spoken);
-        return;
+function numberToWords(num) {
+  const ones = [
+    "Zero", "One", "Two", "Three", "Four", "Five",
+    "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
+    "Twelve", "Thirteen", "Fourteen", "Fifteen",
+    "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+  ];
+
+  const tens = [
+    "", "", "Twenty", "Thirty", "Forty",
+    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
+  ];
+
+  function underThousand(n) {
+    let words = "";
+
+    if (n >= 100) {
+      words += ones[Math.floor(n / 100)] + " Hundred ";
+      n %= 100;
     }
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(spoken);
-    u.lang = "en-IN";
-    u.rate = 1.25;
-    window.speechSynthesis.speak(u);
+
+    if (n >= 20) {
+      words += tens[Math.floor(n / 10)] + " ";
+      n %= 10;
+    }
+
+    if (n > 0) {
+      words += ones[n] + " ";
+    }
+
+    return words.trim();
+  }
+
+  if (num === 0) return "Zero";
+
+  let words = "";
+
+  const units = [
+    [10000000, "Crore"],
+    [100000, "Lakh"],
+    [1000, "Thousand"],
+    [1, ""]
+  ];
+
+  for (const [value, name] of units) {
+    if (num >= value) {
+      const part = Math.floor(num / value);
+      words += underThousand(part) + " ";
+
+      if (name) words += name + " ";
+
+      num %= value;
+    }
+  }
+
+  return words.trim();
+}
+
+function speakTotal() {
+  let totalStr = resultDisplay.textContent.trim();
+  totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
+
+  const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+
+  if (!match) {
+    showToast("Invalid number");
+    return;
+  }
+
+  const negative = match[1] === "-";
+  const integerStr = match[2];
+  const integerPart = parseInt(integerStr, 10);
+  const decimalPart = match[3];
+
+  const digitWords = [
+    "Zero", "One", "Two", "Three", "Four",
+    "Five", "Six", "Seven", "Eight", "Nine"
+  ];
+
+  let speechText = "";
+
+  // Agar 100 Crore (10 digits) ya usse bada number ho -> purana digit-by-digit fallback
+  if (integerStr.length > 9 || integerPart >= 1000000000) {
+    speechText = integerStr
+      .split("")
+      .map(d => digitWords[Number(d)])
+      .join(" ");
+  } else {
+    speechText = numberToWords(integerPart);
+  }
+
+  if (negative) speechText = "Minus " + speechText;
+
+  if (decimalPart) {
+    speechText += " Point " +
+      decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
+  }
+
+  // Android WebView ke liye pehle AndroidTTS bridge
+  if (window.AndroidTTS) {
+    window.AndroidTTS.speak(speechText);
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) {
+    showToast("Audio not supported");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utter = new SpeechSynthesisUtterance(speechText);
+  utter.lang = "en-IN";
+  utter.rate = 0.95;
+
+  window.speechSynthesis.speak(utter);
 }
