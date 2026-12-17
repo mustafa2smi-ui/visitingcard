@@ -2387,7 +2387,7 @@ function speakTotal() {
   window.speechSynthesis.speak(utter);
 }
 */
-
+/*
 function numberToWords(num) {
   const ones = [
     "Zero", "One", "Two", "Three", "Four", "Five",
@@ -2483,6 +2483,140 @@ function speakTotal() {
   }
 
   const utter = new SpeechSynthesisUtterance(speechText);
+  utter.lang = "en-IN";
+  utter.rate = 0.95;
+
+  window.speechSynthesis.speak(utter);
+}
+*/
+    
+function numberToWords(num) {
+  const ones = [
+    "Zero", "One", "Two", "Three", "Four",
+    "Five", "Six", "Seven", "Eight", "Nine",
+    "Ten", "Eleven", "Twelve", "Thirteen",
+    "Fourteen", "Fifteen", "Sixteen",
+    "Seventeen", "Eighteen", "Nineteen"
+  ];
+
+  const tens = [
+    "", "", "Twenty", "Thirty", "Forty",
+    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
+  ];
+
+  function underThousand(n) {
+    let words = "";
+
+    if (n >= 100) {
+      words += ones[Math.floor(n / 100)] + " Hundred ";
+      n %= 100;
+    }
+
+    if (n >= 20) {
+      words += tens[Math.floor(n / 10)] + " ";
+      n %= 10;
+    }
+
+    if (n > 0) {
+      words += ones[n] + " ";
+    }
+
+    return words.trim();
+  }
+
+  if (num === 0n) return "Zero";
+
+  let words = "";
+
+  const units = [
+    [10000000n, "Crore"],
+    [100000n, "Lakh"],
+    [1000n, "Thousand"],
+    [1n, ""]
+  ];
+
+  for (const [value, name] of units) {
+    if (num >= value) {
+      const part = num / value;
+
+      words += underThousand(Number(part)) + " ";
+
+      if (name) words += name + " ";
+
+      num %= value;
+    }
+  }
+
+  return words.trim();
+}
+
+
+function speakTotal() {
+  if (!("speechSynthesis" in window)) {
+    showToast("Audio not supported");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  let totalStr = resultDisplay.textContent.trim();
+
+  totalStr = totalStr
+    .replace(/,/g, "")
+    .replace(/[₹$]/g, "")
+    .trim();
+
+  const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+
+  if (!match) {
+    showToast("Invalid number");
+    return;
+  }
+
+  const negative = match[1] === "-";
+  const integerStr = match[2];
+  const decimalPart = match[3];
+
+  const integerValue = BigInt(integerStr);
+
+  let speechText = "";
+
+  // Maximum supported number: 99,99,99,999
+  const maxCrore = 999999999n;
+
+  if (integerValue <= maxCrore) {
+    speechText = numberToWords(integerValue);
+  } else {
+    const digitWords = [
+      "Zero", "One", "Two", "Three", "Four",
+      "Five", "Six", "Seven", "Eight", "Nine"
+    ];
+
+    speechText = integerStr
+      .split("")
+      .map(digit => digitWords[Number(digit)])
+      .join(" ");
+  }
+
+  if (negative) {
+    speechText = "Minus " + speechText;
+  }
+
+  if (decimalPart) {
+    const digitWords = [
+      "Zero", "One", "Two", "Three", "Four",
+      "Five", "Six", "Seven", "Eight", "Nine"
+    ];
+
+    speechText += " Point " +
+      decimalPart
+        .split("")
+        .map(digit => digitWords[Number(digit)])
+        .join(" ");
+  }
+
+  const utter = new SpeechSynthesisUtterance(speechText);
+
   utter.lang = "en-IN";
   utter.rate = 0.95;
 
