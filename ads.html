@@ -474,3 +474,22 @@ webView.addJavascriptInterface(WebAppInterface(), "AndroidTTS")
         }
         super.onDestroy()
     }
+////*/////
+
+function speakKeyPress(val) {
+    if (!isKeySoundOn) return;
+    const wordMap = {
+        // ... aapka purana wordMap waise hi rehne dein ...
+    };
+    const spoken = wordMap[val] || val;
+    if (window.AndroidTTS) {
+        window.AndroidTTS.speak(spoken);
+        return;
+    }
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(spoken);
+    u.lang = "en-IN";
+    u.rate = 1.25;
+    window.speechSynthesis.speak(u);
+}
