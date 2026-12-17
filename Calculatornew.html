@@ -2504,6 +2504,21 @@ function numberToWords(num) {
     "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
   ];
 
+  const scales = [
+    "",
+    "Thousand",
+    "Million",
+    "Billion",
+    "Trillion",
+    "Quadrillion",
+    "Quintillion",
+    "Sextillion",
+    "Septillion",
+    "Octillion",
+    "Nonillion",
+    "Decillion"
+  ];
+
   function underThousand(n) {
     let words = "";
 
@@ -2527,27 +2542,29 @@ function numberToWords(num) {
   if (num === 0n) return "Zero";
 
   let words = "";
+  let groupIndex = 0;
 
-  const units = [
-    [10000000n, "Crore"],
-    [100000n, "Lakh"],
-    [1000n, "Thousand"],
-    [1n, ""]
-  ];
+  while (num > 0n) {
+    const group = Number(num % 1000n);
 
-  for (const [value, name] of units) {
-    if (num >= value) {
-      const part = num / value;
+    if (group > 0) {
+      if (groupIndex >= scales.length) {
+        return null;
+      }
 
-      words += underThousand(Number(part)) + " ";
+      const groupWords = underThousand(group);
+      const scale = scales[groupIndex];
 
-      if (name) words += name + " ";
-
-      num %= value;
+      words = groupWords +
+        (scale ? " " + scale : "") +
+        (words ? " " + words : "");
     }
+
+    num /= 1000n;
+    groupIndex++;
   }
 
-  return words.trim();
+  return words;
 }
 
 
@@ -2579,23 +2596,11 @@ function speakTotal() {
 
   const integerValue = BigInt(integerStr);
 
-  let speechText = "";
+  let speechText = numberToWords(integerValue);
 
-  // Maximum supported number: 99,99,99,999
-  const maxCrore = 999999999n;
-
-  if (integerValue <= maxCrore) {
-    speechText = numberToWords(integerValue);
-  } else {
-    const digitWords = [
-      "Zero", "One", "Two", "Three", "Four",
-      "Five", "Six", "Seven", "Eight", "Nine"
-    ];
-
-    speechText = integerStr
-      .split("")
-      .map(digit => digitWords[Number(digit)])
-      .join(" ");
+  if (speechText === null) {
+    showToast("Number is too large");
+    return;
   }
 
   if (negative) {
@@ -2611,17 +2616,18 @@ function speakTotal() {
     speechText += " Point " +
       decimalPart
         .split("")
-        .map(digit => digitWords[Number(digit)])
+        .map(d => digitWords[Number(d)])
         .join(" ");
   }
 
   const utter = new SpeechSynthesisUtterance(speechText);
 
-  utter.lang = "en-IN";
+  utter.lang = "en-US";
   utter.rate = 0.95;
 
   window.speechSynthesis.speak(utter);
 }
+
 
     // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
     let activeUpiSlot = 1;
