@@ -445,3 +445,32 @@ if (window.AndroidTTS) {
     window.AndroidTTS.speak(text); // yahan wahi variable rakhein jisme total/text hai
     return;
 }
+/*1st*/
+class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
+    private lateinit var tts: TextToSpeech
+
+/*2nd*/
+tts = TextToSpeech(this, this)
+webView.addJavascriptInterface(WebAppInterface(), "AndroidTTS")
+
+/*3rd*/
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            tts.language = Locale("en", "IN")
+        }
+    }
+
+    inner class WebAppInterface {
+        @JavascriptInterface
+        fun speak(text: String) {
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+        }
+    }
+
+    override fun onDestroy() {
+        if (::tts.isInitialized) {
+            tts.stop()
+            tts.shutdown()
+        }
+        super.onDestroy()
+    }
