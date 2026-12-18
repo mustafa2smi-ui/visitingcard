@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>HisabCalco — Offline Smart Calculator, Dual UPI QR &amp; Currency App</title>
-  <meta name="description" content="HisabCalco is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, 4-country currency converter, EMI, SIP, Note Counter, Torch, and 1-999 Balloon Game." />
+  <meta name="description" content="HisabCalco is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, Currency Converter, EMI, SIP, Note Counter, and 1-999 Balloon Game." />
   <meta name="keywords" content="HisabCalco, Offline Calculator India, Dual UPI QR Calculator, Shop Billing Calculator, Currency Converter, EMI SIP Calculator, Note Counter" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#16a34a" />
@@ -12,7 +12,7 @@
 
   <!-- Open Graph / Social Sharing Tags -->
   <meta property="og:title" content="HisabCalco — Offline Smart Calculator & Dual UPI QR App" />
-  <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and full-screen 1-999 balloon learning game." />
+  <meta property="og:description" content="Fast offline calculator with Dark Mode, analog clock watermark, Currency Converter, instant Dual UPI QR, and full-screen 1-999 balloon learning game." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
 
@@ -25,7 +25,7 @@
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Android",
     "url": "https://hisabcalco.netlify.app/",
-    "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and full-screen 1-999 stress-free balloon learning game.",
+    "description": "All-in-one offline calculator with Dark Mode, percentage solver, currency conversion, UPI payment QR generator, and full-screen 1-999 balloon learning game.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -51,7 +51,6 @@
       --btn-green: #16a34a;
       --btn-green-active: #15803d;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --radius-btn: 16px;
     }
 
     body.dark-mode {
@@ -291,7 +290,6 @@
       max-height: 56px;
       line-height: 1.25;
       margin-bottom: 2px;
-      transition: font-size 0.12s ease;
       cursor: text;
       outline: none;
     }
@@ -320,50 +318,68 @@
       line-height: 1.08;
     }
 
-    /* Live 4-Country Currency Bar */
-    .currency-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
-      width: 100%;
-      margin-bottom: 5px;
-      cursor: pointer;
+    /* Itemized List Mode Display */
+    .expr-line.list-active {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14.5px !important;
+      max-height: 102px;
+      padding-top: 14px;
+      text-align: left;
+      cursor: default;
     }
 
-    .currency-strip.hidden {
-      display: none !important;
-    }
-
-    .curr-pill {
-      min-width: 0;
-      background: var(--bg-card);
+    .expr-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-soft);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 3px 4px;
-      text-align: center;
-      overflow: hidden;
+      border-radius: 9px;
+      padding: 4px 9px;
     }
 
-    .curr-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      display: block;
-      white-space: nowrap;
-    }
-
-    .curr-val {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--text-primary);
-      display: block;
-      white-space: nowrap;
+    .expr-list-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
       overflow-x: auto;
+      white-space: nowrap;
       scrollbar-width: none;
     }
 
-    .curr-val::-webkit-scrollbar {
+    .expr-list-left::-webkit-scrollbar {
       display: none;
+    }
+
+    .expr-list-idx {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .expr-list-idx {
+      background: #1e3a8a;
+      color: #bfdbfe;
+    }
+
+    .expr-list-val {
+      font-weight: 800;
+      color: #16a34a;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .expr-list-row.new-line-ready {
+      border: 1px dashed #2563eb;
+      opacity: 0.78;
     }
 
     /* Scientific Bar */
@@ -389,6 +405,83 @@
       cursor: pointer;
     }
 
+    /* Custom GST & Discount Entry Bar (Keypad Driven) */
+    .gst-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .gst-strip.hidden {
+      display: none !important;
+    }
+
+    .gst-entry-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px 5px 3px 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gst-entry-group.active-target {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .gst-entry-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .gst-entry-display {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding: 2px 0;
+      cursor: pointer;
+    }
+
+    .gst-apply-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gst-apply-btn.tax {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .gst-apply-btn.disc {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    body.dark-mode .gst-apply-btn.tax {
+      background: #052e16;
+      color: #bbf7d0;
+    }
+
+    body.dark-mode .gst-apply-btn.disc {
+      background: #450a0a;
+      color: #fecaca;
+    }
+
     /* 7 Light Pastel Action Buttons */
     .extra-slots-row {
       display: grid;
@@ -410,7 +503,6 @@
       justify-content: center;
       gap: 2px;
       line-height: 1;
-      transition: transform 0.1s ease;
     }
 
     .slot-btn:active {
@@ -433,7 +525,6 @@
     body.dark-mode .pastel-green  { background: #052e16; color: #bbf7d0; border-color: #14532d; }
     body.dark-mode .pastel-slate  { background: #1e293b; color: #e2e8f0; border-color: #334155; }
 
-    /* Sound Slot States */
     .slot-btn.sound-on {
       background: #dcfce7 !important;
       color: #166534 !important;
@@ -456,6 +547,12 @@
       background: #450a0a !important;
       color: #fecaca !important;
       border-color: #7f1d1d !important;
+    }
+
+    .slot-btn.list-on {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border-color: #1d4ed8 !important;
     }
 
     /* Main Keypad */
@@ -482,15 +579,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: none !important; /* 0.08s delay khatam */
+      transition: none !important;
     }
 
     .key-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
       background: var(--btn-num-active);
+      opacity: 0.88;
     }
+
     .key-op {
       background: var(--btn-op);
       color: var(--btn-op-text);
@@ -515,6 +612,23 @@
       background: var(--btn-green-active);
     }
 
+    /* Scientific Mode Responsive Adjustment */
+    .app-container:has(.sci-panel.active) .display-box {
+      flex: 0.48 1 78px !important;
+      min-height: 76px !important;
+      max-height: 115px;
+      padding: 7px 14px !important;
+    }
+
+    .app-container:has(.sci-panel.active) .slot-btn {
+      height: 34px;
+    }
+
+    .app-container:has(.sci-panel.active) .key-btn {
+      min-height: 42px;
+      font-size: 21px;
+    }
+
     /* Dropdown Menu */
     .dropdown-menu {
       position: absolute;
@@ -524,7 +638,7 @@
       border-radius: 16px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
       padding: 6px;
-      width: 230px;
+      width: 235px;
       max-height: 78dvh;
       overflow-y: auto;
       display: none;
@@ -535,7 +649,8 @@
     .dropdown-menu.open {
       display: block;
     }
-        .menu-item {
+
+    .menu-item {
       width: 100%;
       padding: 11px 12px;
       margin-bottom: 3px;
@@ -548,13 +663,82 @@
       border-radius: 10px;
       cursor: pointer;
     }
-        .menu-item:hover {
+
+    .menu-item:hover {
       background: var(--bg-soft);
     }
+
     .menu-divider {
       height: 1px;
       background: var(--border-color);
       margin: 7px 6px;
+    }
+
+    /* Expandable Quick Drawer */
+    .quick-drawer {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .quick-drawer.open {
+      display: grid;
+    }
+
+    .quick-pill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Currency Converter Modal Grid */
+    .cc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cc-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: left;
+    }
+
+    .cc-card-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .cc-card-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow-x: auto;
     }
 
     /* Full-Screen Game Screen */
@@ -897,7 +1081,8 @@
       margin-bottom: 4px;
     }
 
-    .form-group input {
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 10px 12px;
       background: var(--bg-soft);
@@ -1017,340 +1202,6 @@
       text-align: center;
       max-width: 90%;
     }
-
-    /* Expandable Quick Drawer */
-    .quick-drawer {
-      display: none;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 8px;
-      margin-bottom: 8px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
-      animation: slideDownFade 0.16s ease;
-    }
-
-    .quick-drawer.open {
-      display: grid;
-    }
-
-    @keyframes slideDownFade {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .quick-pill-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-soft);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .quick-pill-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Itemized List Mode Display */
-    .expr-line.list-active {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 14.5px !important;
-      max-height: 102px;
-      padding-top: 14px;
-      text-align: left;
-      cursor: default;
-    }
-
-    .expr-list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border-color);
-      border-radius: 9px;
-      padding: 4px 9px;
-    }
-
-    .expr-list-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-    }
-
-    .expr-list-left::-webkit-scrollbar {
-      display: none;
-    }
-
-    .expr-list-idx {
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-size: 11px;
-      font-weight: 900;
-      padding: 1px 6px;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-
-    body.dark-mode .expr-list-idx {
-      background: #1e3a8a;
-      color: #bfdbfe;
-    }
-
-    .expr-list-val {
-      font-weight: 800;
-      color: #16a34a;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .slot-btn.list-on {
-      background: #2563eb !important;
-      color: #ffffff !important;
-      border-color: #1d4ed8 !important;
-    }
-
-    .expr-list-row.new-line-ready {
-      border: 1px dashed #2563eb;
-      opacity: 0.78;
-    }
-
-    /* Quick GST & Discount Pills Bar */
-    .gst-strip {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
-      margin-bottom: 5px;
-    }
-
-    .gst-strip.hidden {
-      display: none !important;
-    }
-
-    .gst-pill {
-      height: 25px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.08s ease;
-    }
-
-    .gst-pill:active {
-      transform: scale(0.94);
-    }
-
-    .gst-pill.tax {
-      color: #15803d;
-      border-color: #bbf7d0;
-      background: #f0fdf4;
-    }
-
-    .gst-pill.disc {
-      color: #b91c1c;
-      border-color: #fecaca;
-      background: #fef2f2;
-    }
-
-    body.dark-mode .gst-pill.tax {
-      background: #052e16;
-      color: #bbf7d0;
-      border-color: #14532d;
-    }
-
-    body.dark-mode .gst-pill.disc {
-      background: #450a0a;
-      color: #fecaca;
-      border-color: #7f1d1d;
-    }
-
-    /* Scientific Mode Responsive Adjustment */
-    .app-container:has(.sci-panel.active) .display-box {
-      flex: 0.48 1 78px !important;
-      min-height: 76px !important;
-      max-height: 115px;
-      padding: 7px 14px !important;
-    }
-
-    .app-container:has(.sci-panel.active) .slot-btn {
-      height: 34px;
-    }
-
-    .app-container:has(.sci-panel.active) .key-btn {
-      min-height: 42px;
-      font-size: 21px;
-    }
-        /* Custom GST & Discount Entry Bar */
-    .gst-strip {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .gst-entry-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 3px 5px 3px 7px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .gst-entry-label {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .gst-entry-input {
-      width: 100%;
-      min-width: 0;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 800;
-      text-align: center;
-      outline: none;
-      padding: 2px 0;
-    }
-
-    .gst-apply-btn {
-      border: none;
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .gst-apply-btn.tax {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .gst-apply-btn.disc {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    body.dark-mode .gst-apply-btn.tax {
-      background: #052e16;
-      color: #bbf7d0;
-    }
-
-    body.dark-mode .gst-apply-btn.disc {
-      background: #450a0a;
-      color: #fecaca;
-    }
-
-    /* Currency Converter Modal Grid */
-    .cc-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .cc-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 9px 10px;
-      text-align: left;
-    }
-
-    .cc-card-name {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 2px;
-    }
-
-    .cc-card-val {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow-x: auto;
-    }
-        /* Custom GST & Discount Entry Bar (Keypad Driven) */
-    .gst-strip {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .gst-entry-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-color);
-      border-radius: 10px;
-      padding: 3px 5px 3px 8px;
-      box-shadow: var(--shadow-sm);
-    }
-    .gst-entry-group.active-target {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-    }
-    .gst-entry-label {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-    .gst-entry-display {
-      flex: 1;
-      min-width: 0;
-      text-align: center;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text-primary);
-      padding: 2px 0;
-      cursor: pointer;
-    }
-    .gst-apply-btn {
-      border: none;
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .gst-apply-btn.tax { background: #dcfce7; color: #166534; }
-    .gst-apply-btn.disc { background: #fee2e2; color: #b91c1c; }
-    body.dark-mode .gst-apply-btn.tax { background: #052e16; color: #bbf7d0; }
-    body.dark-mode .gst-apply-btn.disc { background: #450a0a; color: #fecaca; }
   </style>
 </head>
 <body>
@@ -1375,7 +1226,6 @@
           </svg>
         </button>
 
-        <!-- Single Expandable Quick-Controls Button -->
         <button class="icon-btn" id="quickToolsBtn" onclick="toggleQuickDrawer(event)" title="Quick Controls">🎛️</button>
       </div>
 
@@ -1387,7 +1237,7 @@
       <div class="avatar-wrap" id="avatarContainer" onclick="openProfileModal()" title="Profile Photo / Logo"></div>
     </div>
 
-        <!-- Expandable Quick Controls Bar (Game, Dark Mode, History) -->
+    <!-- Expandable Quick Controls Bar -->
     <div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
       <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); openFullScreenGame('balloon')">
         <span>🎈</span><small>Game</small>
@@ -1417,12 +1267,12 @@
       <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
       <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
       <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
-        <strong>HisabCalco Android v1.1</strong><br/>
+        <strong>HisabCalco Android v1.5</strong><br/>
         100% Offline • Safe &amp; Local Storage
       </div>
     </div>
 
-    <!-- Large Display Screen with Analog Wall Clock Watermark & Tap-to-Focus Cursor -->
+    <!-- Display Screen with Analog Wall Clock Watermark -->
     <div class="display-box">
       <div class="clock-watermark" id="clockWatermark">
         <svg width="112" height="112" viewBox="0 0 120 120">
@@ -1455,21 +1305,21 @@
       <button class="sci-btn" onclick="appendValue('e')">e</button>
     </div>
 
-        <!-- Custom GST & Discount Entry Bar (Uses Calculator Keypad) -->
+    <!-- Custom GST & Discount Entry Bar (Keypad Driven) -->
     <div class="gst-strip" id="gstStrip">
-      <div class="gst-entry-group" id="gstBoxGroup" onclick="selectGstDiscTarget('gst')">
+      <div class="gst-entry-group" id="gstBoxGroup" onclick="event.stopPropagation(); selectGstDiscTarget('gst')">
         <span class="gst-entry-label">GST%</span>
         <div class="gst-entry-display" id="customGstDisplay">5</div>
         <button type="button" class="gst-apply-btn tax" onclick="event.stopPropagation(); applyCustomGstDisc('+', 'gst')" title="Add GST">+^</button>
       </div>
-      <div class="gst-entry-group" id="discBoxGroup" onclick="selectGstDiscTarget('disc')">
+      <div class="gst-entry-group" id="discBoxGroup" onclick="event.stopPropagation(); selectGstDiscTarget('disc')">
         <span class="gst-entry-label">Disc%</span>
         <div class="gst-entry-display" id="customDiscDisplay">5</div>
         <button type="button" class="gst-apply-btn disc" onclick="event.stopPropagation(); applyCustomGstDisc('-', 'disc')" title="Apply Discount">−^</button>
       </div>
     </div>
 
-    <!-- 7 Light Pastel Action Buttons (Swapped: Keypad Sound is now here!) -->
+    <!-- 7 Light Pastel Action Buttons -->
     <div class="extra-slots-row">
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
       <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
@@ -1508,7 +1358,7 @@
       <button class="key-btn key-equal" onclick="calculateFinal()">=</button>
     </div>
 
-    <!-- FULL-SCREEN GAME VIEW -->
+    <!-- Full-Screen Game View -->
     <div class="game-fullscreen" id="gameFullScreenView">
       <div class="game-top-bar">
         <button class="back-calc-btn" onclick="closeFullScreenGame()">← Calculator</button>
@@ -1541,6 +1391,9 @@
   <script>
     document.addEventListener("contextmenu", (e) => e.preventDefault());
 
+    // Play Store Free Version: All features unlocked offline
+    window.isFeatureBlocked = function () { return false; };
+
     // --- XSS & Input Sanitization Helpers ---
     function escapeHTML(str) {
       if (str === null || str === undefined) return "";
@@ -1565,12 +1418,9 @@
     let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
     let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
 
-    let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
-      USD: 0.0118,
-      CNY: 0.0855,
-      AED: 0.0434,
-      RUB: 1.15
-    }));
+    let activeInputTarget = "main"; // "main" | "gst" | "disc"
+    let customGstVal = localStorage.getItem("smart_calc_gst_val") || "5";
+    let customDiscVal = localStorage.getItem("smart_calc_disc_val") || "5";
 
     const exprDisplay = document.getElementById("exprDisplay");
     const resultDisplay = document.getElementById("resultDisplay");
@@ -1591,7 +1441,7 @@
       threeDotMenu.classList.remove("open");
       const shareData = {
         title: "HisabCalco — Smart Offline Calculator & Dual UPI QR",
-        text: "Try HisabCalco — Fast offline calculator with Itemized List Mode, GST/Discount pills, Dual UPI QR, Note Counter & 1-999 Balloon Game!",
+        text: "Try HisabCalco — Fast offline calculator with Itemized List Mode, GST/Discount entry, Dual UPI QR, Currency Converter, Note Counter & 1-999 Balloon Game!",
         url: "https://hisabcalco.netlify.app"
       };
       if (navigator.share) {
@@ -1601,21 +1451,31 @@
           showToast("App link copied! Ready to share.");
         });
       } else {
-        showToast("Copy the browser URL to share");
+        showToast("Copy the browser URL to share.");
       }
     }
 
-    // --- Quick Drawer & Dark Mode Toggle ---
+    // --- Quick Drawer & Global Tap-Outside Handler ---
     function toggleQuickDrawer(e) {
       if (e) e.stopPropagation();
       threeDotMenu.classList.remove("open");
       document.getElementById("quickDrawer").classList.toggle("open");
     }
 
-    document.addEventListener("click", () => {
+    document.addEventListener("click", (e) => {
       threeDotMenu.classList.remove("open");
       const qd = document.getElementById("quickDrawer");
       if (qd) qd.classList.remove("open");
+
+      // Exit GST / Discount keypad mode when tapping anywhere outside the GST/Disc bar or keypad
+      if (activeInputTarget !== "main") {
+        const inGstStrip = e.target.closest("#gstStrip");
+        const inKeypad = e.target.closest(".keypad");
+        if (!inGstStrip && !inKeypad) {
+          activeInputTarget = "main";
+          renderGstDiscBoxes();
+        }
+      }
     });
 
     function updateKeySoundBtnUI() {
@@ -1696,7 +1556,6 @@
         updateExprCount();
         renderExpressionView(expression);
         resultDisplay.textContent = lastRes;
-        updateCurrencyStrip(parseFloat(lastRes) || 0);
       }
     }
 
@@ -1753,7 +1612,7 @@
       localStorage.removeItem("smart_calc_photo");
       loadProfile();
       closeModal();
-      showToast("Photo removed! Letter logo active.");
+      showToast("Photo removed. Letter logo is active.");
     }
 
     function saveProfile() {
@@ -1827,15 +1686,6 @@
       const el = document.getElementById("clockWatermark");
       el.classList.toggle("hidden");
       localStorage.setItem("smart_calc_clock_hide", el.classList.contains("hidden") ? "1" : "0");
-    }
-function toggleCurrencyStrip() {
-      threeDotMenu.classList.remove("open");
-      const el = document.getElementById("currencyStrip");
-      if (!el) return;
-      el.classList.toggle("hidden");
-      const isHidden = el.classList.contains("hidden");
-      localStorage.setItem("smart_calc_curr_hide", isHidden ? "1" : "0");
-      showToast(isHidden ? "Currency Strip Hidden" : "Currency Strip Shown");
     }
 
     // --- Menu & Modal Helpers ---
@@ -1916,7 +1766,11 @@ function toggleCurrencyStrip() {
     }
 
     function appendValue(val) {
-          if (activeInputTarget !== "main") { handleGstDiscKey(val); return; }
+      if (activeInputTarget !== "main") {
+        handleGstDiscKey(val);
+        return;
+      }
+
       const operators = ["+", "-", "×", "÷", "^"];
 
       if (justEvaluated) {
@@ -1935,23 +1789,17 @@ function toggleCurrencyStrip() {
       const prevChar = leftText.slice(-1);
       const nextChar = rightText.slice(0, 1);
 
-      // 1. Block invalid leading operators
       if ((operators.includes(val) || val === "%") && leftText === "" && val !== "-") return;
       if (val === "%" && (prevChar === "%" || prevChar === "." || prevChar === "(" || operators.includes(prevChar))) return;
 
-      // Current number segment before cursor
       const parts = leftText.split(/[+\-×÷^%(]/);
       const currentNum = parts[parts.length - 1];
 
-      // 2. Leading Zero Validation
       if (val === "0" || val === "00") {
         if (currentNum === "0") return;
-        if (currentNum === "" && val === "00") {
-          val = "0";
-        }
+        if (currentNum === "" && val === "00") val = "0";
       }
 
-      // 3. Replace standalone '0' with 1-9
       if (/^[1-9]$/.test(val) && currentNum === "0") {
         speakKeyPress(val);
         pushUndo();
@@ -1960,7 +1808,6 @@ function toggleCurrencyStrip() {
         return;
       }
 
-      // 4. Double Decimal Validation
       if (val === ".") {
         const rightNumPart = rightText.split(/[+\-×÷^%)]/)[0];
         if (currentNum.includes(".") || rightNumPart.includes(".")) return;
@@ -1970,14 +1817,12 @@ function toggleCurrencyStrip() {
       speakKeyPress(val);
       pushUndo();
 
-      // 5. Clean trailing dot before operator
       if (operators.includes(val) && prevChar === ".") {
         expression = leftText.slice(0, -1) + rightText;
         cursorPos--;
       }
 
       const updatedPrev = expression.slice(0, cursorPos).slice(-1);
-      // Replace adjacent operator if typing consecutive operators
       if (operators.includes(val) && operators.includes(updatedPrev)) {
         if (cursorPos === 1 && updatedPrev === "-") return;
         expression = expression.slice(0, cursorPos - 1) + val + expression.slice(cursorPos);
@@ -2007,19 +1852,32 @@ function toggleCurrencyStrip() {
     }
 
     function clearAll() {
+      if (activeInputTarget !== "main") {
+        if (activeInputTarget === "gst") {
+          customGstVal = "";
+          localStorage.setItem("smart_calc_gst_val", "0");
+        } else {
+          customDiscVal = "";
+          localStorage.setItem("smart_calc_disc_val", "0");
+        }
+        renderGstDiscBoxes();
+        return;
+      }
       if (expression !== "") pushUndo();
       expression = "";
       cursorPos = 0;
       justEvaluated = false;
       exprDisplay.innerHTML = "";
       resultDisplay.textContent = "0";
-      updateCurrencyStrip(0);
       updateExprCount();
       saveLastSession();
     }
 
     function backspace() {
-     if (activeInputTarget !== "main") { handleGstDiscKey("BACK"); return; }
+      if (activeInputTarget !== "main") {
+        handleGstDiscKey("BACK");
+        return;
+      }
       if (!expression || cursorPos <= 0) return;
       justEvaluated = false;
       pushUndo();
@@ -2028,14 +1886,15 @@ function toggleCurrencyStrip() {
       updateDisplay();
     }
 
+    // Format to maximum 2 decimal places for clean display
     function formatCalculatorNumber(num) {
       if (isNaN(num)) return "Error";
       if (!isFinite(num)) return "Cannot divide by 0";
       if (Object.is(num, -0) || num === 0) return "0";
-      if (Math.abs(num) >= 1e15 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
-        return num.toExponential(6).replace(/\.?0+e/, "e");
+      if (Math.abs(num) >= 1e15 || (Math.abs(num) > 0 && Math.abs(num) < 1e-6)) {
+        return num.toExponential(2).replace(/\.?0+e/, "e");
       }
-      return Number(num.toFixed(10)).toString();
+      return Number(num.toFixed(2)).toString();
     }
 
     let isListMode = localStorage.getItem("smart_calc_list_mode") === "1";
@@ -2123,9 +1982,7 @@ function toggleCurrencyStrip() {
           .replace(/log\(/g, "Math.log10(")
           .replace(/\^/g, "**");
 
-        if (/[+\-*/^(]$/.test(formatted)) {
-          return "";
-        }
+        if (/[+\-*/^(]$/.test(formatted)) return "";
 
         const openCount = (formatted.match(/\(/g) || []).length;
         const closeCount = (formatted.match(/\)/g) || []).length;
@@ -2134,14 +1991,10 @@ function toggleCurrencyStrip() {
         }
 
         const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10|PI)/g, "");
-        if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) {
-          return "Error";
-        }
+        if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) return "Error";
 
         const val = Function('"use strict";return (' + formatted + ')')();
-        if (typeof val === "number") {
-          return formatCalculatorNumber(val);
-        }
+        if (typeof val === "number") return formatCalculatorNumber(val);
         return "";
       } catch {
         return "";
@@ -2247,13 +2100,10 @@ function toggleCurrencyStrip() {
 
     function adjustExpressionZoomAndScroll() {
       const len = expression.length;
-      if (len > 65) {
-        exprDisplay.style.fontSize = "13.5px";
-      } else if (len > 32) {
-        exprDisplay.style.fontSize = "16.5px";
-      } else {
-        exprDisplay.style.fontSize = "19px";
-      }
+      if (len > 65) exprDisplay.style.fontSize = "13.5px";
+      else if (len > 32) exprDisplay.style.fontSize = "16.5px";
+      else exprDisplay.style.fontSize = "19px";
+
       if (cursorPos >= expression.length - 1) {
         exprDisplay.scrollTop = exprDisplay.scrollHeight;
       }
@@ -2264,168 +2114,6 @@ function toggleCurrencyStrip() {
       const num = parseFloat(txt);
       return isNaN(num) ? 0 : num;
     }
-
-     // Strip hata di gayi hai — isliye empty helper rakha hai taaki kahin error na aaye
- function updateCurrencyStrip() {}
-
-     const CURRENCY_META = {
-   INR: { name: "India", flag: "🇮🇳", symbol: "₹" },
-   USD: { name: "America", flag: "🇺🇸", symbol: "$" },
-   AED: { name: "Dubai", flag: "🇦🇪", symbol: "AED " },
-   SAR: { name: "Saudi Arabia", flag: "🇸🇦", symbol: "SAR " },
-   CNY: { name: "China", flag: "🇨🇳", symbol: "¥" },
-   RUB: { name: "Russia", flag: "🇷🇺", symbol: "₽" },
-   AUD: { name: "Australia", flag: "🇦🇺", symbol: "A$" }
- };
-
- const DEFAULT_FX_RATES = {
-   INR: 1,
-   USD: 0.0118,
-   AED: 0.0434,
-   SAR: 0.0443,
-   CNY: 0.0855,
-   RUB: 1.15,
-   AUD: 0.0182
- };
-
- fxRates = Object.assign(
-   {},
-   DEFAULT_FX_RATES,
-   JSON.parse(localStorage.getItem("smart_calc_fx") || "{}")
- );
- fxRates.INR = 1;
-
- function openCurrencyConverterModal() {
-   threeDotMenu.classList.remove("open");
-   const currentBase = localStorage.getItem("smart_calc_cc_base") || "INR";
-   const optionsHtml = Object.keys(CURRENCY_META).map(code => {
-     const m = CURRENCY_META[code];
-     return `<option value="${code}" ${code === currentBase ? "selected" : ""}>${m.flag} ${m.name} (${code})</option>`;
-   }).join("");
-
-   openModal("💱 Currency Convert", `
-     <div class="form-group">
-       <label>Country</label>
-       <select id="ccBaseSelect" onchange="renderCurrencyConversions()" style="width:100%; padding:10px 12px; background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); border-radius:11px; font-size:15px; font-weight:700;">
-         ${optionsHtml}
-       </select>
-     </div>
-     <div class="form-group">
-       <label>Enter Amount</label>
-       <input type="number" id="ccAmountInput" inputmode="decimal" min="0" value="100" oninput="renderCurrencyConversions()" />
-     </div>
-     <div class="cc-grid" id="ccResultsGrid"></div>
-     <div class="btn-row" style="margin-top:12px;">
-       <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color);" onclick="useCalcTotalInConverter()">Use Calc Total</button>
-       <button class="action-btn" style="background:#2563eb;" onclick="openCurrencyRatesModal()">✏️ Edit Rates</button>
-     </div>
-   `);
-
-   renderCurrencyConversions();
- }
-
- function useCalcTotalInConverter() {
-   const total = Math.abs(getCurrentTotalNumber());
-   if (total > 0) {
-     const inp = document.getElementById("ccAmountInput");
-     if (inp) {
-       inp.value = total;
-       renderCurrencyConversions();
-     }
-   } else {
-     showToast("No total in calculator yet");
-   }
- }
-
- function renderCurrencyConversions() {
-   const baseSel = document.getElementById("ccBaseSelect");
-   const amtInp = document.getElementById("ccAmountInput");
-   const grid = document.getElementById("ccResultsGrid");
-   if (!baseSel || !amtInp || !grid) return;
-
-   const baseCode = baseSel.value;
-   localStorage.setItem("smart_calc_cc_base", baseCode);
-
-   let amount = parseFloat(amtInp.value);
-   if (isNaN(amount) || amount < 0) amount = 0;
-
-   const inInr = amount / (fxRates[baseCode] || 1);
-
-   const cardsHtml = Object.keys(CURRENCY_META)
-     .filter(code => code !== baseCode)
-     .map(code => {
-       const m = CURRENCY_META[code];
-       const converted = inInr * (fxRates[code] || 1);
-       return `
-         <div class="cc-card">
-           <div class="cc-card-name">${m.flag} ${m.name}</div>
-           <div class="cc-card-val">${m.symbol}${converted.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-         </div>
-       `;
-     }).join("");
-
-   grid.innerHTML = cardsHtml;
- }
-
-     function openCurrencyRatesModal() {
-      threeDotMenu.classList.remove("open");
-      openModal("✏️ Edit Currency Rates (1 INR =)", `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:12px; color:var(--text-secondary); font-weight:700;">1 INR ke barabar rate set karein</span>
-          <button type="button" onclick="showDefaultRatesInfo()" style="width:28px; height:28px; border-radius:50%; border:1px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-weight:900; font-size:14px; cursor:pointer;" title="System Default Rates">?</button>
-        </div>
-        <div class="form-group"><label>🇺🇸 America (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
-        <div class="form-group"><label>🇦🇪 Dubai (AED)</label><input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" /></div>
-        <div class="form-group"><label>🇸🇦 Saudi Arabia (SAR)</label><input type="number" step="0.0001" id="inpSar" value="${fxRates.SAR}" /></div>
-        <div class="form-group"><label>🇨🇳 China (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
-        <div class="form-group"><label>🇷🇺 Russia (RUB)</label><input type="number" step="0.0001" id="inpRub" value="${fxRates.RUB}" /></div>
-        <div class="form-group"><label>🇦🇺 Australia (AUD)</label><input type="number" step="0.0001" id="inpAud" value="${fxRates.AUD}" /></div>
-        <div class="btn-row">
-          <button class="action-btn" onclick="saveFxRates()">Save Rates</button>
-          <button class="action-btn" style="background:#f59e0b;" onclick="resetFxRatesToDefault()">Reset Default</button>
-        </div>
-        <button class="action-btn" style="background:#475569; margin-top:8px;" onclick="openCurrencyConverterModal()">← Back to Converter</button>
-      `);
-    }
-
-    function showDefaultRatesInfo() {
-      openModal("❓ System Default Currency Rates", `
-        <div class="info-note">
-          <strong>Default Offline Rates (1 INR Base):</strong><br/>
-          Neeche diye gaye rates app mein by-default set kiye gaye hain:
-        </div>
-        <div class="result-card" style="font-size:13.5px; line-height:1.8;">
-          🇮🇳 India (INR): <strong>1.0000 (Base)</strong><br/>
-          🇺🇸 America (USD): <strong>${DEFAULT_FX_RATES.USD}</strong><br/>
-          🇦🇪 Dubai (AED): <strong>${DEFAULT_FX_RATES.AED}</strong><br/>
-          🇸🇦 Saudi Arabia (SAR): <strong>${DEFAULT_FX_RATES.SAR}</strong><br/>
-          🇨🇳 China (CNY): <strong>${DEFAULT_FX_RATES.CNY}</strong><br/>
-          🇷🇺 Russia (RUB): <strong>${DEFAULT_FX_RATES.RUB}</strong><br/>
-          🇦🇺 Australia (AUD): <strong>${DEFAULT_FX_RATES.AUD}</strong>
-        </div>
-        <button class="action-btn" style="margin-top:10px;" onclick="openCurrencyRatesModal()">← Back</button>
-      `);
-    }
-
-    function resetFxRatesToDefault() {
-      fxRates = Object.assign({}, DEFAULT_FX_RATES);
-      localStorage.setItem("smart_calc_fx", JSON.stringify(fxRates));
-      showToast("System default rates restored!");
-      openCurrencyRatesModal();
-    }
-
-
- function saveFxRates() {
-   const map = { USD: "inpUsd", AED: "inpAed", SAR: "inpSar", CNY: "inpCny", RUB: "inpRub", AUD: "inpAud" };
-   Object.keys(map).forEach(code => {
-     const val = parseFloat(document.getElementById(map[code]).value);
-     if (val > 0) fxRates[code] = val;
-   });
-   fxRates.INR = 1;
-   localStorage.setItem("smart_calc_fx", JSON.stringify(fxRates));
-   showToast("Currency rates saved!");
-   openCurrencyConverterModal();
- }
 
     const exprCountBadge = document.getElementById("exprCountBadge");
     let _lastBadgeState = "";
@@ -2461,22 +2149,24 @@ function toggleCurrencyStrip() {
 
       if (!expression) {
         resultDisplay.textContent = "0";
-        updateCurrencyStrip(0);
         debouncedSaveSession();
         return;
       }
       const live = evaluateExpression(expression);
       if (live === "Cannot divide by 0" || live === "Error") {
         resultDisplay.textContent = live;
-        updateCurrencyStrip(0);
       } else if (live !== "") {
         resultDisplay.textContent = live;
-        updateCurrencyStrip(parseFloat(live));
       }
       debouncedSaveSession();
     }
 
     function calculateFinal() {
+      if (activeInputTarget !== "main") {
+        activeInputTarget = "main";
+        renderGstDiscBoxes();
+        return;
+      }
       if (!expression) return;
       const res = evaluateExpression(expression);
       if (res === "Cannot divide by 0" || res === "Error") {
@@ -2496,7 +2186,6 @@ function toggleCurrencyStrip() {
         justEvaluated = true;
         cursorPos = expression.length;
         resultDisplay.textContent = res;
-        updateCurrencyStrip(parseFloat(res));
         updateExprCount();
         renderExpressionView(expression);
         saveLastSession();
@@ -2516,30 +2205,251 @@ function toggleCurrencyStrip() {
       localStorage.setItem("smart_calc_gst_hide", el.classList.contains("hidden") ? "1" : "0");
     }
 
+    // --- Custom GST & Discount (Keypad Driven) ---
+    function renderGstDiscBoxes() {
+      const gEl = document.getElementById("customGstDisplay");
+      const dEl = document.getElementById("customDiscDisplay");
+      if (gEl) gEl.textContent = customGstVal || "0";
+      if (dEl) dEl.textContent = customDiscVal || "0";
+      const gBox = document.getElementById("gstBoxGroup");
+      const dBox = document.getElementById("discBoxGroup");
+      if (gBox) gBox.classList.toggle("active-target", activeInputTarget === "gst");
+      if (dBox) dBox.classList.toggle("active-target", activeInputTarget === "disc");
+    }
+
+    function selectGstDiscTarget(target) {
+      activeInputTarget = (activeInputTarget === target) ? "main" : target;
+      renderGstDiscBoxes();
+      if (activeInputTarget === "gst") showToast("GST% entry active. Tap outside to exit.");
+      else if (activeInputTarget === "disc") showToast("Discount% entry active. Tap outside to exit.");
+    }
+
+    function handleGstDiscKey(val) {
+      let cur = activeInputTarget === "gst" ? customGstVal : customDiscVal;
+      if (val === "BACK") {
+        cur = cur.slice(0, -1);
+      } else if (/^[0-9.]$/.test(val)) {
+        if (val === "." && cur.includes(".")) return;
+        const next = cur === "0" && val !== "." ? val : cur + val;
+        if (parseFloat(next) > 100) {
+          showToast("Maximum limit is 100%.");
+          return;
+        }
+        cur = next;
+      } else {
+        return;
+      }
+
+      if (activeInputTarget === "gst") {
+        customGstVal = cur;
+        localStorage.setItem("smart_calc_gst_val", cur || "0");
+      } else {
+        customDiscVal = cur;
+        localStorage.setItem("smart_calc_disc_val", cur || "0");
+      }
+      renderGstDiscBoxes();
+    }
+
+    function applyCustomGstDisc(op, target) {
+      activeInputTarget = "main";
+      renderGstDiscBoxes();
+
+      const rate = parseFloat(target === "gst" ? customGstVal : customDiscVal);
+      if (isNaN(rate) || rate <= 0 || rate > 100) {
+        showToast("Please enter a valid percentage between 0 and 100.");
+        return;
+      }
+      if (!expression) {
+        showToast("Please enter an amount first.");
+        return;
+      }
+      if (/[+\-]\d+(?:\.\d+)?%$/.test(expression)) {
+        showToast("GST or Discount is already applied.");
+        return;
+      }
+      applyQuickPercent(op, rate);
+    }
+
     function applyQuickPercent(op, rate) {
       if (!expression) {
-        showToast("Please enter an amount first");
+        showToast("Please enter an amount first.");
         return;
       }
-
       const lastChar = expression.slice(-1);
       if (["+", "-", "×", "÷", "^", "(", "."].includes(lastChar)) {
-        showToast("Complete the number before applying %");
+        showToast("Complete the number before applying %.");
         return;
       }
-
       const currentVal = parseFloat(evaluateExpression(expression));
       if (isNaN(currentVal) || currentVal <= 0) {
-        showToast("Enter a positive amount to apply %");
+        showToast("Enter a positive amount to apply %.");
         return;
       }
-
       justEvaluated = false;
       speakKeyPress(op === "+" ? "plus" : "minus");
       pushUndo();
       expression += `${op}${rate}%`;
       cursorPos = expression.length;
       updateDisplay();
+    }
+
+    // --- Currency Converter Modal ---
+    const CURRENCY_META = {
+      INR: { name: "India", flag: "🇮🇳", symbol: "₹" },
+      USD: { name: "America", flag: "🇺🇸", symbol: "$" },
+      AED: { name: "Dubai", flag: "🇦🇪", symbol: "AED " },
+      SAR: { name: "Saudi Arabia", flag: "🇸🇦", symbol: "SAR " },
+      CNY: { name: "China", flag: "🇨🇳", symbol: "¥" },
+      RUB: { name: "Russia", flag: "🇷🇺", symbol: "₽" },
+      AUD: { name: "Australia", flag: "🇦🇺", symbol: "A$" }
+    };
+
+    const DEFAULT_FX_RATES = {
+      INR: 1,
+      USD: 0.0118,
+      AED: 0.0434,
+      SAR: 0.0443,
+      CNY: 0.0855,
+      RUB: 1.15,
+      AUD: 0.0182
+    };
+
+    let fxRates = Object.assign(
+      {},
+      DEFAULT_FX_RATES,
+      JSON.parse(localStorage.getItem("smart_calc_fx") || "{}")
+    );
+    fxRates.INR = 1;
+
+    function openCurrencyConverterModal() {
+      threeDotMenu.classList.remove("open");
+      const currentBase = localStorage.getItem("smart_calc_cc_base") || "INR";
+      const optionsHtml = Object.keys(CURRENCY_META).map(code => {
+        const m = CURRENCY_META[code];
+        return `<option value="${code}" ${code === currentBase ? "selected" : ""}>${m.flag} ${m.name} (${code})</option>`;
+      }).join("");
+
+      openModal("💱 Currency Convert", `
+        <div class="form-group">
+          <label>Country</label>
+          <select id="ccBaseSelect" onchange="renderCurrencyConversions()">
+            ${optionsHtml}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Enter Amount</label>
+          <input type="number" id="ccAmountInput" inputmode="decimal" min="0" value="100" oninput="renderCurrencyConversions()" />
+        </div>
+        <div class="cc-grid" id="ccResultsGrid"></div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color);" onclick="useCalcTotalInConverter()">Use Calc Total</button>
+          <button class="action-btn" style="background:#2563eb;" onclick="openCurrencyRatesModal()">✏️ Edit Rates</button>
+        </div>
+      `);
+
+      renderCurrencyConversions();
+    }
+
+    function useCalcTotalInConverter() {
+      const total = Math.abs(getCurrentTotalNumber());
+      if (total > 0) {
+        const inp = document.getElementById("ccAmountInput");
+        if (inp) {
+          inp.value = total;
+          renderCurrencyConversions();
+        }
+      } else {
+        showToast("No total in calculator yet.");
+      }
+    }
+
+    function renderCurrencyConversions() {
+      const baseSel = document.getElementById("ccBaseSelect");
+      const amtInp = document.getElementById("ccAmountInput");
+      const grid = document.getElementById("ccResultsGrid");
+      if (!baseSel || !amtInp || !grid) return;
+
+      const baseCode = baseSel.value;
+      localStorage.setItem("smart_calc_cc_base", baseCode);
+
+      let amount = parseFloat(amtInp.value);
+      if (isNaN(amount) || amount < 0) amount = 0;
+
+      const inInr = amount / (fxRates[baseCode] || 1);
+
+      const cardsHtml = Object.keys(CURRENCY_META)
+        .filter(code => code !== baseCode)
+        .map(code => {
+          const m = CURRENCY_META[code];
+          const converted = inInr * (fxRates[code] || 1);
+          return `
+            <div class="cc-card">
+              <div class="cc-card-name">${m.flag} ${m.name}</div>
+              <div class="cc-card-val">${m.symbol}${converted.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            </div>
+          `;
+        }).join("");
+
+      grid.innerHTML = cardsHtml;
+    }
+
+    function openCurrencyRatesModal() {
+      threeDotMenu.classList.remove("open");
+      openModal("✏️ Edit Currency Rates (1 INR =)", `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12px; color:var(--text-secondary); font-weight:700;">Set rates equal to 1 INR</span>
+          <button type="button" onclick="showDefaultRatesInfo()" style="width:28px; height:28px; border-radius:50%; border:1px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-weight:900; font-size:14px; cursor:pointer;" title="System Default Rates">?</button>
+        </div>
+        <div class="form-group"><label>🇺🇸 America (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
+        <div class="form-group"><label>🇦🇪 Dubai (AED)</label><input type="number" step="0.0001" id="inpAed" value="${fxRates.AED}" /></div>
+        <div class="form-group"><label>🇸🇦 Saudi Arabia (SAR)</label><input type="number" step="0.0001" id="inpSar" value="${fxRates.SAR}" /></div>
+        <div class="form-group"><label>🇨🇳 China (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
+        <div class="form-group"><label>🇷🇺 Russia (RUB)</label><input type="number" step="0.0001" id="inpRub" value="${fxRates.RUB}" /></div>
+        <div class="form-group"><label>🇦🇺 Australia (AUD)</label><input type="number" step="0.0001" id="inpAud" value="${fxRates.AUD}" /></div>
+        <div class="btn-row">
+          <button class="action-btn" onclick="saveFxRates()">Save Rates</button>
+          <button class="action-btn" style="background:#f59e0b;" onclick="resetFxRatesToDefault()">Reset Default</button>
+        </div>
+        <button class="action-btn" style="background:#475569; margin-top:8px;" onclick="openCurrencyConverterModal()">← Back to Converter</button>
+      `);
+    }
+
+    function showDefaultRatesInfo() {
+      openModal("❓ System Default Currency Rates", `
+        <div class="info-note">
+          <strong>Default Offline Rates (1 INR Base):</strong><br/>
+          The following reference rates are pre-configured in this app:
+        </div>
+        <div class="result-card" style="font-size:13.5px; line-height:1.8;">
+          🇮🇳 India (INR): <strong>1.0000 (Base)</strong><br/>
+          🇺🇸 America (USD): <strong>${DEFAULT_FX_RATES.USD}</strong><br/>
+          🇦🇪 Dubai (AED): <strong>${DEFAULT_FX_RATES.AED}</strong><br/>
+          🇸🇦 Saudi Arabia (SAR): <strong>${DEFAULT_FX_RATES.SAR}</strong><br/>
+          🇨🇳 China (CNY): <strong>${DEFAULT_FX_RATES.CNY}</strong><br/>
+          🇷🇺 Russia (RUB): <strong>${DEFAULT_FX_RATES.RUB}</strong><br/>
+          🇦🇺 Australia (AUD): <strong>${DEFAULT_FX_RATES.AUD}</strong>
+        </div>
+        <button class="action-btn" style="margin-top:10px;" onclick="openCurrencyRatesModal()">← Back</button>
+      `);
+    }
+
+    function resetFxRatesToDefault() {
+      fxRates = Object.assign({}, DEFAULT_FX_RATES);
+      localStorage.setItem("smart_calc_fx", JSON.stringify(fxRates));
+      showToast("System default rates restored.");
+      openCurrencyRatesModal();
+    }
+
+    function saveFxRates() {
+      const map = { USD: "inpUsd", AED: "inpAed", SAR: "inpSar", CNY: "inpCny", RUB: "inpRub", AUD: "inpAud" };
+      Object.keys(map).forEach(code => {
+        const val = parseFloat(document.getElementById(map[code]).value);
+        if (val > 0) fxRates[code] = val;
+      });
+      fxRates.INR = 1;
+      localStorage.setItem("smart_calc_fx", JSON.stringify(fxRates));
+      showToast("Currency rates saved!");
+      openCurrencyConverterModal();
     }
 
     // --- Copy & Share ---
@@ -2549,7 +2459,7 @@ function toggleCurrencyStrip() {
         const items = parseExpressionItems(expression);
         if (items.length > 0) {
           const lines = items.map(it => `${it.index}. ${it.sign ? it.sign + " " : ""}${it.term}${it.value !== "" ? " = " + it.value : ""}`);
-          return `Itemized Hisab:\n${lines.join("\n")}\n------------------\nTotal = ${total}`;
+          return `Itemized Summary:\n${lines.join("\n")}\n------------------\nTotal = ${total}`;
         }
       }
       const cleanExpr = expression.replace(/([+\-×÷])/g, " $1 ").trim();
@@ -2582,123 +2492,91 @@ function toggleCurrencyStrip() {
     }
 
     // --- Audio Playback (Total Only) ---
-function numberToWords(num) {
-  const ones = [
-    "Zero", "One", "Two", "Three", "Four", "Five",
-    "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
-    "Twelve", "Thirteen", "Fourteen", "Fifteen",
-    "Sixteen", "Seventeen", "Eighteen", "Nineteen"
-  ];
-
-  const tens = [
-    "", "", "Twenty", "Thirty", "Forty",
-    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
-  ];
-
-  function underThousand(n) {
-    let words = "";
-
-    if (n >= 100) {
-      words += ones[Math.floor(n / 100)] + " Hundred ";
-      n %= 100;
+    function numberToWords(num) {
+      const ones = [
+        "Zero", "One", "Two", "Three", "Four", "Five",
+        "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
+        "Twelve", "Thirteen", "Fourteen", "Fifteen",
+        "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+      ];
+      const tens = [
+        "", "", "Twenty", "Thirty", "Forty",
+        "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
+      ];
+      function underThousand(n) {
+        let words = "";
+        if (n >= 100) {
+          words += ones[Math.floor(n / 100)] + " Hundred ";
+          n %= 100;
+        }
+        if (n >= 20) {
+          words += tens[Math.floor(n / 10)] + " ";
+          n %= 10;
+        }
+        if (n > 0) words += ones[n] + " ";
+        return words.trim();
+      }
+      if (num === 0) return "Zero";
+      let words = "";
+      const units = [
+        [10000000, "Crore"],
+        [100000, "Lakh"],
+        [1000, "Thousand"],
+        [1, ""]
+      ];
+      for (const [value, name] of units) {
+        if (num >= value) {
+          const part = Math.floor(num / value);
+          words += underThousand(part) + " ";
+          if (name) words += name + " ";
+          num %= value;
+        }
+      }
+      return words.trim();
     }
 
-    if (n >= 20) {
-      words += tens[Math.floor(n / 10)] + " ";
-      n %= 10;
+    function speakTotal() {
+      let totalStr = resultDisplay.textContent.trim();
+      totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
+
+      const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+      if (!match) {
+        showToast("Invalid number");
+        return;
+      }
+
+      const negative = match[1] === "-";
+      const integerStr = match[2];
+      const integerPart = parseInt(integerStr, 10);
+      const decimalPart = match[3];
+      const digitWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+
+      let speechText = "";
+      if (integerStr.length > 9 || integerPart >= 1000000000) {
+        speechText = integerStr.split("").map(d => digitWords[Number(d)]).join(" ");
+      } else {
+        speechText = numberToWords(integerPart);
+      }
+
+      if (negative) speechText = "Minus " + speechText;
+      if (decimalPart) {
+        speechText += " Point " + decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
+      }
+
+      if (window.AndroidTTS) {
+        window.AndroidTTS.speak(speechText);
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio not supported");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(speechText);
+      utter.lang = "en-IN";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
     }
-
-    if (n > 0) {
-      words += ones[n] + " ";
-    }
-
-    return words.trim();
-  }
-
-  if (num === 0) return "Zero";
-
-  let words = "";
-
-  const units = [
-    [10000000, "Crore"],
-    [100000, "Lakh"],
-    [1000, "Thousand"],
-    [1, ""]
-  ];
-
-  for (const [value, name] of units) {
-    if (num >= value) {
-      const part = Math.floor(num / value);
-      words += underThousand(part) + " ";
-
-      if (name) words += name + " ";
-
-      num %= value;
-    }
-  }
-
-  return words.trim();
-}
-
-function speakTotal() {
-  let totalStr = resultDisplay.textContent.trim();
-  totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
-
-  const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
-
-  if (!match) {
-    showToast("Invalid number");
-    return;
-  }
-
-  const negative = match[1] === "-";
-  const integerStr = match[2];
-  const integerPart = parseInt(integerStr, 10);
-  const decimalPart = match[3];
-
-  const digitWords = [
-    "Zero", "One", "Two", "Three", "Four",
-    "Five", "Six", "Seven", "Eight", "Nine"
-  ];
-
-  let speechText = "";
-
-  // Agar 100 Crore (10 digits) ya usse bada number ho -> purana digit-by-digit fallback
-  if (integerStr.length > 9 || integerPart >= 1000000000) {
-    speechText = integerStr
-      .split("")
-      .map(d => digitWords[Number(d)])
-      .join(" ");
-  } else {
-    speechText = numberToWords(integerPart);
-  }
-
-  if (negative) speechText = "Minus " + speechText;
-
-  if (decimalPart) {
-    speechText += " Point " +
-      decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
-  }
-
-  // Android WebView ke liye pehle AndroidTTS bridge
-  if (window.AndroidTTS) {
-    window.AndroidTTS.speak(speechText);
-    return;
-  }
-
-  if (!("speechSynthesis" in window)) {
-    showToast("Audio not supported");
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const utter = new SpeechSynthesisUtterance(speechText);
-  utter.lang = "en-IN";
-  utter.rate = 0.95;
-
-  window.speechSynthesis.speak(utter);
-}
 
     // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
     let activeUpiSlot = 1;
@@ -2710,20 +2588,20 @@ function speakTotal() {
       showQrWindow(activeUpiSlot);
     }
 
-        function clearUpiSlot(slot) {
+    function clearUpiSlot(slot) {
       if (slot === 1) {
         document.getElementById("upiPayeeInput1").value = "";
         document.getElementById("upiIdInput1").value = "";
         localStorage.removeItem("smart_calc_upi");
         localStorage.removeItem("smart_calc_payee");
-        showToast("UPI 1 cleared");
+        showToast("UPI 1 cleared.");
       } else {
         document.getElementById("upiPayeeInput2").value = "";
         document.getElementById("upiIdInput2").value = "";
         localStorage.removeItem("smart_calc_upi_2");
         localStorage.removeItem("smart_calc_payee_2");
         activeUpiSlot = 1;
-        showToast("UPI 2 cleared");
+        showToast("UPI 2 cleared.");
       }
     }
 
@@ -2777,11 +2655,11 @@ function speakTotal() {
       const upiRegex = /^[a-zA-Z0-9.\-_]{2,40}@[a-zA-Z0-9]{2,20}$/;
 
       if (upi1 && !upiRegex.test(upi1)) {
-        showToast("Invalid Primary UPI ID format");
+        showToast("Invalid Primary UPI ID format.");
         return;
       }
       if (upi2 && !upiRegex.test(upi2)) {
-        showToast("Invalid Backup UPI ID format");
+        showToast("Invalid Backup UPI ID format.");
         return;
       }
 
@@ -2807,7 +2685,6 @@ function speakTotal() {
       else closeModal();
     }
 
-
     function handleQrClick() {
       if (isFeatureBlocked("qr")) return;
       const amt = getCurrentTotalNumber();
@@ -2816,11 +2693,12 @@ function speakTotal() {
         return;
       }
       const savedUpi1 = localStorage.getItem("smart_calc_upi");
-      if (!savedUpi1) openUpiModal(true);
-      else showQrWindow(activeUpiSlot);
+      const savedUpi2 = localStorage.getItem("smart_calc_upi_2");
+      if (!savedUpi1 && !savedUpi2) openUpiModal(true);
+      else showQrWindow(savedUpi1 ? activeUpiSlot : 2);
     }
 
-    // --- Proven 100% Offline QR Code Generator (Standard ISO/IEC 18004) ---
+    // --- 100% Offline QR Code Generator (ISO/IEC 18004) ---
     const OfflineQR = (function () {
       function QR8bitByte(data) {
         this.mode = 4;
@@ -2830,25 +2708,17 @@ function speakTotal() {
       QR8bitByte.prototype = {
         getLength: function () { return this.parsedData.length; },
         write: function (buffer) {
-          for (let i = 0; i < this.parsedData.length; i++) {
-            buffer.put(this.parsedData[i], 8);
-          }
+          for (let i = 0; i < this.parsedData.length; i++) buffer.put(this.parsedData[i], 8);
         }
       };
-
-      function QRBitBuffer() {
-        this.buffer = [];
-        this.length = 0;
-      }
+      function QRBitBuffer() { this.buffer = []; this.length = 0; }
       QRBitBuffer.prototype = {
         get: function (index) {
           const bufIndex = Math.floor(index / 8);
           return ((this.buffer[bufIndex] >>> (7 - index % 8)) & 1) === 1;
         },
         put: function (num, length) {
-          for (let i = 0; i < length; i++) {
-            this.putBit(((num >>> (length - i - 1)) & 1) === 1);
-          }
+          for (let i = 0; i < length; i++) this.putBit(((num >>> (length - i - 1)) & 1) === 1);
         },
         putBit: function (bit) {
           const bufIndex = Math.floor(this.length / 8);
@@ -2857,17 +2727,9 @@ function speakTotal() {
           this.length++;
         }
       };
-
       const QRMath = {
-        glog: function (n) {
-          if (n < 1) throw new Error("glog(" + n + ")");
-          return QRMath.LOG_TABLE[n];
-        },
-        gexp: function (n) {
-          while (n < 0) n += 255;
-          while (n >= 256) n -= 255;
-          return QRMath.EXP_TABLE[n];
-        },
+        glog: function (n) { if (n < 1) throw new Error("glog(" + n + ")"); return QRMath.LOG_TABLE[n]; },
+        gexp: function (n) { while (n < 0) n += 255; while (n >= 256) n -= 255; return QRMath.EXP_TABLE[n]; },
         EXP_TABLE: new Array(256),
         LOG_TABLE: new Array(256)
       };
@@ -2900,25 +2762,15 @@ function speakTotal() {
           const ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
           const num = new Array(this.getLength());
           for (let i = 0; i < this.getLength(); i++) num[i] = this.get(i);
-          for (let i = 0; i < e.getLength(); i++) {
-            num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
-          }
+          for (let i = 0; i < e.getLength(); i++) num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
           return new QRPolynomial(num, 0).mod(e);
         }
       };
 
       const QRRSBlock = {
         RS_BLOCK_TABLE: [
-          [1, 26, 19],
-          [1, 44, 34],
-          [1, 70, 55],
-          [1, 100, 80],
-          [1, 134, 108],
-          [2, 86, 68],
-          [2, 98, 78],
-          [2, 121, 97],
-          [2, 146, 116],
-          [2, 86, 68, 2, 87, 69]
+          [1, 26, 19], [1, 44, 34], [1, 70, 55], [1, 100, 80], [1, 134, 108],
+          [2, 86, 68], [2, 98, 78], [2, 121, 97], [2, 146, 116], [2, 86, 68, 2, 87, 69]
         ],
         getRSBlocks: function (typeNumber) {
           const rsBlock = QRRSBlock.RS_BLOCK_TABLE[typeNumber - 1];
@@ -2927,9 +2779,7 @@ function speakTotal() {
             const count = rsBlock[i * 3 + 0];
             const totalCount = rsBlock[i * 3 + 1];
             const dataCount = rsBlock[i * 3 + 2];
-            for (let j = 0; j < count; j++) {
-              list.push({ totalCount, dataCount });
-            }
+            for (let j = 0; j < count; j++) list.push({ totalCount, dataCount });
           }
           return list;
         }
@@ -2957,27 +2807,15 @@ function speakTotal() {
           }
           return (data << 12) | d;
         },
-        getBCHDigit: function (data) {
-          let digit = 0;
-          while (data !== 0) { digit++; data >>>= 1; }
-          return digit;
-        },
-        getPatternPosition: function (typeNumber) {
-          return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
-        },
-        getMask: function (maskPattern, i, j) {
-          return (i + j) % 2 === 0;
-        },
+        getBCHDigit: function (data) { let digit = 0; while (data !== 0) { digit++; data >>>= 1; } return digit; },
+        getPatternPosition: function (typeNumber) { return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1]; },
+        getMask: function (maskPattern, i, j) { return (i + j) % 2 === 0; },
         getErrorCorrectPolynomial: function (errorCorrectLength) {
           let a = new QRPolynomial([1], 0);
-          for (let i = 0; i < errorCorrectLength; i++) {
-            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
-          }
+          for (let i = 0; i < errorCorrectLength; i++) a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
           return a;
         },
-        getLengthInBits: function (type) {
-          return type < 10 ? 8 : 16;
-        }
+        getLengthInBits: function (type) { return type < 10 ? 8 : 16; }
       };
 
       function QRCodeModel(typeNumber) {
@@ -2986,17 +2824,12 @@ function speakTotal() {
         this.moduleCount = 0;
         this.dataList = [];
       }
-
       QRCodeModel.prototype = {
-        addData: function (data) {
-          this.dataList.push(new QR8bitByte(data));
-        },
+        addData: function (data) { this.dataList.push(new QR8bitByte(data)); },
         make: function () {
           this.moduleCount = this.typeNumber * 4 + 17;
           this.modules = new Array(this.moduleCount);
-          for (let row = 0; row < this.moduleCount; row++) {
-            this.modules[row] = new Array(this.moduleCount).fill(null);
-          }
+          for (let row = 0; row < this.moduleCount; row++) this.modules[row] = new Array(this.moduleCount).fill(null);
           this.setupPositionProbePattern(0, 0);
           this.setupPositionProbePattern(this.moduleCount - 7, 0);
           this.setupPositionProbePattern(0, this.moduleCount - 7);
@@ -3020,12 +2853,8 @@ function speakTotal() {
           }
         },
         setupTimingPattern: function () {
-          for (let r = 8; r < this.moduleCount - 8; r++) {
-            if (this.modules[r][6] === null) this.modules[r][6] = (r % 2 === 0);
-          }
-          for (let c = 8; c < this.moduleCount - 8; c++) {
-            if (this.modules[6][c] === null) this.modules[6][c] = (c % 2 === 0);
-          }
+          for (let r = 8; r < this.moduleCount - 8; r++) if (this.modules[r][6] === null) this.modules[r][6] = (r % 2 === 0);
+          for (let c = 8; c < this.moduleCount - 8; c++) if (this.modules[6][c] === null) this.modules[6][c] = (c % 2 === 0);
         },
         setupPositionAdjustPattern: function () {
           const pos = QRUtil.getPatternPosition(this.typeNumber);
@@ -3065,34 +2894,22 @@ function speakTotal() {
           this.modules[this.moduleCount - 8][8] = true;
         },
         mapData: function (data, maskPattern) {
-          let inc = -1;
-          let row = this.moduleCount - 1;
-          let bitIndex = 7;
-          let byteIndex = 0;
+          let inc = -1, row = this.moduleCount - 1, bitIndex = 7, byteIndex = 0;
           for (let col = this.moduleCount - 1; col > 0; col -= 2) {
             if (col === 6) col--;
             while (true) {
               for (let c = 0; c < 2; c++) {
                 if (this.modules[row][col - c] === null) {
                   let dark = false;
-                  if (byteIndex < data.length) {
-                    dark = (((data[byteIndex] >>> bitIndex) & 1) === 1);
-                  }
+                  if (byteIndex < data.length) dark = (((data[byteIndex] >>> bitIndex) & 1) === 1);
                   if (QRUtil.getMask(maskPattern, row, col - c)) dark = !dark;
                   this.modules[row][col - c] = dark;
                   bitIndex--;
-                  if (bitIndex === -1) {
-                    byteIndex++;
-                    bitIndex = 7;
-                  }
+                  if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
                 }
               }
               row += inc;
-              if (row < 0 || this.moduleCount <= row) {
-                row -= inc;
-                inc = -inc;
-                break;
-              }
+              if (row < 0 || this.moduleCount <= row) { row -= inc; inc = -inc; break; }
             }
           }
         }
@@ -3121,21 +2938,15 @@ function speakTotal() {
       };
 
       QRCodeModel.createBytes = function (buffer, rsBlocks) {
-        let offset = 0;
-        let maxDcCount = 0;
-        let maxEcCount = 0;
-        const dcdata = new Array(rsBlocks.length);
-        const ecdata = new Array(rsBlocks.length);
-
+        let offset = 0, maxDcCount = 0, maxEcCount = 0;
+        const dcdata = new Array(rsBlocks.length), ecdata = new Array(rsBlocks.length);
         for (let r = 0; r < rsBlocks.length; r++) {
-          const dcCount = rsBlocks[r].dataCount;
-          const ecCount = rsBlocks[r].totalCount - dcCount;
+          const dcCount = rsBlocks[r].dataCount, ecCount = rsBlocks[r].totalCount - dcCount;
           maxDcCount = Math.max(maxDcCount, dcCount);
           maxEcCount = Math.max(maxEcCount, ecCount);
           dcdata[r] = new Array(dcCount);
           for (let i = 0; i < dcdata[r].length; i++) dcdata[r][i] = 0xff & buffer.buffer[i + offset];
           offset += dcCount;
-
           const rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
           const rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
           const modPoly = rawPoly.mod(rsPoly);
@@ -3145,20 +2956,15 @@ function speakTotal() {
             ecdata[r][i] = (modIndex >= 0) ? modPoly.get(modIndex) : 0;
           }
         }
-
         let totalCodeCount = 0;
         for (let i = 0; i < rsBlocks.length; i++) totalCodeCount += rsBlocks[i].totalCount;
         const data = new Array(totalCodeCount);
         let index = 0;
         for (let i = 0; i < maxDcCount; i++) {
-          for (let r = 0; r < rsBlocks.length; r++) {
-            if (i < dcdata[r].length) data[index++] = dcdata[r][i];
-          }
+          for (let r = 0; r < rsBlocks.length; r++) if (i < dcdata[r].length) data[index++] = dcdata[r][i];
         }
         for (let i = 0; i < maxEcCount; i++) {
-          for (let r = 0; r < rsBlocks.length; r++) {
-            if (i < ecdata[r].length) data[index++] = ecdata[r][i];
-          }
+          for (let r = 0; r < rsBlocks.length; r++) if (i < ecdata[r].length) data[index++] = ecdata[r][i];
         }
         return data;
       };
@@ -3169,23 +2975,15 @@ function speakTotal() {
         for (let t = 1; t <= 10; t++) {
           const blocks = QRRSBlock.getRSBlocks(t);
           const cap = blocks.reduce((s, b) => s + b.dataCount, 0);
-          if (byteLen + (t < 10 ? 2 : 3) <= cap) {
-            typeNum = t;
-            break;
-          }
+          if (byteLen + (t < 10 ? 2 : 3) <= cap) { typeNum = t; break; }
         }
         if (!typeNum) return null;
-
         const qr = new QRCodeModel(typeNum);
         qr.addData(text);
         qr.make();
-
-        const margin = 4;
-        const count = qr.moduleCount;
-        const total = count + margin * 2;
+        const margin = 4, count = qr.moduleCount, total = count + margin * 2;
         const scale = Math.max(4, Math.floor(pixelSize / total));
         const dim = total * scale;
-
         const canvas = document.createElement("canvas");
         canvas.width = dim;
         canvas.height = dim;
@@ -3193,24 +2991,20 @@ function speakTotal() {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, dim, dim);
         ctx.fillStyle = "#000000";
-
         for (let r = 0; r < count; r++) {
           for (let c = 0; c < count; c++) {
-            if (qr.modules[r][c]) {
-              ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
-            }
+            if (qr.modules[r][c]) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
           }
         }
         return canvas.toDataURL("image/png");
       }
-
       return { toDataURL };
     })();
 
     function showQrWindow(slot = 1) {
       const upi1 = localStorage.getItem("smart_calc_upi") || "";
       const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
-      activeUpiSlot = (slot === 2 && upi2) ? 2 : 1;
+      activeUpiSlot = (slot === 2 && upi2) ? 2 : (upi1 ? 1 : 2);
 
       const currentUpi = activeUpiSlot === 2 ? upi2 : upi1;
       const payee1 = localStorage.getItem("smart_calc_payee") || "Merchant";
@@ -3218,9 +3012,8 @@ function speakTotal() {
       const payee = activeUpiSlot === 2 ? payee2 : payee1;
       const amt = Math.max(0, getCurrentTotalNumber());
 
-      // ₹50,000 Amount QR Limit Check
       if (qrAutoAmount && amt > 50000) {
-        showToast("QR limit ₹50,000 tak hi hai");
+        showToast("QR amount limit is ₹50,000.");
         return;
       }
 
@@ -3230,7 +3023,7 @@ function speakTotal() {
 
       const qrImgUrl = OfflineQR.toDataURL(upiLink, 230) || `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
 
-      const switcherHtml = upi2 ? `
+      const switcherHtml = (upi1 && upi2) ? `
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
           <button onclick="showQrWindow(1)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 1 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 1 ? '#fff' : 'var(--text-primary)'};">
             🏦 UPI 1 (Primary)
@@ -3278,11 +3071,11 @@ function speakTotal() {
       if (navigator.share) {
         navigator.share({ title: "Payment QR", text: `Pay ₹${amt.toFixed(2)}\n${upiLink}` }).catch(() => {});
       } else {
-        showToast("Long-press QR image to save/share");
+        showToast("Long-press QR image to save or share.");
       }
     }
 
-    // --- Save Button & Saved Calculations Section ---
+    // --- Save Button & Saved Calculations ---
     function openSavePrompt() {
       if (isFeatureBlocked("save")) return;
       const rawExpr = expression.trim();
@@ -3290,7 +3083,7 @@ function speakTotal() {
       const numTotal = parseFloat(rawTotal);
 
       if ((!rawExpr && (!numTotal || numTotal === 0)) || rawTotal === "Error" || rawTotal === "Cannot divide by 0") {
-        showToast("Please calculate an amount before saving!");
+        showToast("Please calculate an amount before saving.");
         return;
       }
 
@@ -3355,7 +3148,7 @@ function speakTotal() {
       cursorPos = expression.length;
       updateDisplay();
       closeModal();
-      showToast("Loaded into calculator");
+      showToast("Loaded into calculator.");
     }
 
     function deleteSingleSaved(idx) {
@@ -3368,7 +3161,7 @@ function speakTotal() {
       savedCalcs = [];
       localStorage.removeItem("smart_calc_saved");
       openSavedModal();
-      showToast("All saved items deleted");
+      showToast("All saved items deleted.");
     }
 
     // --- History ---
@@ -3423,10 +3216,10 @@ function speakTotal() {
       calcHistory = [];
       localStorage.removeItem("smart_calc_history");
       openHistory();
-      showToast("All history deleted");
+      showToast("All history deleted.");
     }
 
-    // --- FULL-SCREEN GAME SCREEN (1–999 Balloon Draw + 1–12 Fast Tap) ---
+    // --- Full-Screen Game Screen (1–999 Balloon Draw + 1–12 Fast Tap) ---
     const DIGIT_PATTERNS = {
       0: [1,2,3, 9,14,19,24, 28,27,26, 20,15,10,5],
       1: [6, 2,7,12,17,22,27, 26,28],
@@ -3471,11 +3264,8 @@ function speakTotal() {
       document.getElementById("tabBtnBalloon").classList.toggle("active", tab === "balloon");
       document.getElementById("tabBtnTap").classList.toggle("active", tab === "tap");
 
-      if (tab === "tap") {
-        openTapGameFullScreen();
-      } else {
-        startBalloonPatternRound(balloonLevel);
-      }
+      if (tab === "tap") openTapGameFullScreen();
+      else startBalloonPatternRound(balloonLevel);
     }
 
     function generateNumberAndClue(lvl) {
@@ -3566,9 +3356,7 @@ function speakTotal() {
             label = "🌟";
           } else {
             cls += balloonLevel === 2 ? " hint-target blink-target" : " hint-target";
-            if (balloonLevel === 1) {
-              label = String(targetCells.indexOf(i) + 1);
-            }
+            if (balloonLevel === 1) label = String(targetCells.indexOf(i) + 1);
           }
         }
         cellsHtml += `<button class="${cls}" onclick="popPatternBalloon(${i})" aria-label="Balloon ${i + 1}">${label}</button>`;
@@ -3650,7 +3438,7 @@ function speakTotal() {
             }
             localStorage.setItem("smart_calc_balloon_score", String(balloonScore));
           }
-          showToast(`Very Good! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
+          showToast(`Well done! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
           setTimeout(() => startBalloonPatternRound(balloonLevel), 950);
         }
       }
@@ -3744,6 +3532,7 @@ function speakTotal() {
           <div class="tool-card" onclick="openAgeCalc()"><div class="tool-icon">🎂</div><div class="tool-name">Age</div></div>
           <div class="tool-card" onclick="openEmiCalc()"><div class="tool-icon">🏦</div><div class="tool-name">EMI / Loan</div></div>
           <div class="tool-card" onclick="openSipCalc()"><div class="tool-icon">📈</div><div class="tool-name">SIP</div></div>
+          <div class="tool-card" onclick="openCurrencyConverterModal()"><div class="tool-icon">💱</div><div class="tool-name">Currency</div></div>
           <div class="tool-card" onclick="openCurrencyCalc()"><div class="tool-icon">💵</div><div class="tool-name">Note Count</div></div>
           <div class="tool-card" onclick="closeModal(); toggleScientific();"><div class="tool-icon">🔬</div><div class="tool-name">Scientific</div></div>
         </div>
@@ -3751,9 +3540,7 @@ function speakTotal() {
     }
 
     function sanitizePositiveInput(el) {
-      if (el && parseFloat(el.value) < 0) {
-        el.value = "";
-      }
+      if (el && parseFloat(el.value) < 0) el.value = "";
     }
 
     function openPercentTool() {
@@ -3796,7 +3583,7 @@ function speakTotal() {
       today.setHours(0, 0, 0, 0);
 
       if (dob > today) {
-        document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Future Date of Birth is not valid!</span>`;
+        document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Future Date of Birth is not valid.</span>`;
         return;
       }
 
@@ -3835,9 +3622,8 @@ function speakTotal() {
       }
 
       let emi = 0;
-      if (annualR === 0) {
-        emi = P / N;
-      } else {
+      if (annualR === 0) emi = P / N;
+      else {
         const r = annualR / 12 / 100;
         emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
       }
@@ -3874,7 +3660,6 @@ function speakTotal() {
       const n = years * 12;
       const invested = P * n;
       let futureVal = invested;
-
       if (annualR > 0) {
         const i = annualR / 12 / 100;
         futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
@@ -3887,75 +3672,8 @@ function speakTotal() {
         Total Value: <strong>₹${fmt(futureVal)}</strong>
       `;
     }
-    let activeInputTarget = "main"; // "main" | "gst" | "disc"
-    let customGstVal = localStorage.getItem("smart_calc_gst_val") || "5";
-    let customDiscVal = localStorage.getItem("smart_calc_disc_val") || "5";
 
-    function renderGstDiscBoxes() {
-      const gEl = document.getElementById("customGstDisplay");
-      const dEl = document.getElementById("customDiscDisplay");
-      if (gEl) gEl.textContent = customGstVal || "0";
-      if (dEl) dEl.textContent = customDiscVal || "0";
-      const gBox = document.getElementById("gstBoxGroup");
-      const dBox = document.getElementById("discBoxGroup");
-      if (gBox) gBox.classList.toggle("active-target", activeInputTarget === "gst");
-      if (dBox) dBox.classList.toggle("active-target", activeInputTarget === "disc");
-    }
-
-    function selectGstDiscTarget(target) {
-      activeInputTarget = (activeInputTarget === target) ? "main" : target;
-      renderGstDiscBoxes();
-      if (activeInputTarget === "gst") showToast("GST% keypad mode ON (tap again for calc)");
-      else if (activeInputTarget === "disc") showToast("Disc% keypad mode ON (tap again for calc)");
-    }
-
-    function handleGstDiscKey(val) {
-      let cur = activeInputTarget === "gst" ? customGstVal : customDiscVal;
-      if (val === "BACK") {
-        cur = cur.slice(0, -1);
-      } else if (/^[0-9.]$/.test(val)) {
-        if (val === "." && cur.includes(".")) return;
-        const next = cur === "0" && val !== "." ? val : cur + val;
-        if (parseFloat(next) > 100) {
-          showToast("Max limit 100% hai");
-          return;
-        }
-        cur = next;
-      } else {
-        return; // operators ignore karein
-      }
-
-      if (activeInputTarget === "gst") {
-        customGstVal = cur;
-        localStorage.setItem("smart_calc_gst_val", cur || "0");
-      } else {
-        customDiscVal = cur;
-        localStorage.setItem("smart_calc_disc_val", cur || "0");
-      }
-      renderGstDiscBoxes();
-    }
-
-    function applyCustomGstDisc(op, target) {
-      activeInputTarget = "main";
-      renderGstDiscBoxes();
-
-      const rate = parseFloat(target === "gst" ? customGstVal : customDiscVal);
-      if (isNaN(rate) || rate <= 0 || rate > 100) {
-        showToast("0 se 100% ke beech sahi value daalein");
-        return;
-      }
-      if (!expression) {
-        showToast("Pehle amount daalein");
-        return;
-      }
-      // Duplicate GST / Discount block (e.g. 100+5%+5% rokne ke liye)
-      if (/[+\-]\d+(?:\.\d+)?%$/.test(expression)) {
-        showToast("GST / Discount pehle se laga hua hai");
-        return;
-      }
-      applyQuickPercent(op, rate);
-    }
-
+    // --- Note Count Calculator ---
     function openCurrencyCalc() {
       const notes = [500, 200, 100, 50, 20, 10, 5, 2, 1];
       const rows = notes.map(n => `
@@ -3971,35 +3689,43 @@ function speakTotal() {
       `);
     }
 
-        let _currTimer = null;
-    function updateCurrencyStrip(inrAmount) {
-      const strip = document.getElementById("currencyStrip");
-      if (!strip || strip.classList.contains("hidden")) return;
+    function updateCurrencyTotal() {
+      let grandTotal = 0, totalCount = 0;
+      document.querySelectorAll("#modalBody input[data-denom]").forEach(inp => {
+        const denom = parseInt(inp.dataset.denom, 10);
+        let qty = parseInt(inp.value, 10) || 0;
+        if (qty < 0) { qty = 0; inp.value = ""; }
+        else if (qty > 99999) { qty = 99999; inp.value = 99999; }
 
-      clearTimeout(_currTimer);
-      _currTimer = setTimeout(() => {
-        const val = Math.abs(inrAmount || 0);
-        document.getElementById("rateUsd").textContent = "$" + (val * fxRates.USD).toFixed(2);
-        document.getElementById("rateCny").textContent = "¥" + (val * fxRates.CNY).toFixed(2);
-        document.getElementById("rateAed").textContent = (val * fxRates.AED).toFixed(2) + " AED";
-        document.getElementById("rateRub").textContent = "₽" + (val * fxRates.RUB).toFixed(2);
-      }, 300);
+        const sub = denom * qty;
+        document.getElementById(`sub_${denom}`).textContent = `₹${sub.toLocaleString("en-IN")}`;
+        grandTotal += sub;
+        totalCount += qty;
+      });
+      document.getElementById("currencyTotal").innerHTML = `
+        Total Notes: <strong>${totalCount}</strong><br/>
+        Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
+      `;
     }
 
- function sanitizeGstDiscInput(el, storageKey) {
-   let cleaned = el.value.replace(/[^0-9.]/g, "");
-   const parts = cleaned.split(".");
-   if (parts.length > 2) cleaned = parts[0] + "." + parts.slice(1).join("");
-   let num = parseFloat(cleaned);
-   if (!isNaN(num) && num > 100) {
-     cleaned = "100";
-     showToast("Max limit 100% hai");
-   }
-   el.value = cleaned;
-   if (cleaned !== "") localStorage.setItem(storageKey, cleaned);
- }
+    // --- Official Website & About Us ---
+    function openOfficialWebsiteModal() {
+      threeDotMenu.classList.remove("open");
+      const LANDING_URL = "https://hisabcalco.netlify.app";
+      openModal("🌐 Official Website & More", `
+        <div class="info-note">
+          <strong>HisabCalco Official Portal:</strong><br/>
+          Visit our official website for HisabCalco guides, updates, and more tools &amp; apps.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <button class="action-btn" style="background:#16a34a;" onclick="window.open('${LANDING_URL}', '_blank')">
+            🌐 Visit HisabCalco Website
+          </button>
+          <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
+        </div>
+      `);
+    }
 
-    // --- About Us / Licence Popup ---
     function openAboutLicenseModal() {
       threeDotMenu.classList.remove("open");
       openModal("ℹ️ About Us & App Licence", `
@@ -4008,7 +3734,7 @@ function speakTotal() {
             HC
           </div>
           <div style="font-size:17px; font-weight:900;">HisabCalco — Smart Utility App</div>
-          <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.1 • Build 2026 • Offline Edition</div>
+          <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.5 • Build 2026 • Offline Edition</div>
         </div>
 
         <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
@@ -4037,49 +3763,25 @@ function speakTotal() {
       if (document.getElementById("gameFullScreenView").classList.contains("open")) return;
       if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
 
-      if (/^[0-9.]$/.test(e.key)) {
+      if (/^[0-9.]$/.test(e.key)) { e.preventDefault(); appendValue(e.key); }
+      else if (e.key === "+") { e.preventDefault(); appendValue("+"); }
+      else if (e.key === "-") { e.preventDefault(); appendValue("-"); }
+      else if (e.key === "*") { e.preventDefault(); appendValue("×"); }
+      else if (e.key === "/") { e.preventDefault(); appendValue("÷"); }
+      else if (e.key === "%") { e.preventDefault(); appendValue("%"); }
+      else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); calculateFinal(); }
+      else if (e.key === "Backspace") { e.preventDefault(); backspace(); }
+      else if (e.key === "Escape" || e.key === "Delete") { e.preventDefault(); clearAll(); }
+      else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        appendValue(e.key);
-      } else if (e.key === "+") {
-        e.preventDefault();
-        appendValue("+");
-      } else if (e.key === "-") {
-        e.preventDefault();
-        appendValue("-");
-      } else if (e.key === "*") {
-        e.preventDefault();
-        appendValue("×");
-      } else if (e.key === "/") {
-        e.preventDefault();
-        appendValue("÷");
-      } else if (e.key === "%") {
-        e.preventDefault();
-        appendValue("%");
-      } else if (e.key === "Enter" || e.key === "=") {
-        e.preventDefault();
-        calculateFinal();
-      } else if (e.key === "Backspace") {
-        e.preventDefault();
-        backspace();
-      } else if (e.key === "Escape" || e.key === "Delete") {
-        e.preventDefault();
-        clearAll();
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        if (!isListMode && cursorPos > 0) {
-          cursorPos--;
-          renderExpressionView(expression);
-        }
+        if (!isListMode && cursorPos > 0) { cursorPos--; renderExpressionView(expression); }
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        if (!isListMode && cursorPos < expression.length) {
-          cursorPos++;
-          renderExpressionView(expression);
-        }
+        if (!isListMode && cursorPos < expression.length) { cursorPos++; renderExpressionView(expression); }
       }
     });
 
-    // Initialize App
+    // --- Initialize App ---
     initDarkMode();
     loadProfile();
     renderGstDiscBoxes();
@@ -4095,33 +3797,7 @@ function speakTotal() {
     if (localStorage.getItem("smart_calc_gst_hide") === "1") {
       document.getElementById("gstStrip").classList.add("hidden");
     }
-    if (localStorage.getItem("smart_calc_curr_hide") === "1") {
-      document.getElementById("currencyStrip").classList.add("hidden");
-    }
- const savedGst = localStorage.getItem("smart_calc_gst_val");
- const savedDisc = localStorage.getItem("smart_calc_disc_val");
- if (savedGst !== null) document.getElementById("customGstInput").value = savedGst;
- if (savedDisc !== null) document.getElementById("customDiscInput").value = savedDisc;
 
-    // Play Store Free Version: All features unlocked offline
-    window.isFeatureBlocked = function () { return false; };
-
-    function openOfficialWebsiteModal() {
-      threeDotMenu.classList.remove("open");
-      const LANDING_URL = "https://hisabcalco.netlify.app";
-      openModal("🌐 Official Website & More", `
-        <div class="info-note">
-          <strong>HisabCalco Official Portal:</strong><br/>
-          Visit our official website for HisabCalco guides, updates, and more tools &amp; apps.
-        </div>
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-          <button class="action-btn" style="background:#16a34a;" onclick="window.open('${LANDING_URL}', '_blank')">
-            🌐 Visit HisabCalco Website
-          </button>
-          <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
-        </div>
-      `);
-    }
     // Instant touch response (pointerdown) on keypad buttons
     document.querySelectorAll(".keypad .key-btn").forEach(btn => {
       const onclickAttr = btn.getAttribute("onclick");
@@ -4132,7 +3808,6 @@ function speakTotal() {
         new Function(onclickAttr).call(btn);
       });
     });
-
   </script>
 </body>
 </html>
