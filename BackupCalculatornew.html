@@ -3,21 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>HisabCalc — Offline Smart Calculator, Dual UPI QR &amp; Currency App</title>
-  <meta name="description" content="HisabCalc is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, 4-country currency converter, EMI, SIP, Note Counter, Torch, and 1-999 Balloon Game." />
-  <meta name="keywords" content="HisabCalc, Offline Calculator India, Dual UPI QR Calculator, Shop Billing Calculator, Currency Converter, EMI SIP Calculator, Note Counter" />
+  <title>HisabCalco — Offline Smart Calculator, Dual UPI QR &amp; Currency App</title>
+  <meta name="description" content="HisabCalco is a fast, lightweight offline calculator with Dark Mode, Dual UPI QR payment generator, 4-country currency converter, EMI, SIP, Note Counter, Torch, and 1-999 Balloon Game." />
+  <meta name="keywords" content="HisabCalco, Offline Calculator India, Dual UPI QR Calculator, Shop Billing Calculator, Currency Converter, EMI SIP Calculator, Note Counter" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#16a34a" />
-  <link rel="manifest" href="manifest.json" />
-
-  <!-- Instant Built-in Favicon (Browser Tab & Google Search Icon) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2316a34a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EHC%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a34a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EHC%3C/text%3E%3C/svg%3E" />
 
   <!-- Open Graph / Social Sharing Tags -->
-  <meta property="og:site_name" content="HisabCalc" />
-  <meta property="og:title" content="HisabCalc — Offline Smart Calculator &amp; Dual UPI QR App" />
-  <meta property="og:description" content="Fast offline calculator with Dark Mode, live 4-country currency strip, Dual UPI QR, Note Counter, and 1-999 Balloon Game." />
+  <meta property="og:title" content="HisabCalco — Offline Smart Calculator & Dual UPI QR App" />
+  <meta property="og:description" content="Simple Oppo-style calculator with Dark Mode, analog clock watermark, live currency rates, instant UPI QR, and full-screen 1-999 balloon learning game." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
 
@@ -26,10 +21,11 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "HisabCalc",
+    "name": "HisabCalco",
     "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Android, iOS, Web",
-    "description": "All-in-one offline calculator with Dark Mode, Dual UPI QR payment generator, live currency conversion, EMI/SIP tools, and 1-999 balloon learning game.",
+    "operatingSystem": "Android",
+    "url": "https://hisabcalco.netlify.app/",
+    "description": "All-in-one offline calculator with Dark Mode, percentage solver, live currency conversion, UPI payment QR generator, and full-screen 1-999 stress-free balloon learning game.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -37,6 +33,7 @@
     }
   }
   </script>
+
   <style>
     :root {
       --bg-main: #f4f6fa;
@@ -82,11 +79,12 @@
       -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
+
+    button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
     body {
       background: var(--bg-main);
@@ -95,7 +93,6 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       display: flex;
       justify-content: center;
       overflow: hidden;
-      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .app-container {
@@ -144,18 +141,6 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
 
     .icon-btn:active {
       transform: scale(0.94);
-    }
-
-    .icon-btn.sound-on {
-      background: #dcfce7;
-      color: #166534;
-      border-color: #86efac;
-    }
-
-    .icon-btn.sound-off {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fca5a5;
     }
 
     .user-center {
@@ -226,12 +211,13 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
 
     /* Large Display Screen + Analog Wall Clock Watermark */
     .display-box {
-      flex: 1;
-      min-height: 140px;
+      flex: 0.62 1 105px !important;
+      min-height: 95px !important;
+      max-height: 155px;
       background: var(--bg-card);
       border-radius: 22px;
-      padding: 14px 16px;
-      margin-bottom: 7px;
+      padding: 10px 14px !important;
+      margin-bottom: 6px !important;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
@@ -241,21 +227,27 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       border: 1px solid var(--border-color);
       position: relative;
     }
-.expr-count-badge {
-  position: absolute;
-  top: 10px;
-  left: 14px;
-  z-index: 3;
-  background: var(--bg-soft);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 20px;
-  display: none;
-  pointer-events: none;
-}
+
+    .display-box:has(.expr-line.list-active) {
+      flex: 0.85 1 130px !important;
+      max-height: 185px;
+    }
+
+    .expr-count-badge {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      z-index: 3;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 20px;
+      display: none;
+      pointer-events: none;
+    }
 
     .clock-watermark {
       position: absolute;
@@ -290,26 +282,42 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     }
 
     .expr-line {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  word-break: normal;
-  overflow-wrap: break-word;
-  overflow-y: auto;
-  max-height: 82px;
-  line-height: 1.25;
-  margin-bottom: 6px;
-  transition: font-size 0.12s ease;
-}
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      word-break: normal;
+      overflow-wrap: break-word;
+      overflow-y: auto;
+      max-height: 56px;
+      line-height: 1.25;
+      margin-bottom: 2px;
+      transition: font-size 0.12s ease;
+      cursor: text;
+      outline: none;
+    }
 
+    .expr-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.08em;
+      background: #2563eb;
+      vertical-align: text-bottom;
+      margin: 0 1px;
+      border-radius: 1px;
+      animation: blinkCursor 1s step-end infinite;
+    }
+
+    @keyframes blinkCursor {
+      50% { opacity: 0; }
+    }
 
     .result-line {
-      font-size: 44px;
+      font-size: clamp(32px, 8.8vw, 42px);
       font-weight: 800;
       color: var(--text-primary);
       white-space: nowrap;
       overflow-x: auto;
-      line-height: 1.12;
+      line-height: 1.08;
     }
 
     /* Live 4-Country Currency Bar */
@@ -318,8 +326,12 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 5px;
       width: 100%;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
       cursor: pointer;
+    }
+
+    .currency-strip.hidden {
+      display: none !important;
     }
 
     .curr-pill {
@@ -327,7 +339,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 4px 5px;
+      padding: 3px 4px;
       text-align: center;
       overflow: hidden;
     }
@@ -382,11 +394,11 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 5px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .slot-btn {
-      height: 42px;
+      height: 38px;
       border: 1px solid transparent;
       border-radius: 12px;
       cursor: pointer;
@@ -421,51 +433,81 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     body.dark-mode .pastel-green  { background: #052e16; color: #bbf7d0; border-color: #14532d; }
     body.dark-mode .pastel-slate  { background: #1e293b; color: #e2e8f0; border-color: #334155; }
 
+    /* Sound Slot States */
+    .slot-btn.sound-on {
+      background: #dcfce7 !important;
+      color: #166534 !important;
+      border-color: #86efac !important;
+    }
+
+    .slot-btn.sound-off {
+      background: #fee2e2 !important;
+      color: #b91c1c !important;
+      border-color: #fca5a5 !important;
+    }
+
+    body.dark-mode .slot-btn.sound-on {
+      background: #052e16 !important;
+      color: #bbf7d0 !important;
+      border-color: #14532d !important;
+    }
+
+    body.dark-mode .slot-btn.sound-off {
+      background: #450a0a !important;
+      color: #fecaca !important;
+      border-color: #7f1d1d !important;
+    }
+
     /* Main Keypad */
     .keypad {
+      flex: 1.38 1 auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(5, 1fr);
       gap: 8px;
+      min-height: 0;
     }
 
     .key-btn {
-      height: 54px;
+      height: 100% !important;
+      min-height: 52px;
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-btn);
+      border-radius: 17px;
       background: var(--btn-num);
       color: var(--text-primary);
-      font-size: 22px;
+      font-size: 25px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s ease;
+      touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: none !important; /* 0.08s delay khatam */
     }
 
     .key-btn:active {
       transform: scale(0.95);
       background: var(--btn-num-active);
     }
-
     .key-op {
       background: var(--btn-op);
       color: var(--btn-op-text);
-      font-size: 24px;
+      font-size: 26px;
     }
 
     .key-clear {
       background: var(--btn-clear-bg);
       color: var(--btn-clear-text);
-      font-size: 19px;
+      font-size: 20px;
     }
 
     .key-equal {
       background: var(--btn-green);
       color: #ffffff;
       border: none;
-      font-size: 28px;
+      font-size: 30px;
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     }
 
@@ -493,10 +535,10 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     .dropdown-menu.open {
       display: block;
     }
-
-    .menu-item {
+        .menu-item {
       width: 100%;
-      padding: 9.5px 12px;
+      padding: 11px 12px;
+      margin-bottom: 3px;
       border: none;
       background: transparent;
       text-align: left;
@@ -506,18 +548,16 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       border-radius: 10px;
       cursor: pointer;
     }
-
-    .menu-item:hover {
+        .menu-item:hover {
       background: var(--bg-soft);
     }
-
     .menu-divider {
       height: 1px;
       background: var(--border-color);
-      margin: 4px 8px;
+      margin: 7px 6px;
     }
 
-    /* Full-Screen Game Screen (Replaces Popup Window) */
+    /* Full-Screen Game Screen */
     .game-fullscreen {
       position: absolute;
       inset: 0;
@@ -773,7 +813,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       border-color: #fca5a5;
     }
 
-    /* Modals (For Tools, Profile, QR, History, Save) */
+    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -977,75 +1017,59 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       text-align: center;
       max-width: 90%;
     }
+
     /* Expandable Quick Drawer */
-.quick-drawer {
-  display: none;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  padding: 8px;
-  margin-bottom: 8px;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
-  animation: slideDownFade 0.16s ease;
-}
+    .quick-drawer {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      animation: slideDownFade 0.16s ease;
+    }
 
-.quick-drawer.open {
-  display: grid;
-}
+    .quick-drawer.open {
+      display: grid;
+    }
 
-@keyframes slideDownFade {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+    @keyframes slideDownFade {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-.quick-pill-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-soft);
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
+    .quick-pill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-.quick-pill-btn:active {
-  transform: scale(0.95);
-}
+    .quick-pill-btn:active {
+      transform: scale(0.95);
+    }
 
-.quick-pill-btn.sound-on {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #86efac;
-}
-
-.quick-pill-btn.sound-off {
-  background: #fee2e2;
-  color: #b91c1c;
-  border-color: #fca5a5;
-}
-
-.quick-pill-btn.torch-on {
-  background: #fef08a;
-  color: #854d0e;
-  border-color: #facc15;
-  box-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
-}
     /* Itemized List Mode Display */
     .expr-line.list-active {
       display: flex;
       flex-direction: column;
       gap: 4px;
       font-size: 14.5px !important;
-      max-height: 115px;
-      padding-top: 18px;
+      max-height: 102px;
+      padding-top: 14px;
       text-align: left;
+      cursor: default;
     }
 
     .expr-list-row {
@@ -1100,37 +1124,109 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       color: #ffffff !important;
       border-color: #1d4ed8 !important;
     }
+
     .expr-list-row.new-line-ready {
       border: 1px dashed #2563eb;
       opacity: 0.78;
+    }
+
+    /* Quick GST & Discount Pills Bar */
+    .gst-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .gst-strip.hidden {
+      display: none !important;
+    }
+
+    .gst-pill {
+      height: 25px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease;
+    }
+
+    .gst-pill:active {
+      transform: scale(0.94);
+    }
+
+    .gst-pill.tax {
+      color: #15803d;
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .gst-pill.disc {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    body.dark-mode .gst-pill.tax {
+      background: #052e16;
+      color: #bbf7d0;
+      border-color: #14532d;
+    }
+
+    body.dark-mode .gst-pill.disc {
+      background: #450a0a;
+      color: #fecaca;
+      border-color: #7f1d1d;
+    }
+
+    /* Scientific Mode Responsive Adjustment */
+    .app-container:has(.sci-panel.active) .display-box {
+      flex: 0.48 1 78px !important;
+      min-height: 76px !important;
+      max-height: 115px;
+      padding: 7px 14px !important;
+    }
+
+    .app-container:has(.sci-panel.active) .slot-btn {
+      height: 34px;
+    }
+
+    .app-container:has(.sci-panel.active) .key-btn {
+      min-height: 42px;
+      font-size: 21px;
     }
   </style>
 </head>
 <body>
   <div class="app-container">
-    <!-- Top Bar: Menu + Tools + Sound + Dark Mode | Name & Number | Glowing Avatar -->
+    <!-- Top Bar -->
     <div class="top-bar">
       <div class="top-left">
-  <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-      <circle cx="12" cy="5" r="2.3"/>
-      <circle cx="12" cy="12" r="2.3"/>
-      <circle cx="12" cy="19" r="2.3"/>
-    </svg>
-  </button>
+        <button class="icon-btn" id="threeDotBtn" title="Menu" aria-label="Menu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.3"/>
+            <circle cx="12" cy="12" r="2.3"/>
+            <circle cx="12" cy="19" r="2.3"/>
+          </svg>
+        </button>
 
-  <button class="icon-btn" id="toolsGridBtn" title="More Calculators" aria-label="More Calculators">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-    </svg>
-  </button>
+        <button class="icon-btn" id="toolsGridBtn" title="More Calculators" aria-label="More Calculators">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </button>
 
-  <!-- Single Expandable Quick-Controls Button -->
-  <button class="icon-btn" id="quickToolsBtn" onclick="toggleQuickDrawer(event)" title="Quick Controls">🎛️</button>
-</div>
+        <!-- Single Expandable Quick-Controls Button -->
+        <button class="icon-btn" id="quickToolsBtn" onclick="toggleQuickDrawer(event)" title="Quick Controls">🎛️</button>
+      </div>
 
       <div class="user-center" onclick="openProfileModal()" title="Tap to edit profile">
         <div class="user-name" id="headerUserName">Tap to Add Name</div>
@@ -1139,40 +1235,44 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
 
       <div class="avatar-wrap" id="avatarContainer" onclick="openProfileModal()" title="Profile Photo / Logo"></div>
     </div>
-<!-- Expandable Quick Controls Bar (Sound, Dark Mode, Torch) -->
-<div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
-  <button class="quick-pill-btn sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()">
-    <span>🔊</span><small>Sound</small>
-  </button>
-  <button class="quick-pill-btn" id="darkModeBtn" onclick="toggleDarkMode()">
-    <span>🌙</span><small>Theme</small>
-  </button>
-  <button class="quick-pill-btn" id="torchBtn" onclick="toggleTorch()">
-    <span>🔦</span><small>Torch</small>
-  </button>
-</div>
+
+        <!-- Expandable Quick Controls Bar (Game, Dark Mode, History) -->
+    <div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
+      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); openFullScreenGame('balloon')">
+        <span>🎈</span><small>Game</small>
+      </button>
+      <button class="quick-pill-btn" id="darkModeBtn" onclick="toggleDarkMode()">
+        <span>🌙</span><small>Dark</small>
+      </button>
+      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); openHistory()">
+        <span>📜</span><small>History</small>
+      </button>
+    </div>
 
     <!-- Three Dot Dropdown -->
     <div class="dropdown-menu" id="threeDotMenu">
       <button class="menu-item" onclick="toggleDarkMode()">🌓 Switch Dark / Light Mode</button>
-      <button class="menu-item" onclick="toggleScientific()">🔬 Scientific Mode</button>
       <button class="menu-item" onclick="openSavedModal()">📌 Saved Calculations</button>
       <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile &amp; Photo</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
-      <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
-      <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile & Photo</button>
-            <div class="menu-divider"></div>
-      <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openBuyPremiumModal()">👑 Buy Premium Fully Functional App</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
+      <button class="menu-item" onclick="toggleCurrencyStrip()">💱 Show/Hide Currency Strip</button>
+      <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openOfficialWebsiteModal()">🌐 Official Website &amp; More Apps</button>
       <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
-      <button class="menu-item" onclick="installAppPrompt()">📲 Install as App</button>
       <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
       <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
-        <strong>HisabCalc v1.0</strong><br/>
+        <strong>HisabCalco Android v1.1</strong><br/>
         100% Offline • Safe &amp; Local Storage
       </div>
     </div>
-    <!-- Large Display Screen with Analog Wall Clock Watermark -->
+
+    <!-- Large Display Screen with Analog Wall Clock Watermark & Tap-to-Focus Cursor -->
     <div class="display-box">
       <div class="clock-watermark" id="clockWatermark">
         <svg width="112" height="112" viewBox="0 0 120 120">
@@ -1186,13 +1286,13 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
         </svg>
         <div class="watermark-date" id="watermarkDate"></div>
       </div>
-<div class="expr-count-badge" id="exprCountBadge">Count: 0</div>
-      <div class="expr-line" id="exprDisplay"></div>
+      <div class="expr-count-badge" id="exprCountBadge">Count: 0</div>
+      <div class="expr-line" id="exprDisplay" tabindex="0" onclick="handleExprTap(event)"></div>
       <div class="result-line" id="resultDisplay">0</div>
     </div>
 
     <!-- Live 4 Countries Currency Strip (USA, China, Dubai, Russia) -->
-    <div class="currency-strip" onclick="openCurrencyRatesModal()" title="Tap to edit rates">
+    <div class="currency-strip" id="currencyStrip" onclick="openCurrencyRatesModal()" title="Tap to edit rates">
       <div class="curr-pill">
         <span class="curr-label">🇺🇸 USA ($)</span>
         <span class="curr-val" id="rateUsd">$0.00</span>
@@ -1225,15 +1325,24 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="sci-btn" onclick="appendValue('e')">e</button>
     </div>
 
-    <!-- 7 Light Pastel Action Buttons -->
+    <!-- Quick GST & Discount Pills -->
+    <div class="gst-strip" id="gstStrip">
+      <button class="gst-pill tax" onclick="applyQuickPercent('+', 5)">+5% GST</button>
+      <button class="gst-pill tax" onclick="applyQuickPercent('+', 12)">+12% GST</button>
+      <button class="gst-pill tax" onclick="applyQuickPercent('+', 18)">+18% GST</button>
+      <button class="gst-pill disc" onclick="applyQuickPercent('-', 5)">−5% Disc</button>
+      <button class="gst-pill disc" onclick="applyQuickPercent('-', 10)">−10% Disc</button>
+    </div>
+
+    <!-- 7 Light Pastel Action Buttons (Swapped: Keypad Sound is now here!) -->
     <div class="extra-slots-row">
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
-            <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
+      <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
       <button class="slot-btn pastel-pink" onclick="shareFullCalc()">📤<span>Share</span></button>
       <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
       <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
-      <button class="slot-btn pastel-slate" onclick="openFullScreenGame('balloon')">🎈<span>Game</span></button>
+      <button class="slot-btn pastel-slate sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()">🔊<span>Sound</span></button>
     </div>
 
     <!-- Main Keypad -->
@@ -1264,11 +1373,11 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       <button class="key-btn key-equal" onclick="calculateFinal()">=</button>
     </div>
 
-    <!-- FULL-SCREEN GAME VIEW (Same size as Calculator) -->
+    <!-- FULL-SCREEN GAME VIEW -->
     <div class="game-fullscreen" id="gameFullScreenView">
       <div class="game-top-bar">
         <button class="back-calc-btn" onclick="closeFullScreenGame()">← Calculator</button>
-        <span class="game-screen-title">🎮 Brain & Relax Zone</span>
+        <span class="game-screen-title">🎮 Brain &amp; Relax Zone</span>
         <button class="icon-btn" onclick="toggleDarkMode()" title="Dark / Light Mode">🌓</button>
       </div>
 
@@ -1281,7 +1390,7 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
     </div>
   </div>
 
-  <!-- General Modal (For Calculators, Profile, QR, History, Save) -->
+  <!-- General Modal -->
   <div class="modal-overlay" id="mainModal">
     <div class="modal-card" id="modalCardBox">
       <div class="modal-header">
@@ -1295,6 +1404,8 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
   <div class="toast" id="toastMsg"></div>
 
   <script>
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+
     // --- XSS & Input Sanitization Helpers ---
     function escapeHTML(str) {
       if (str === null || str === undefined) return "";
@@ -1310,13 +1421,14 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       if (!str) return "";
       return String(str).replace(/[<>]/g, "").trim().slice(0, maxLen);
     }
+
     let justEvaluated = false;
     let expression = "";
+    let cursorPos = 0;
     let undoStack = [];
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
     let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
     let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
-    let deferredInstallPrompt = null;
 
     let fxRates = JSON.parse(localStorage.getItem("smart_calc_fx") || JSON.stringify({
       USD: 0.0118,
@@ -1339,101 +1451,67 @@ button, .key-btn, .slot-btn, .icon-btn, .sci-btn {
       window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
     }
 
-    // --- PWA Install & Share App ---
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    async function installAppPrompt() {
-      threeDotMenu.classList.remove("open");
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === "accepted") {
-          showToast("App installing...");
-        }
-        deferredInstallPrompt = null;
-      } else {
-        openModal("📲 Install as App", `
-          <div class="info-note">
-            Is Smart Calculator ko apne phone par asli App ki tarah install karne ke liye neeche diye steps follow karein:
-          </div>
-          <div class="result-card" style="margin-top:0;">
-            <strong>Android (Chrome):</strong><br/>
-            1. Browser ke upar right side mein <b>3 dots (⋮)</b> par tap karein.<br/>
-            2. <b>"Add to Home screen"</b> ya <b>"Install app"</b> chunein.<br/><br/>
-            <strong>iPhone (Safari):</strong><br/>
-            1. Neeche <b>Share (⬆️)</b> button dabayein.<br/>
-            2. <b>"Add to Home Screen"</b> par tap karein.
-          </div>
-          <button class="action-btn" style="margin-top:10px;" onclick="closeModal()">Samajh Gaya</button>
-        `);
-      }
-    }
-
+    // --- Share App Link ---
     function shareAppLink() {
       threeDotMenu.classList.remove("open");
       const shareData = {
-        title: "Smart Calculator App",
-        text: "Yeh offline Smart Calculator try karein — Dark Mode, Live Currency, UPI QR, EMI/SIP aur Full-Screen 1-999 Balloon Game ke saath!",
-        url: window.location.href
+        title: "HisabCalco — Smart Offline Calculator & Dual UPI QR",
+        text: "Try HisabCalco — Fast offline calculator with Itemized List Mode, GST/Discount pills, Dual UPI QR, Note Counter & 1-999 Balloon Game!",
+        url: "https://hisabcalco.netlify.app"
       };
       if (navigator.share) {
         navigator.share(shareData).catch(() => {});
       } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`).then(() => {
-          showToast("App link copied! Ab share karein.");
+          showToast("App link copied! Ready to share.");
         });
       } else {
-        showToast("Browser URL copy karke share karein");
+        showToast("Copy the browser URL to share");
       }
     }
 
-    // --- Dark Mode Toggle ---
+    // --- Quick Drawer & Dark Mode Toggle ---
     function toggleQuickDrawer(e) {
-  if (e) e.stopPropagation();
-  threeDotMenu.classList.remove("open");
-  document.getElementById("quickDrawer").classList.toggle("open");
-}
+      if (e) e.stopPropagation();
+      threeDotMenu.classList.remove("open");
+      document.getElementById("quickDrawer").classList.toggle("open");
+    }
 
-// Bahar kahin tap karne par drawer aur menu dono band hon
-document.addEventListener("click", () => {
-  threeDotMenu.classList.remove("open");
-  const qd = document.getElementById("quickDrawer");
-  if (qd) qd.classList.remove("open");
-});
+    document.addEventListener("click", () => {
+      threeDotMenu.classList.remove("open");
+      const qd = document.getElementById("quickDrawer");
+      if (qd) qd.classList.remove("open");
+    });
 
-function updateKeySoundBtnUI() {
-  const btn = document.getElementById("keySoundToggleBtn");
-  if (!btn) return;
-  if (isKeySoundOn) {
-    btn.innerHTML = "<span>🔊</span><small>Unmute</small>";
-    btn.classList.add("sound-on");
-    btn.classList.remove("sound-off");
-  } else {
-    btn.innerHTML = "<span>🔇</span><small>Muted</small>";
-    btn.classList.add("sound-off");
-    btn.classList.remove("sound-on");
-  }
-}
+    function updateKeySoundBtnUI() {
+      const btn = document.getElementById("keySoundToggleBtn");
+      if (!btn) return;
+      if (isKeySoundOn) {
+        btn.innerHTML = "🔊<span>Sound</span>";
+        btn.classList.add("sound-on");
+        btn.classList.remove("sound-off");
+      } else {
+        btn.innerHTML = "🔇<span>Muted</span>";
+        btn.classList.add("sound-off");
+        btn.classList.remove("sound-on");
+      }
+    }
 
-function initDarkMode() {
-  const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
-  document.body.classList.toggle("dark-mode", isDark);
-  const btn = document.getElementById("darkModeBtn");
-  if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
-}
+    function initDarkMode() {
+      const isDark = localStorage.getItem("smart_calc_dark_mode") === "1";
+      document.body.classList.toggle("dark-mode", isDark);
+      const btn = document.getElementById("darkModeBtn");
+      if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
+    }
 
-function toggleDarkMode() {
-  threeDotMenu.classList.remove("open");
-  const isDark = document.body.classList.toggle("dark-mode");
-  localStorage.setItem("smart_calc_dark_mode", isDark ? "1" : "0");
-  const btn = document.getElementById("darkModeBtn");
-  if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
-  showToast(isDark ? "Dark Mode ON" : "Light Mode ON");
-}
-
+    function toggleDarkMode() {
+      threeDotMenu.classList.remove("open");
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("smart_calc_dark_mode", isDark ? "1" : "0");
+      const btn = document.getElementById("darkModeBtn");
+      if (btn) btn.innerHTML = isDark ? "<span>☀️</span><small>Light</small>" : "<span>🌙</span><small>Dark</small>";
+      showToast(isDark ? "Dark Mode ON" : "Light Mode ON");
+    }
 
     function toggleKeySound() {
       isKeySoundOn = !isKeySoundOn;
@@ -1442,7 +1520,7 @@ function toggleDarkMode() {
       if (!isKeySoundOn && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
-      showToast(isKeySoundOn ? "Unmuted: Key voice ON" : "Muted: Key voice OFF");
+      showToast(isKeySoundOn ? "Sound ON" : "Muted");
     }
 
     function speakKeyPress(val) {
@@ -1467,18 +1545,21 @@ function toggleDarkMode() {
       localStorage.setItem("smart_calc_last_expr", expression);
       localStorage.setItem("smart_calc_last_res", resultDisplay.textContent);
     }
-let _sessionSaveTimer = null;
-function debouncedSaveSession() {
-  clearTimeout(_sessionSaveTimer);
-  _sessionSaveTimer = setTimeout(saveLastSession, 300);
-}
+
+    let _sessionSaveTimer = null;
+    function debouncedSaveSession() {
+      clearTimeout(_sessionSaveTimer);
+      _sessionSaveTimer = setTimeout(saveLastSession, 300);
+    }
 
     function restoreLastSession() {
       const lastExpr = localStorage.getItem("smart_calc_last_expr") || "";
       const lastRes = localStorage.getItem("smart_calc_last_res") || "0";
       if (lastExpr || (lastRes && lastRes !== "0")) {
         expression = lastExpr;
-        exprDisplay.textContent = lastExpr;
+        cursorPos = expression.length;
+        updateExprCount();
+        renderExpressionView(expression);
         resultDisplay.textContent = lastRes;
         updateCurrencyStrip(parseFloat(lastRes) || 0);
       }
@@ -1489,7 +1570,7 @@ function debouncedSaveSession() {
       if (document.hidden) saveLastSession();
     });
 
-    // --- Profile Header with Photo Remove & First-Letter Logo ---
+    // --- Profile Header ---
     function loadProfile() {
       const savedName = localStorage.getItem("smart_calc_name") || "";
       const savedPhone = localStorage.getItem("smart_calc_phone") || "";
@@ -1517,7 +1598,7 @@ function debouncedSaveSession() {
 
       openModal("Edit Profile", `
         <div class="form-group">
-          <label>Your Name (Naam ka pehla akshar logo banega)</label>
+          <label>Your / Shop Name (First letter becomes your logo)</label>
           <input type="text" id="profNameInp" maxlength="40" value="${curName}" placeholder="Enter your name" />
         </div>
         <div class="form-group">
@@ -1613,14 +1694,20 @@ function debouncedSaveSession() {
       localStorage.setItem("smart_calc_clock_hide", el.classList.contains("hidden") ? "1" : "0");
     }
 
+    function toggleCurrencyStrip() {
+      threeDotMenu.classList.remove("open");
+      const el = document.getElementById("currencyStrip");
+      if (!el) return;
+      el.classList.toggle("hidden");
+      const isHidden = el.classList.contains("hidden");
+      localStorage.setItem("smart_calc_curr_hide", isHidden ? "1" : "0");
+      showToast(isHidden ? "Currency Strip Hidden" : "Currency Strip Shown");
+    }
+
     // --- Menu & Modal Helpers ---
     threeDotBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       threeDotMenu.classList.toggle("open");
-    });
-
-    document.addEventListener("click", () => {
-      threeDotMenu.classList.remove("open");
     });
 
     toolsGridBtn.addEventListener("click", openToolsHub);
@@ -1638,9 +1725,42 @@ function debouncedSaveSession() {
       document.getElementById("modalCardBox").classList.remove("qr-red-border");
     }
 
-    // --- Calculator Core + Smart Percentage (%) Logic + Undo ---
+    // --- Tap-to-Focus Cursor Editing in Expression Display ---
+    function handleExprTap(e) {
+      if (isListMode || !expression) return;
+      justEvaluated = false;
+      let offset = expression.length;
+
+      if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(e.clientX, e.clientY);
+        if (pos) offset = getTextOffsetInExpr(pos.offsetNode, pos.offset);
+      } else if (document.caretRangeFromPoint) {
+        const range = document.caretRangeFromPoint(e.clientX, e.clientY);
+        if (range) offset = getTextOffsetInExpr(range.startContainer, range.startOffset);
+      }
+
+      cursorPos = Math.max(0, Math.min(expression.length, offset));
+      renderExpressionView(expression);
+    }
+
+    function getTextOffsetInExpr(node, nodeOffset) {
+      let count = 0;
+      const walker = document.createTreeWalker(exprDisplay, NodeFilter.SHOW_TEXT, null);
+      let cur;
+      while ((cur = walker.nextNode())) {
+        const cleanLen = cur.textContent.replace(/\u200B/g, "").length;
+        if (cur === node) {
+          const before = cur.textContent.slice(0, nodeOffset).replace(/\u200B/g, "");
+          return count + before.length;
+        }
+        count += cleanLen;
+      }
+      return expression.length;
+    }
+
+    // --- Calculator Core + Cursor-Aware Editing + Undo ---
     function pushUndo() {
-      undoStack.push(expression);
+      undoStack.push({ expr: expression, pos: cursorPos });
       if (undoStack.length > 40) undoStack.shift();
     }
 
@@ -1649,126 +1769,212 @@ function debouncedSaveSession() {
         showToast("Nothing to undo");
         return;
       }
-      expression = undoStack.pop();
+      const prev = undoStack.pop();
+      expression = prev.expr;
+      cursorPos = prev.pos;
+      justEvaluated = false;
       updateDisplay();
     }
-    /*
+
+    function insertAtCursor(str) {
+      expression = expression.slice(0, cursorPos) + str + expression.slice(cursorPos);
+      cursorPos += str.length;
+    }
+
     function appendValue(val) {
-  const operators = ["+", "-", "×", "÷", "^"];
+      const operators = ["+", "-", "×", "÷", "^"];
 
-  // Agar abhi '=' dabaya gaya tha:
-  if (justEvaluated) {
-    justEvaluated = false;
-    // Agar operator (+, -, ×, ÷, %) dabaye to pichhle result se aage hisab badhega
-    if (!operators.includes(val) && val !== "%") {
-      expression = "";
+      if (justEvaluated) {
+        justEvaluated = false;
+        cursorPos = expression.length;
+        if (!operators.includes(val) && val !== "%") {
+          if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
+            expression += "+";
+            cursorPos = expression.length;
+          }
+        }
+      }
+
+      const leftText = expression.slice(0, cursorPos);
+      const rightText = expression.slice(cursorPos);
+      const prevChar = leftText.slice(-1);
+      const nextChar = rightText.slice(0, 1);
+
+      // 1. Block invalid leading operators
+      if ((operators.includes(val) || val === "%") && leftText === "" && val !== "-") return;
+      if (val === "%" && (prevChar === "%" || prevChar === "." || prevChar === "(" || operators.includes(prevChar))) return;
+
+      // Current number segment before cursor
+      const parts = leftText.split(/[+\-×÷^%(]/);
+      const currentNum = parts[parts.length - 1];
+
+      // 2. Leading Zero Validation
+      if (val === "0" || val === "00") {
+        if (currentNum === "0") return;
+        if (currentNum === "" && val === "00") {
+          val = "0";
+        }
+      }
+
+      // 3. Replace standalone '0' with 1-9
+      if (/^[1-9]$/.test(val) && currentNum === "0") {
+        speakKeyPress(val);
+        pushUndo();
+        expression = leftText.slice(0, -1) + val + rightText;
+        updateDisplay();
+        return;
+      }
+
+      // 4. Double Decimal Validation
+      if (val === ".") {
+        const rightNumPart = rightText.split(/[+\-×÷^%)]/)[0];
+        if (currentNum.includes(".") || rightNumPart.includes(".")) return;
+        if (currentNum === "") val = "0.";
+      }
+
+      speakKeyPress(val);
+      pushUndo();
+
+      // 5. Clean trailing dot before operator
+      if (operators.includes(val) && prevChar === ".") {
+        expression = leftText.slice(0, -1) + rightText;
+        cursorPos--;
+      }
+
+      const updatedPrev = expression.slice(0, cursorPos).slice(-1);
+      // Replace adjacent operator if typing consecutive operators
+      if (operators.includes(val) && operators.includes(updatedPrev)) {
+        if (cursorPos === 1 && updatedPrev === "-") return;
+        expression = expression.slice(0, cursorPos - 1) + val + expression.slice(cursorPos);
+      } else if (operators.includes(val) && operators.includes(nextChar)) {
+        expression = expression.slice(0, cursorPos) + val + expression.slice(cursorPos + 1);
+        cursorPos++;
+      } else {
+        insertAtCursor(val);
+      }
+
+      updateDisplay();
     }
-  }
-  const lastChar = expression.slice(-1);
 
-  // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
-  if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
-  if (val === "%" && (lastChar === "%" || lastChar === "." || operators.includes(lastChar))) return;
-
-  // Current number segment nikalen
-  const parts = expression.split(/[+\-×÷^%(]/);
-  const currentNum = parts[parts.length - 1];
-
-  // 2. Leading Zero Validation: 00000 aur 005 ko rokein
-  if (val === "0" || val === "00") {
-    if (currentNum === "0") return;
-    if (currentNum === "" && val === "00") {
-      val = "0";
-    }
-  }
-
-  // 3. Standalone '0' ke baad 1-9 dabane par '0' replace karein (05 -> 5)
-  if (/^[1-9]$/.test(val) && currentNum === "0") {
-    speakKeyPress(val);
-    pushUndo();
-    expression = expression.slice(0, -1) + val;
-    updateDisplay();
-    return;
-  }
-
-  // 4. Double Decimal Validation (5.5.5 block, .5 -> 0.5)
-  if (val === ".") {
-    if (currentNum.includes(".")) return;
-    if (currentNum === "") val = "0.";
-  }
-
-  speakKeyPress(val);
-  pushUndo();
-
-  // 5. Aakhir mein akela '.' ho aur operator dabaye to '.' hatayein
-  if (operators.includes(val) && lastChar === ".") {
-    expression = expression.slice(0, -1);
-  }
-
-  // Lagatar do operators par purana replace karein
-  if (operators.includes(val) && operators.includes(expression.slice(-1))) {
-    if (expression.length === 1 && expression === "-") return;
-    expression = expression.slice(0, -1) + val;
-  } else {
-    expression += val;
-  }
-
-  updateDisplay();
-}
-    */
-/*
     function appendSci(fn) {
       if (justEvaluated) {
         justEvaluated = false;
-        expression = "";
+        cursorPos = expression.length;
+        if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
+          expression += "+";
+          cursorPos = expression.length;
+        }
       }
       speakKeyPress(fn);
       pushUndo();
-      expression += fn;
+      insertAtCursor(fn);
       updateDisplay();
     }
-    */
-function clearAll() {
-  if (expression !== "") pushUndo();
-  expression = "";
-  justEvaluated = false;
-  exprDisplay.textContent = "";
-  resultDisplay.textContent = "0";
-  updateCurrencyStrip(0);
-  updateExprCount();
-  saveLastSession();
-}
 
-function backspace() {
-  if (!expression) return;
-  justEvaluated = false;
-  pushUndo();
-  expression = expression.slice(0, -1);
-  updateDisplay();
-}
+    function clearAll() {
+      if (expression !== "") pushUndo();
+      expression = "";
+      cursorPos = 0;
+      justEvaluated = false;
+      exprDisplay.innerHTML = "";
+      resultDisplay.textContent = "0";
+      updateCurrencyStrip(0);
+      updateExprCount();
+      saveLastSession();
+    }
+
+    function backspace() {
+      if (!expression || cursorPos <= 0) return;
+      justEvaluated = false;
+      pushUndo();
+      expression = expression.slice(0, cursorPos - 1) + expression.slice(cursorPos);
+      cursorPos--;
+      updateDisplay();
+    }
+
     function formatCalculatorNumber(num) {
-  if (isNaN(num)) return "Error";
-  if (!isFinite(num)) return "Cannot divide by 0";
-  if (Object.is(num, -0) || num === 0) return "0"; // -0 ko 0 banayein
-  if (Math.abs(num) >= 1e15 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
-    return num.toExponential(6).replace(/\.?0+e/, "e");
-  }
-  return Number(num.toFixed(10)).toString(); // 0.1+0.2 = 0.3 & chhote decimals dono safe
-}
+      if (isNaN(num)) return "Error";
+      if (!isFinite(num)) return "Cannot divide by 0";
+      if (Object.is(num, -0) || num === 0) return "0";
+      if (Math.abs(num) >= 1e15 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
+        return num.toExponential(6).replace(/\.?0+e/, "e");
+      }
+      return Number(num.toFixed(10)).toString();
+    }
+
+    let isListMode = localStorage.getItem("smart_calc_list_mode") === "1";
+
+    function updateListModeBtnUI() {
+      const btn = document.getElementById("listModeBtn");
+      if (!btn) return;
+      if (isListMode) {
+        btn.classList.add("list-on");
+        btn.innerHTML = "🔢<span>Normal</span>";
+      } else {
+        btn.classList.remove("list-on");
+        btn.innerHTML = "📋<span>List</span>";
+      }
+    }
+
+    function toggleListMode() {
+      isListMode = !isListMode;
+      localStorage.setItem("smart_calc_list_mode", isListMode ? "1" : "0");
+      if (!isListMode) cursorPos = expression.length;
+      updateListModeBtnUI();
+      updateExprCount();
+      renderExpressionView(expression);
+      showToast(isListMode ? "List View ON" : "Normal View ON");
+    }
 
     function evaluateExpression(raw) {
       if (!raw) return "";
       raw = raw.replace(/[+\-×÷^]+$/, "");
       if (!raw) return "";
       try {
-        // Implicit multiplication support: 2π -> 2*π, 2(5) -> 2*(5), 2sin(30) -> 2*sin(30)
         let formatted = raw
           .replace(/(\d|\)|π|e)(\(|π|e|√|sin|cos|tan|log)/g, "$1*$2")
           .replace(/(\))(\d)/g, "$1*$2")
           .replace(/×/g, "*")
           .replace(/÷/g, "/");
 
-        formatted = formatted.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, "($1 $2 ($1 * $3 / 100))");
+        function applyRunningPercentages(exprStr) {
+          let tokens = [];
+          let cur = "";
+          let depth = 0;
+          for (let i = 0; i < exprStr.length; i++) {
+            const ch = exprStr[i];
+            if (ch === "(") depth++;
+            else if (ch === ")") depth = Math.max(0, depth - 1);
+            if (i > 0 && depth === 0 && (ch === "+" || ch === "-")) {
+              const prev = exprStr[i - 1];
+              if (!["*", "/", "^", "e", "E", "("].includes(prev)) {
+                tokens.push(cur);
+                cur = ch;
+                continue;
+              }
+            }
+            cur += ch;
+          }
+          if (cur) tokens.push(cur);
+
+          if (tokens.length <= 1) return exprStr;
+
+          let accExpr = tokens[0];
+          for (let i = 1; i < tokens.length; i++) {
+            const seg = tokens[i];
+            const op = seg[0];
+            const body = seg.slice(1);
+            const pctMatch = body.match(/^(\d+(?:\.\d+)?)%$/);
+            if (pctMatch) {
+              accExpr = `((${accExpr}) ${op} ((${accExpr}) * ${pctMatch[1]} / 100))`;
+            } else {
+              accExpr = `(${accExpr} ${op} ${body})`;
+            }
+          }
+          return accExpr;
+        }
+
+        formatted = applyRunningPercentages(formatted);
         formatted = formatted.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
 
         formatted = formatted
@@ -1781,14 +1987,17 @@ function backspace() {
           .replace(/log\(/g, "Math.log10(")
           .replace(/\^/g, "**");
 
+        if (/[+\-*/^(]$/.test(formatted)) {
+          return "";
+        }
+
         const openCount = (formatted.match(/\(/g) || []).length;
         const closeCount = (formatted.match(/\)/g) || []).length;
         if (openCount > closeCount) {
           formatted += ")".repeat(openCount - closeCount);
         }
 
-        // Security Whitelist
-        const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10)/g, "");
+        const safeCheck = formatted.replace(/Math\.(sqrt|sin|cos|tan|log10|PI)/g, "");
         if (!/^[0-9+\-*/().eE\s]+$/.test(safeCheck)) {
           return "Error";
         }
@@ -1803,18 +2012,117 @@ function backspace() {
       }
     }
 
-function adjustExpressionZoomAndScroll() {
-  const len = expression.length;
-  if (len > 65) {
-    exprDisplay.style.fontSize = "13.5px";
-  } else if (len > 32) {
-    exprDisplay.style.fontSize = "16.5px";
-  } else {
-    exprDisplay.style.fontSize = "22px";
-  }
-  // Hamesha sabse neeche wali nayi line par auto-scroll karein
-  exprDisplay.scrollTop = exprDisplay.scrollHeight;
-}
+    function parseExpressionItems(raw) {
+      if (!raw) return [];
+      const items = [];
+      let current = "";
+      let depth = 0;
+
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth = Math.max(0, depth - 1);
+
+        if (i > 0 && depth === 0 && (ch === "+" || ch === "-")) {
+          items.push(current);
+          current = ch;
+        } else {
+          current += ch;
+        }
+      }
+      if (current) items.push(current);
+
+      let runningExpr = "";
+      return items.map((chunk, idx) => {
+        const sign = (idx > 0 && (chunk.startsWith("+") || chunk.startsWith("-"))) ? chunk[0] : "";
+        const body = sign ? chunk.slice(1) : chunk;
+        const cleanBody = body.replace(/[+\-×÷^]+$/, "");
+        let subVal = "";
+
+        if (cleanBody) {
+          const pctMatch = cleanBody.match(/^(\d+(?:\.\d+)?)%$/);
+          if (idx > 0 && pctMatch && runningExpr) {
+            const baseVal = parseFloat(evaluateExpression(runningExpr));
+            if (!isNaN(baseVal)) {
+              subVal = formatCalculatorNumber((baseVal * parseFloat(pctMatch[1])) / 100);
+            }
+          } else {
+            const evaluated = evaluateExpression(cleanBody);
+            if (evaluated && evaluated !== "Error" && evaluated !== "Cannot divide by 0") {
+              subVal = evaluated;
+            }
+          }
+        }
+
+        runningExpr += chunk;
+        return {
+          index: idx + 1,
+          sign,
+          term: body || "...",
+          value: subVal
+        };
+      });
+    }
+
+    function renderExpressionView(rawExpr) {
+      if (!isListMode || !rawExpr) {
+        exprDisplay.classList.remove("list-active");
+        if (!rawExpr) {
+          exprDisplay.innerHTML = "";
+          cursorPos = 0;
+        } else {
+          cursorPos = Math.max(0, Math.min(rawExpr.length, cursorPos));
+          const leftPart = escapeHTML(rawExpr.slice(0, cursorPos)).replace(/([+\-×÷])/g, "$1\u200B");
+          const rightPart = escapeHTML(rawExpr.slice(cursorPos)).replace(/([+\-×÷])/g, "$1\u200B");
+          exprDisplay.innerHTML = `${leftPart}<span class="expr-cursor"></span>${rightPart}`;
+        }
+        adjustExpressionZoomAndScroll();
+        return;
+      }
+
+      const items = parseExpressionItems(rawExpr);
+      exprDisplay.classList.add("list-active");
+
+      let rowsHtml = items.map(item => `
+        <div class="expr-list-row">
+          <div class="expr-list-left">
+            <span class="expr-list-idx">${item.index}</span>
+            <span>${item.sign ? `<strong>${escapeHTML(item.sign)}</strong> ` : ""}${escapeHTML(item.term)}</span>
+          </div>
+          <span class="expr-list-val">${item.value !== "" ? "= " + escapeHTML(item.value) : ""}</span>
+        </div>
+      `).join("");
+
+      if (justEvaluated && !/[+\-×÷^]$/.test(rawExpr)) {
+        rowsHtml += `
+          <div class="expr-list-row new-line-ready">
+            <div class="expr-list-left">
+              <span class="expr-list-idx">${items.length + 1}</span>
+              <span style="color:var(--text-secondary);"><strong>+</strong> Next item...</span>
+            </div>
+            <span class="expr-list-val"></span>
+          </div>
+        `;
+      }
+
+      exprDisplay.innerHTML = rowsHtml;
+      exprDisplay.scrollTop = exprDisplay.scrollHeight;
+    }
+
+    function adjustExpressionZoomAndScroll() {
+      const len = expression.length;
+      if (len > 65) {
+        exprDisplay.style.fontSize = "13.5px";
+      } else if (len > 32) {
+        exprDisplay.style.fontSize = "16.5px";
+      } else {
+        exprDisplay.style.fontSize = "19px";
+      }
+      if (cursorPos >= expression.length - 1) {
+        exprDisplay.scrollTop = exprDisplay.scrollHeight;
+      }
+    }
+
     function getCurrentTotalNumber() {
       const txt = resultDisplay.textContent.replace(/,/g, "");
       const num = parseFloat(txt);
@@ -1829,14 +2137,13 @@ function adjustExpressionZoomAndScroll() {
       document.getElementById("rateRub").textContent = "₽" + (val * fxRates.RUB).toFixed(2);
     }
 
-    // --- Edit Currency Rates with Clear Explanation (Wajahat) ---
     function openCurrencyRatesModal() {
       threeDotMenu.classList.remove("open");
       openModal("💱 Edit Currency Rates", `
         <div class="info-note">
-          <strong>Currency Rate Edit karne ki Wajahat:</strong><br/>
-          1. Yeh calculator <b>bina internet (offline)</b> kaam karta hai, isliye market rate badalne par aap khud naya rate update kar sakte hain.<br/>
-          2. Bank, money-changer ya international card par alag margin/fee lagti hai—aap apna exact rate daal kar bilkul sahi conversion dekh sakte hain.
+          <strong>Why Edit Currency Rates?</strong><br/>
+          1. This app works <b>100% offline</b> using pre-defined default rates—update them anytime to match current market rates.<br/>
+          2. Banks and money exchangers apply different margins—enter your exact rate for accurate conversion.
         </div>
         <div class="form-group"><label>🇺🇸 1 INR = USA Dollar (USD)</label><input type="number" step="0.0001" id="inpUsd" value="${fxRates.USD}" /></div>
         <div class="form-group"><label>🇨🇳 1 INR = China Yuan (CNY)</label><input type="number" step="0.0001" id="inpCny" value="${fxRates.CNY}" /></div>
@@ -1860,138 +2167,12 @@ function adjustExpressionZoomAndScroll() {
       closeModal();
       showToast("Currency rates updated!");
     }
-    /*
-function updateExprCount() {
-  const badge = document.getElementById("exprCountBadge");
-  if (!badge) return;
-  // Agar shuru mein minus (-50) laga ho to use chhodkar baaki operators (+, -, ×, ÷) ginega
-  const cleanExpr = expression.replace(/^-/, "");
-  const count = (cleanExpr.match(/[+\-×÷]/g) || []).length;
-  if (count > 0) {
-    badge.textContent = "Count: " + count;
-    badge.style.display = "block";
-  } else {
-    badge.style.display = "none";
-  }
-}
-    */
-/*
-    function updateDisplay() {
-      updateExprCount();
-  // Operators ke baad thin space (\u200B) dene se number beech mein (5 aur 0) nahi tootega
-  exprDisplay.textContent = expression.replace(/([+\-×÷])/g, "$1\u200B");
-  adjustExpressionZoomAndScroll();
 
-  if (!expression) {
-    resultDisplay.textContent = "0";
-    updateCurrencyStrip(0);
-    debouncedSaveSession();
-    return;
-  }
-  const live = evaluateExpression(expression);
-  if (live === "Infinity" || live === "Error") {
-    resultDisplay.textContent = live === "Infinity" ? "Infinity (Too Large)" : "Error";
-    updateCurrencyStrip(0);
-  } else if (live !== "") {
-    resultDisplay.textContent = live;
-    updateCurrencyStrip(parseFloat(live));
-  }
-  debouncedSaveSession();
-}
-
-function calculateFinal() {
-  const res = evaluateExpression(expression);
-  if (res === "Cannot divide by 0" || res === "Error") {
-    resultDisplay.textContent = res;
-    showToast(res);
-    return;
-  }
-  if (res !== "") {
-    pushUndo();
-    const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-    calcHistory.unshift({ expr: sanitizeText(expression, 120), res: sanitizeText(res, 40), time: nowTime });
-    if (calcHistory.length > 50) calcHistory.pop();
-    localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
-    exprDisplay.textContent = expression.replace(/([+\-×÷])/g, "$1\u200B");
-    resultDisplay.textContent = res;
-    updateCurrencyStrip(parseFloat(res));
-    expression = res;
-    justEvaluated = true;
-    updateExprCount();
-    adjustExpressionZoomAndScroll();
-    saveLastSession();
-  }
-}
-    */
-        let isListMode = localStorage.getItem("smart_calc_list_mode") === "1";
-
-    function updateListModeBtnUI() {
-      const btn = document.getElementById("listModeBtn");
-      if (!btn) return;
-      if (isListMode) {
-        btn.classList.add("list-on");
-        btn.innerHTML = "🔢<span>Normal</span>";
-      } else {
-        btn.classList.remove("list-on");
-        btn.innerHTML = "📋<span>List</span>";
-      }
-    }
-
-    function toggleListMode() {
-      isListMode = !isListMode;
-      localStorage.setItem("smart_calc_list_mode", isListMode ? "1" : "0");
-      updateListModeBtnUI();
-      renderExpressionView(expression);
-      showToast(isListMode ? "List View ON 📋" : "Normal View ON");
-    }
-
-    // Expression ko '+' aur '-' par tod kar numbered list items banata hai
-    function parseExpressionItems(raw) {
-      if (!raw) return [];
-      const items = [];
-      let current = "";
-      let depth = 0;
-
-      for (let i = 0; i < raw.length; i++) {
-        const ch = raw[i];
-        if (ch === "(") depth++;
-        else if (ch === ")") depth = Math.max(0, depth - 1);
-
-        if (i > 0 && depth === 0 && (ch === "+" || ch === "-")) {
-          items.push(current);
-          current = ch;
-        } else {
-          current += ch;
-        }
-      }
-      if (current) items.push(current);
-
-      return items.map((chunk, idx) => {
-        const sign = (idx > 0 && (chunk.startsWith("+") || chunk.startsWith("-"))) ? chunk[0] : "";
-        const body = sign ? chunk.slice(1) : chunk;
-        const cleanBody = body.replace(/[+\-×÷^]+$/, "");
-        let subVal = "";
-        if (cleanBody) {
-          const evaluated = evaluateExpression(cleanBody);
-          if (evaluated && evaluated !== "Error" && evaluated !== "Cannot divide by 0") {
-            subVal = evaluated;
-          }
-        }
-        return {
-          index: idx + 1,
-          sign,
-          term: body || "...",
-          value: subVal
-        };
-      });
-    }
-
-        const exprCountBadge = document.getElementById("exprCountBadge");
+    const exprCountBadge = document.getElementById("exprCountBadge");
     let _lastBadgeState = "";
 
     function updateExprCount() {
       if (!exprCountBadge) return;
-      // List Mode mein count hide rahega, sirf Normal Mode mein dikhega
       if (isListMode || !expression) {
         if (_lastBadgeState !== "HIDE") {
           exprCountBadge.style.display = "none";
@@ -2004,7 +2185,6 @@ function calculateFinal() {
       const count = (cleanExpr.match(/[+\-×÷]/g) || []).length;
       const nextText = count > 0 ? "Count: " + count : "HIDE";
 
-      // Sirf tabhi DOM update karein jab number badle (Zero glitch/lag)
       if (nextText !== _lastBadgeState) {
         if (nextText === "HIDE") {
           exprCountBadge.style.display = "none";
@@ -2014,124 +2194,6 @@ function calculateFinal() {
         }
         _lastBadgeState = nextText;
       }
-    }
-
-    function appendValue(val) {
-      const operators = ["+", "-", "×", "÷", "^"];
-
-      // Agar abhi '=' dabaya gaya tha:
-      if (justEvaluated) {
-        justEvaluated = false;
-        // Agar operator (-, ×, ÷, +, %) dabaye to wahi lagega;
-        // Agar number (0-9 ya .) dabaye to purana hisab safe rakh kar apne aap '+' judega!
-        if (!operators.includes(val) && val !== "%") {
-          if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
-            expression += "+";
-          }
-        }
-      }
-
-      const lastChar = expression.slice(-1);
-
-      // 1. Shuru mein operator (+, ×, ÷, ^, %) block karein (sirf '-' allowed)
-      if ((operators.includes(val) || val === "%") && expression === "" && val !== "-") return;
-      if (val === "%" && (lastChar === "%" || lastChar === "." || operators.includes(lastChar))) return;
-
-      // Current number segment nikalen
-      const parts = expression.split(/[+\-×÷^%(]/);
-      const currentNum = parts[parts.length - 1];
-
-      // 2. Leading Zero Validation: 00000 aur 005 ko rokein
-      if (val === "0" || val === "00") {
-        if (currentNum === "0") return;
-        if (currentNum === "" && val === "00") {
-          val = "0";
-        }
-      }
-
-      // 3. Standalone '0' ke baad 1-9 dabane par '0' replace karein (05 -> 5)
-      if (/^[1-9]$/.test(val) && currentNum === "0") {
-        speakKeyPress(val);
-        pushUndo();
-        expression = expression.slice(0, -1) + val;
-        updateDisplay();
-        return;
-      }
-
-      // 4. Double Decimal Validation (5.5.5 block, .5 -> 0.5)
-      if (val === ".") {
-        if (currentNum.includes(".")) return;
-        if (currentNum === "") val = "0.";
-      }
-
-      speakKeyPress(val);
-      pushUndo();
-
-      // 5. Aakhir mein akela '.' ho aur operator dabaye to '.' hatayein
-      if (operators.includes(val) && lastChar === ".") {
-        expression = expression.slice(0, -1);
-      }
-
-      // Lagatar do operators par purana replace karein
-      if (operators.includes(val) && operators.includes(expression.slice(-1))) {
-        if (expression.length === 1 && expression === "-") return;
-        expression = expression.slice(0, -1) + val;
-      } else {
-        expression += val;
-      }
-
-      updateDisplay();
-    }
-
-    function appendSci(fn) {
-      if (justEvaluated) {
-        justEvaluated = false;
-        if (expression !== "" && !/[+\-×÷^]$/.test(expression)) {
-          expression += "+";
-        }
-      }
-      speakKeyPress(fn);
-      pushUndo();
-      expression += fn;
-      updateDisplay();
-    }
-
-    function renderExpressionView(rawExpr) {
-      if (!isListMode || !rawExpr) {
-        exprDisplay.classList.remove("list-active");
-        exprDisplay.textContent = rawExpr ? rawExpr.replace(/([+\-×÷])/g, "$1\u200B") : "";
-        adjustExpressionZoomAndScroll();
-        return;
-      }
-
-      const items = parseExpressionItems(rawExpr);
-      exprDisplay.classList.add("list-active");
-
-      let rowsHtml = items.map(item => `
-        <div class="expr-list-row">
-          <div class="expr-list-left">
-            <span class="expr-list-idx">${item.index}</span>
-            <span>${item.sign ? `<strong>${escapeHTML(item.sign)}</strong> ` : ""}${escapeHTML(item.term)}</span>
-          </div>
-          <span class="expr-list-val">${item.value !== "" ? "= " + escapeHTML(item.value) : ""}</span>
-        </div>
-      `).join("");
-
-      // Agar '=' dabaya gaya hai to List Mode mein neeche nayi line taiyar dikhayein
-      if (justEvaluated && !/[+\-×÷^]$/.test(rawExpr)) {
-        rowsHtml += `
-          <div class="expr-list-row new-line-ready">
-            <div class="expr-list-left">
-              <span class="expr-list-idx">${items.length + 1}</span>
-              <span style="color:var(--text-secondary);"><strong>+</strong> Next item...</span>
-            </div>
-            <span class="expr-list-val"></span>
-          </div>
-        `;
-      }
-
-      exprDisplay.innerHTML = rowsHtml;
-      exprDisplay.scrollTop = exprDisplay.scrollHeight;
     }
 
     function updateDisplay() {
@@ -2164,7 +2226,6 @@ function calculateFinal() {
         return;
       }
       if (res !== "") {
-        // Dubara '=' dabane par duplicate history save hone se rokein
         if (!justEvaluated) {
           pushUndo();
           const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
@@ -2173,8 +2234,8 @@ function calculateFinal() {
           localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
         }
 
-        // Expression ko safe rakhein (delete nahi hoga!) aur '=' state active karein
         justEvaluated = true;
+        cursorPos = expression.length;
         resultDisplay.textContent = res;
         updateCurrencyStrip(parseFloat(res));
         updateExprCount();
@@ -2183,17 +2244,46 @@ function calculateFinal() {
       }
     }
 
-    
-
-/*
-    // --- Copy & Share ---
-    function buildSummaryText() {
-      const expr = exprDisplay.textContent.trim();
-      const total = resultDisplay.textContent.trim();
-      if (!expr || expr === total) return `Total: ${total}`;
-      return `Calculation:\n${expr}\n= ${total}`;
+    function toggleScientific() {
+      threeDotMenu.classList.remove("open");
+      document.getElementById("sciPanel").classList.toggle("active");
     }
-*/
+
+    function toggleGstStrip() {
+      threeDotMenu.classList.remove("open");
+      const el = document.getElementById("gstStrip");
+      if (!el) return;
+      el.classList.toggle("hidden");
+      localStorage.setItem("smart_calc_gst_hide", el.classList.contains("hidden") ? "1" : "0");
+    }
+
+    function applyQuickPercent(op, rate) {
+      if (!expression) {
+        showToast("Please enter an amount first");
+        return;
+      }
+
+      const lastChar = expression.slice(-1);
+      if (["+", "-", "×", "÷", "^", "(", "."].includes(lastChar)) {
+        showToast("Complete the number before applying %");
+        return;
+      }
+
+      const currentVal = parseFloat(evaluateExpression(expression));
+      if (isNaN(currentVal) || currentVal <= 0) {
+        showToast("Enter a positive amount to apply %");
+        return;
+      }
+
+      justEvaluated = false;
+      speakKeyPress(op === "+" ? "plus" : "minus");
+      pushUndo();
+      expression += `${op}${rate}%`;
+      cursorPos = expression.length;
+      updateDisplay();
+    }
+
+    // --- Copy & Share ---
     function buildSummaryText() {
       const total = resultDisplay.textContent.trim();
       if (isListMode && expression) {
@@ -2207,6 +2297,7 @@ function calculateFinal() {
       if (!cleanExpr || cleanExpr === total) return `Total: ${total}`;
       return `Calculation:\n${cleanExpr}\n= ${total}`;
     }
+
     function copyFullCalc() {
       const text = buildSummaryText();
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2221,6 +2312,7 @@ function calculateFinal() {
         showToast("Calculation copied!");
       }
     }
+
     function shareFullCalc() {
       const text = buildSummaryText();
       if (navigator.share) {
@@ -2231,122 +2323,639 @@ function calculateFinal() {
     }
 
     // --- Audio Playback (Total Only) ---
-    function speakTotal() {
-      if (!("speechSynthesis" in window)) {
-        showToast("Audio not supported");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const totalStr = resultDisplay.textContent.trim();
-      const utter = new SpeechSynthesisUtterance(totalStr);
-      utter.lang = "en-IN";
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
+function numberToWords(num) {
+  const ones = [
+    "Zero", "One", "Two", "Three", "Four", "Five",
+    "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
+    "Twelve", "Thirteen", "Fourteen", "Fifteen",
+    "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+  ];
+
+  const tens = [
+    "", "", "Twenty", "Thirty", "Forty",
+    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
+  ];
+
+  function underThousand(n) {
+    let words = "";
+
+    if (n >= 100) {
+      words += ones[Math.floor(n / 100)] + " Hundred ";
+      n %= 100;
     }
 
-// --- Dual UPI ID Setup & Instant Switch QR ---
-let activeUpiSlot = 1;
+    if (n >= 20) {
+      words += tens[Math.floor(n / 10)] + " ";
+      n %= 10;
+    }
 
-function openUpiModal(openQrAfterSave = false) {
-  threeDotMenu.classList.remove("open");
-  const upi1 = escapeHTML(localStorage.getItem("smart_calc_upi") || "");
-  const upi2 = escapeHTML(localStorage.getItem("smart_calc_upi_2") || "");
-  const savedPayee = escapeHTML(localStorage.getItem("smart_calc_payee") || localStorage.getItem("smart_calc_name") || "Merchant");
+    if (n > 0) {
+      words += ones[n] + " ";
+    }
 
-  openModal(upi1 ? "Manage UPI IDs" : "Add UPI ID (First Time)", `
-    <div class="form-group">
-      <label>Payee / Shop Name</label>
-      <input type="text" id="upiPayeeInput" maxlength="40" value="${savedPayee}" placeholder="Shop or Your Name" />
-    </div>
-    <div class="form-group">
-      <label>Primary UPI ID (UPI 1) *</label>
-      <input type="text" id="upiIdInput1" maxlength="60" value="${upi1}" placeholder="example@okaxis" />
-    </div>
-    <div class="form-group">
-      <label>Backup UPI ID (UPI 2 - Server Down ke liye)</label>
-      <input type="text" id="upiIdInput2" maxlength="60" value="${upi2}" placeholder="second@ybl" />
-    </div>
-    <button class="action-btn" onclick="saveUpiId(${openQrAfterSave})">Save UPI Details</button>
-  `);
+    return words.trim();
+  }
+
+  if (num === 0) return "Zero";
+
+  let words = "";
+
+  const units = [
+    [10000000, "Crore"],
+    [100000, "Lakh"],
+    [1000, "Thousand"],
+    [1, ""]
+  ];
+
+  for (const [value, name] of units) {
+    if (num >= value) {
+      const part = Math.floor(num / value);
+      words += underThousand(part) + " ";
+
+      if (name) words += name + " ";
+
+      num %= value;
+    }
+  }
+
+  return words.trim();
 }
 
-function saveUpiId(openQrAfterSave) {
-  const upi1 = sanitizeText(document.getElementById("upiIdInput1").value, 60);
-  const upi2 = sanitizeText(document.getElementById("upiIdInput2").value, 60);
-  const payee = sanitizeText(document.getElementById("upiPayeeInput").value, 40) || "Merchant";
-  const upiRegex = /^[a-zA-Z0-9.\-_]{2,40}@[a-zA-Z0-9]{2,20}$/;
+function speakTotal() {
+  let totalStr = resultDisplay.textContent.trim();
+  totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
 
-  if (!upi1 || !upiRegex.test(upi1)) {
-    showToast("Please enter a valid Primary UPI ID");
-    return;
-  }
-  if (upi2 && !upiRegex.test(upi2)) {
-    showToast("Backup UPI ID format galat hai");
+  const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+
+  if (!match) {
+    showToast("Invalid number");
     return;
   }
 
-  localStorage.setItem("smart_calc_upi", upi1);
-  if (upi2) {
-    localStorage.setItem("smart_calc_upi_2", upi2);
+  const negative = match[1] === "-";
+  const integerStr = match[2];
+  const integerPart = parseInt(integerStr, 10);
+  const decimalPart = match[3];
+
+  const digitWords = [
+    "Zero", "One", "Two", "Three", "Four",
+    "Five", "Six", "Seven", "Eight", "Nine"
+  ];
+
+  let speechText = "";
+
+  // Agar 100 Crore (10 digits) ya usse bada number ho -> purana digit-by-digit fallback
+  if (integerStr.length > 9 || integerPart >= 1000000000) {
+    speechText = integerStr
+      .split("")
+      .map(d => digitWords[Number(d)])
+      .join(" ");
   } else {
-    localStorage.removeItem("smart_calc_upi_2");
-    activeUpiSlot = 1;
+    speechText = numberToWords(integerPart);
   }
-  localStorage.setItem("smart_calc_payee", payee);
-  showToast("UPI IDs saved!");
 
-  if (openQrAfterSave) showQrWindow(1);
-  else closeModal();
-}
+  if (negative) speechText = "Minus " + speechText;
 
-function handleQrClick() {
-  if (isFeatureBlocked("qr")) return;
-  const amt = getCurrentTotalNumber();
-  if (!amt || amt <= 0) {
-    showToast("QR banane ke liye 0 se zyada rakam honi chahiye!");
+  if (decimalPart) {
+    speechText += " Point " +
+      decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
+  }
+
+  // Android WebView ke liye pehle AndroidTTS bridge
+  if (window.AndroidTTS) {
+    window.AndroidTTS.speak(speechText);
     return;
   }
-  const savedUpi1 = localStorage.getItem("smart_calc_upi");
-  if (!savedUpi1) openUpiModal(true);
-  else showQrWindow(activeUpiSlot);
+
+  if (!("speechSynthesis" in window)) {
+    showToast("Audio not supported");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utter = new SpeechSynthesisUtterance(speechText);
+  utter.lang = "en-IN";
+  utter.rate = 0.95;
+
+  window.speechSynthesis.speak(utter);
 }
 
+    // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
+    let activeUpiSlot = 1;
+    let qrAutoAmount = localStorage.getItem("smart_calc_qr_auto_amt") !== "0";
 
-function showQrWindow(slot = 1) {
-  const upi1 = localStorage.getItem("smart_calc_upi") || "";
-  const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
-  activeUpiSlot = (slot === 2 && upi2) ? 2 : 1;
+    function toggleQrAutoAmount(isChecked) {
+      qrAutoAmount = isChecked;
+      localStorage.setItem("smart_calc_qr_auto_amt", isChecked ? "1" : "0");
+      showQrWindow(activeUpiSlot);
+    }
 
-  const currentUpi = activeUpiSlot === 2 ? upi2 : upi1;
-  const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
-  const amt = Math.max(0, getCurrentTotalNumber());
-  const upiLink = `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`;
-  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
+    function openUpiModal(openQrAfterSave = false) {
+      threeDotMenu.classList.remove("open");
+      const upi1 = escapeHTML(localStorage.getItem("smart_calc_upi") || "");
+      const upi2 = escapeHTML(localStorage.getItem("smart_calc_upi_2") || "");
+      const savedPayee = escapeHTML(localStorage.getItem("smart_calc_payee") || localStorage.getItem("smart_calc_name") || "Merchant");
 
-  const switcherHtml = upi2 ? `
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-      <button onclick="showQrWindow(1)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 1 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 1 ? '#fff' : 'var(--text-primary)'};">
-        🏦 UPI 1 (Primary)
-      </button>
-      <button onclick="showQrWindow(2)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 2 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 2 ? '#fff' : 'var(--text-primary)'};">
-        🔄 UPI 2 (Backup)
-      </button>
-    </div>
-  ` : "";
+      openModal(upi1 ? "Manage UPI IDs" : "Add UPI ID (First Time)", `
+        <div class="form-group">
+          <label>Payee / Shop Name</label>
+          <input type="text" id="upiPayeeInput" maxlength="40" value="${savedPayee}" placeholder="Shop or Your Name" />
+        </div>
+        <div class="form-group">
+          <label>Primary UPI ID (UPI 1) *</label>
+          <input type="text" id="upiIdInput1" maxlength="60" value="${upi1}" placeholder="example@okaxis" />
+        </div>
+        <div class="form-group">
+          <label>Backup UPI ID (UPI 2 — For Bank Server Downtime)</label>
+          <input type="text" id="upiIdInput2" maxlength="60" value="${upi2}" placeholder="second@ybl" />
+        </div>
+        <button class="action-btn" onclick="saveUpiId(${openQrAfterSave})">Save UPI Details</button>
+      `);
+    }
 
-  openModal("Scan & Pay QR", `
-    <div style="text-align:center;">
-      ${switcherHtml}
-      <div style="font-size:13px; color:var(--text-secondary); font-weight:700;">${escapeHTML(payee)} (${escapeHTML(currentUpi)})</div>
-      <div style="font-size:26px; font-weight:900; color:#dc2626; margin:4px 0 10px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-      <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2; background:#fff;" />
-      <div class="btn-row">
-        <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${escapeHTML(upiLink)}', ${amt})">📤 Share</button>
-        <button class="action-btn" style="background:#b91c1c;" onclick="closeModal()">✕ Close</button>
-      </div>
-    </div>
-  `, true);
-}
+    function saveUpiId(openQrAfterSave) {
+      const upi1 = sanitizeText(document.getElementById("upiIdInput1").value, 60);
+      const upi2 = sanitizeText(document.getElementById("upiIdInput2").value, 60);
+      const payee = sanitizeText(document.getElementById("upiPayeeInput").value, 40) || "Merchant";
+      const upiRegex = /^[a-zA-Z0-9.\-_]{2,40}@[a-zA-Z0-9]{2,20}$/;
+
+      if (!upi1 || !upiRegex.test(upi1)) {
+        showToast("Please enter a valid Primary UPI ID");
+        return;
+      }
+      if (upi2 && !upiRegex.test(upi2)) {
+        showToast("Invalid Backup UPI ID format");
+        return;
+      }
+
+      localStorage.setItem("smart_calc_upi", upi1);
+      if (upi2) {
+        localStorage.setItem("smart_calc_upi_2", upi2);
+      } else {
+        localStorage.removeItem("smart_calc_upi_2");
+        activeUpiSlot = 1;
+      }
+      localStorage.setItem("smart_calc_payee", payee);
+      showToast("UPI IDs saved!");
+
+      if (openQrAfterSave) showQrWindow(1);
+      else closeModal();
+    }
+
+    function handleQrClick() {
+      if (isFeatureBlocked("qr")) return;
+      const amt = getCurrentTotalNumber();
+      if (!amt || amt <= 0) {
+        showToast("Please enter an amount greater than 0 to generate QR.");
+        return;
+      }
+      const savedUpi1 = localStorage.getItem("smart_calc_upi");
+      if (!savedUpi1) openUpiModal(true);
+      else showQrWindow(activeUpiSlot);
+    }
+
+    // --- Proven 100% Offline QR Code Generator (Standard ISO/IEC 18004) ---
+    const OfflineQR = (function () {
+      function QR8bitByte(data) {
+        this.mode = 4;
+        this.data = data;
+        this.parsedData = Array.from(new TextEncoder().encode(data));
+      }
+      QR8bitByte.prototype = {
+        getLength: function () { return this.parsedData.length; },
+        write: function (buffer) {
+          for (let i = 0; i < this.parsedData.length; i++) {
+            buffer.put(this.parsedData[i], 8);
+          }
+        }
+      };
+
+      function QRBitBuffer() {
+        this.buffer = [];
+        this.length = 0;
+      }
+      QRBitBuffer.prototype = {
+        get: function (index) {
+          const bufIndex = Math.floor(index / 8);
+          return ((this.buffer[bufIndex] >>> (7 - index % 8)) & 1) === 1;
+        },
+        put: function (num, length) {
+          for (let i = 0; i < length; i++) {
+            this.putBit(((num >>> (length - i - 1)) & 1) === 1);
+          }
+        },
+        putBit: function (bit) {
+          const bufIndex = Math.floor(this.length / 8);
+          if (this.buffer.length <= bufIndex) this.buffer.push(0);
+          if (bit) this.buffer[bufIndex] |= (0x80 >>> (this.length % 8));
+          this.length++;
+        }
+      };
+
+      const QRMath = {
+        glog: function (n) {
+          if (n < 1) throw new Error("glog(" + n + ")");
+          return QRMath.LOG_TABLE[n];
+        },
+        gexp: function (n) {
+          while (n < 0) n += 255;
+          while (n >= 256) n -= 255;
+          return QRMath.EXP_TABLE[n];
+        },
+        EXP_TABLE: new Array(256),
+        LOG_TABLE: new Array(256)
+      };
+      for (let i = 0; i < 8; i++) QRMath.EXP_TABLE[i] = 1 << i;
+      for (let i = 8; i < 256; i++) {
+        QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+      }
+      for (let i = 0; i < 255; i++) QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+
+      function QRPolynomial(num, shift) {
+        let offset = 0;
+        while (offset < num.length && num[offset] === 0) offset++;
+        this.num = new Array(num.length - offset + shift);
+        for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+      }
+      QRPolynomial.prototype = {
+        get: function (index) { return this.num[index]; },
+        getLength: function () { return this.num.length; },
+        multiply: function (e) {
+          const num = new Array(this.getLength() + e.getLength() - 1);
+          for (let i = 0; i < this.getLength(); i++) {
+            for (let j = 0; j < e.getLength(); j++) {
+              num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+            }
+          }
+          return new QRPolynomial(num, 0);
+        },
+        mod: function (e) {
+          if (this.getLength() - e.getLength() < 0) return this;
+          const ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+          const num = new Array(this.getLength());
+          for (let i = 0; i < this.getLength(); i++) num[i] = this.get(i);
+          for (let i = 0; i < e.getLength(); i++) {
+            num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
+          }
+          return new QRPolynomial(num, 0).mod(e);
+        }
+      };
+
+      const QRRSBlock = {
+        RS_BLOCK_TABLE: [
+          [1, 26, 19],
+          [1, 44, 34],
+          [1, 70, 55],
+          [1, 100, 80],
+          [1, 134, 108],
+          [2, 86, 68],
+          [2, 98, 78],
+          [2, 121, 97],
+          [2, 146, 116],
+          [2, 86, 68, 2, 87, 69]
+        ],
+        getRSBlocks: function (typeNumber) {
+          const rsBlock = QRRSBlock.RS_BLOCK_TABLE[typeNumber - 1];
+          const list = [];
+          for (let i = 0; i < rsBlock.length / 3; i++) {
+            const count = rsBlock[i * 3 + 0];
+            const totalCount = rsBlock[i * 3 + 1];
+            const dataCount = rsBlock[i * 3 + 2];
+            for (let j = 0; j < count; j++) {
+              list.push({ totalCount, dataCount });
+            }
+          }
+          return list;
+        }
+      };
+
+      const QRUtil = {
+        PATTERN_POSITION_TABLE: [
+          [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+          [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+        ],
+        G15: (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+        G18: (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+        G15_MASK: (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1),
+        getBCHTypeInfo: function (data) {
+          let d = data << 10;
+          while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15)));
+          }
+          return ((data << 10) | d) ^ QRUtil.G15_MASK;
+        },
+        getBCHTypeNumber: function (data) {
+          let d = data << 12;
+          while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18)));
+          }
+          return (data << 12) | d;
+        },
+        getBCHDigit: function (data) {
+          let digit = 0;
+          while (data !== 0) { digit++; data >>>= 1; }
+          return digit;
+        },
+        getPatternPosition: function (typeNumber) {
+          return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+        },
+        getMask: function (maskPattern, i, j) {
+          return (i + j) % 2 === 0;
+        },
+        getErrorCorrectPolynomial: function (errorCorrectLength) {
+          let a = new QRPolynomial([1], 0);
+          for (let i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+          }
+          return a;
+        },
+        getLengthInBits: function (type) {
+          return type < 10 ? 8 : 16;
+        }
+      };
+
+      function QRCodeModel(typeNumber) {
+        this.typeNumber = typeNumber;
+        this.modules = null;
+        this.moduleCount = 0;
+        this.dataList = [];
+      }
+
+      QRCodeModel.prototype = {
+        addData: function (data) {
+          this.dataList.push(new QR8bitByte(data));
+        },
+        make: function () {
+          this.moduleCount = this.typeNumber * 4 + 17;
+          this.modules = new Array(this.moduleCount);
+          for (let row = 0; row < this.moduleCount; row++) {
+            this.modules[row] = new Array(this.moduleCount).fill(null);
+          }
+          this.setupPositionProbePattern(0, 0);
+          this.setupPositionProbePattern(this.moduleCount - 7, 0);
+          this.setupPositionProbePattern(0, this.moduleCount - 7);
+          this.setupPositionAdjustPattern();
+          this.setupTimingPattern();
+          this.setupTypeInfo(0);
+          if (this.typeNumber >= 7) this.setupTypeNumber();
+          const data = QRCodeModel.createData(this.typeNumber, this.dataList);
+          this.mapData(data, 0);
+        },
+        setupPositionProbePattern: function (row, col) {
+          for (let r = -1; r <= 7; r++) {
+            if (row + r <= -1 || this.moduleCount <= row + r) continue;
+            for (let c = -1; c <= 7; c++) {
+              if (col + c <= -1 || this.moduleCount <= col + c) continue;
+              this.modules[row + r][col + c] =
+                (0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                (2 <= r && r <= 4 && 2 <= c && c <= 4);
+            }
+          }
+        },
+        setupTimingPattern: function () {
+          for (let r = 8; r < this.moduleCount - 8; r++) {
+            if (this.modules[r][6] === null) this.modules[r][6] = (r % 2 === 0);
+          }
+          for (let c = 8; c < this.moduleCount - 8; c++) {
+            if (this.modules[6][c] === null) this.modules[6][c] = (c % 2 === 0);
+          }
+        },
+        setupPositionAdjustPattern: function () {
+          const pos = QRUtil.getPatternPosition(this.typeNumber);
+          for (let i = 0; i < pos.length; i++) {
+            for (let j = 0; j < pos.length; j++) {
+              const row = pos[i], col = pos[j];
+              if (this.modules[row][col] !== null) continue;
+              for (let r = -2; r <= 2; r++) {
+                for (let c = -2; c <= 2; c++) {
+                  this.modules[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
+                }
+              }
+            }
+          }
+        },
+        setupTypeNumber: function () {
+          const bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+          for (let i = 0; i < 18; i++) {
+            const mod = ((bits >> i) & 1) === 1;
+            this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+            this.modules[i % 3 + this.moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+          }
+        },
+        setupTypeInfo: function (maskPattern) {
+          const data = (1 << 3) | maskPattern;
+          const bits = QRUtil.getBCHTypeInfo(data);
+          for (let i = 0; i < 15; i++) {
+            const mod = ((bits >> i) & 1) === 1;
+            if (i < 6) this.modules[i][8] = mod;
+            else if (i < 8) this.modules[i + 1][8] = mod;
+            else this.modules[this.moduleCount - 15 + i][8] = mod;
+
+            if (i < 8) this.modules[8][this.moduleCount - i - 1] = mod;
+            else if (i < 9) this.modules[8][15 - i - 1 + 1] = mod;
+            else this.modules[8][15 - i - 1] = mod;
+          }
+          this.modules[this.moduleCount - 8][8] = true;
+        },
+        mapData: function (data, maskPattern) {
+          let inc = -1;
+          let row = this.moduleCount - 1;
+          let bitIndex = 7;
+          let byteIndex = 0;
+          for (let col = this.moduleCount - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            while (true) {
+              for (let c = 0; c < 2; c++) {
+                if (this.modules[row][col - c] === null) {
+                  let dark = false;
+                  if (byteIndex < data.length) {
+                    dark = (((data[byteIndex] >>> bitIndex) & 1) === 1);
+                  }
+                  if (QRUtil.getMask(maskPattern, row, col - c)) dark = !dark;
+                  this.modules[row][col - c] = dark;
+                  bitIndex--;
+                  if (bitIndex === -1) {
+                    byteIndex++;
+                    bitIndex = 7;
+                  }
+                }
+              }
+              row += inc;
+              if (row < 0 || this.moduleCount <= row) {
+                row -= inc;
+                inc = -inc;
+                break;
+              }
+            }
+          }
+        }
+      };
+
+      QRCodeModel.createData = function (typeNumber, dataList) {
+        const rsBlocks = QRRSBlock.getRSBlocks(typeNumber);
+        const buffer = new QRBitBuffer();
+        for (let i = 0; i < dataList.length; i++) {
+          const data = dataList[i];
+          buffer.put(data.mode, 4);
+          buffer.put(data.getLength(), QRUtil.getLengthInBits(typeNumber));
+          data.write(buffer);
+        }
+        let totalDataCount = 0;
+        for (let i = 0; i < rsBlocks.length; i++) totalDataCount += rsBlocks[i].dataCount;
+        if (buffer.length + 4 <= totalDataCount * 8) buffer.put(0, 4);
+        while (buffer.length % 8 !== 0) buffer.putBit(false);
+        while (true) {
+          if (buffer.length >= totalDataCount * 8) break;
+          buffer.put(0xec, 8);
+          if (buffer.length >= totalDataCount * 8) break;
+          buffer.put(0x11, 8);
+        }
+        return QRCodeModel.createBytes(buffer, rsBlocks);
+      };
+
+      QRCodeModel.createBytes = function (buffer, rsBlocks) {
+        let offset = 0;
+        let maxDcCount = 0;
+        let maxEcCount = 0;
+        const dcdata = new Array(rsBlocks.length);
+        const ecdata = new Array(rsBlocks.length);
+
+        for (let r = 0; r < rsBlocks.length; r++) {
+          const dcCount = rsBlocks[r].dataCount;
+          const ecCount = rsBlocks[r].totalCount - dcCount;
+          maxDcCount = Math.max(maxDcCount, dcCount);
+          maxEcCount = Math.max(maxEcCount, ecCount);
+          dcdata[r] = new Array(dcCount);
+          for (let i = 0; i < dcdata[r].length; i++) dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+          offset += dcCount;
+
+          const rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+          const rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+          const modPoly = rawPoly.mod(rsPoly);
+          ecdata[r] = new Array(rsPoly.getLength() - 1);
+          for (let i = 0; i < ecdata[r].length; i++) {
+            const modIndex = i + modPoly.getLength() - ecdata[r].length;
+            ecdata[r][i] = (modIndex >= 0) ? modPoly.get(modIndex) : 0;
+          }
+        }
+
+        let totalCodeCount = 0;
+        for (let i = 0; i < rsBlocks.length; i++) totalCodeCount += rsBlocks[i].totalCount;
+        const data = new Array(totalCodeCount);
+        let index = 0;
+        for (let i = 0; i < maxDcCount; i++) {
+          for (let r = 0; r < rsBlocks.length; r++) {
+            if (i < dcdata[r].length) data[index++] = dcdata[r][i];
+          }
+        }
+        for (let i = 0; i < maxEcCount; i++) {
+          for (let r = 0; r < rsBlocks.length; r++) {
+            if (i < ecdata[r].length) data[index++] = ecdata[r][i];
+          }
+        }
+        return data;
+      };
+
+      function toDataURL(text, pixelSize = 230) {
+        const byteLen = new TextEncoder().encode(text).length;
+        let typeNum = 0;
+        for (let t = 1; t <= 10; t++) {
+          const blocks = QRRSBlock.getRSBlocks(t);
+          const cap = blocks.reduce((s, b) => s + b.dataCount, 0);
+          if (byteLen + (t < 10 ? 2 : 3) <= cap) {
+            typeNum = t;
+            break;
+          }
+        }
+        if (!typeNum) return null;
+
+        const qr = new QRCodeModel(typeNum);
+        qr.addData(text);
+        qr.make();
+
+        const margin = 4;
+        const count = qr.moduleCount;
+        const total = count + margin * 2;
+        const scale = Math.max(4, Math.floor(pixelSize / total));
+        const dim = total * scale;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = dim;
+        canvas.height = dim;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, dim, dim);
+        ctx.fillStyle = "#000000";
+
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.modules[r][c]) {
+              ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+            }
+          }
+        }
+        return canvas.toDataURL("image/png");
+      }
+
+      return { toDataURL };
+    })();
+
+    function showQrWindow(slot = 1) {
+      const upi1 = localStorage.getItem("smart_calc_upi") || "";
+      const upi2 = localStorage.getItem("smart_calc_upi_2") || "";
+      activeUpiSlot = (slot === 2 && upi2) ? 2 : 1;
+
+      const currentUpi = activeUpiSlot === 2 ? upi2 : upi1;
+      const payee = localStorage.getItem("smart_calc_payee") || "Merchant";
+      const amt = Math.max(0, getCurrentTotalNumber());
+
+      // ₹20,000 Amount QR Limit Check
+      if (qrAutoAmount && amt > 50000) {
+        showToast("QR limit ₹50,000 tak hi hai");
+        return;
+      }
+
+      const upiLink = qrAutoAmount
+        ? `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&am=${amt.toFixed(2)}&cu=INR`
+        : `upi://pay?pa=${encodeURIComponent(currentUpi)}&pn=${encodeURIComponent(payee)}&cu=INR`;
+
+      const qrImgUrl = OfflineQR.toDataURL(upiLink, 230) || `https://api.qrserver.com/v1/create-qr-code/?size=230x230&margin=8&data=${encodeURIComponent(upiLink)}`;
+
+      const switcherHtml = upi2 ? `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button onclick="showQrWindow(1)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 1 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 1 ? '#fff' : 'var(--text-primary)'};">
+            🏦 UPI 1 (Primary)
+          </button>
+          <button onclick="showQrWindow(2)" style="padding:8px; border-radius:10px; font-weight:800; font-size:12.5px; cursor:pointer; border:1.5px solid #2563eb; background:${activeUpiSlot === 2 ? '#2563eb' : 'var(--bg-soft)'}; color:${activeUpiSlot === 2 ? '#fff' : 'var(--text-primary)'};">
+            🔄 UPI 2 (Backup)
+          </button>
+        </div>
+      ` : "";
+
+      openModal("Scan & Pay QR", `
+        <div style="text-align:center;">
+          ${switcherHtml}
+          <div style="font-size:13px; color:var(--text-secondary); font-weight:700;">${escapeHTML(payee)} (${escapeHTML(currentUpi)})</div>
+          <div style="font-size:26px; font-weight:900; color:#dc2626; margin:4px 0 8px;">₹${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--text-primary); background:var(--bg-soft); border:1px solid var(--border-color); padding:5px 11px; border-radius:20px; margin-bottom:10px; cursor:pointer;">
+            <input type="checkbox" ${qrAutoAmount ? "checked" : ""} onchange="toggleQrAutoAmount(this.checked)" style="width:15px; height:15px; accent-color:#16a34a; cursor:pointer;" />
+            <span>Auto-fill Amount (Merchant UPI)</span>
+          </label>
+
+          <div>
+            <img id="generatedQrImg" src="${qrImgUrl}" crossorigin="anonymous" alt="UPI QR" style="width:220px; height:220px; border-radius:14px; border:2px solid #fee2e2; background:#fff;" />
+          </div>
+
+          <div class="btn-row">
+            <button class="action-btn" style="background:#16a34a;" onclick="shareQrImage('${escapeHTML(upiLink)}', ${amt})">📤 Share</button>
+            <button class="action-btn" style="background:#b91c1c;" onclick="closeModal()">✕ Close</button>
+          </div>
+        </div>
+      `, true);
+    }
 
     async function shareQrImage(upiLink, amt) {
       const img = document.getElementById("generatedQrImg");
@@ -2368,52 +2977,51 @@ function showQrWindow(slot = 1) {
 
     // --- Save Button & Saved Calculations Section ---
     function openSavePrompt() {
-  if (isFeatureBlocked("save")) return;
-  const rawExpr = exprDisplay.textContent.trim();
-  const rawTotal = resultDisplay.textContent.trim();
-  const numTotal = parseFloat(rawTotal);
+      if (isFeatureBlocked("save")) return;
+      const rawExpr = expression.trim();
+      const rawTotal = resultDisplay.textContent.trim();
+      const numTotal = parseFloat(rawTotal);
 
-  if ((!rawExpr && (!numTotal || numTotal === 0)) || rawTotal === "Error" || rawTotal === "Cannot divide by 0") {
-    showToast("Save karne ke liye pehle koi hisab calculate karein!");
-    return;
-  }
+      if ((!rawExpr && (!numTotal || numTotal === 0)) || rawTotal === "Error" || rawTotal === "Cannot divide by 0") {
+        showToast("Please calculate an amount before saving!");
+        return;
+      }
 
-  const expr = escapeHTML(rawExpr || rawTotal);
-  const total = escapeHTML(rawTotal);
+      const expr = escapeHTML(rawExpr || rawTotal);
+      const total = escapeHTML(rawTotal);
 
-  openModal("📌 Save This Calculation", `
-    <div class="result-card" style="margin-top:0; margin-bottom:10px;">
-      <div style="font-size:12px; color:var(--text-secondary);">Hisab: ${expr}</div>
-      <div style="font-size:20px; font-weight:800; color:#16a34a;">Total: ${total}</div>
-    </div>
-    <div class="form-group">
-      <label>Title / Note (Max 40 characters)</label>
-      <input type="text" id="saveNoteInp" maxlength="40" placeholder="e.g. Dukan Hisab, Party Name..." />
-    </div>
-    <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
-    <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
-  `);
-}
+      openModal("📌 Save This Calculation", `
+        <div class="result-card" style="margin-top:0; margin-bottom:10px;">
+          <div style="font-size:12px; color:var(--text-secondary);">Expression: ${expr}</div>
+          <div style="font-size:20px; font-weight:800; color:#16a34a;">Total: ${total}</div>
+        </div>
+        <div class="form-group">
+          <label>Title / Note (Max 40 characters)</label>
+          <input type="text" id="saveNoteInp" maxlength="40" placeholder="e.g. Shop Bill, Customer Name..." />
+        </div>
+        <button class="action-btn" style="background:#16a34a;" onclick="confirmSaveCalc()">Save Now</button>
+        <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color); margin-top:8px;" onclick="openSavedModal()">View All Saved (${savedCalcs.length})</button>
+      `);
+    }
 
-function confirmSaveCalc() {
-  const title = sanitizeText(document.getElementById("saveNoteInp").value, 40) || "Saved Hisab";
-  const expr = sanitizeText(exprDisplay.textContent.trim() || resultDisplay.textContent.trim(), 100);
-  const total = sanitizeText(resultDisplay.textContent.trim(), 30);
-  const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+    function confirmSaveCalc() {
+      const title = sanitizeText(document.getElementById("saveNoteInp").value, 40) || "Saved Calculation";
+      const expr = sanitizeText(expression.trim() || resultDisplay.textContent.trim(), 100);
+      const total = sanitizeText(resultDisplay.textContent.trim(), 30);
+      const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
 
-  savedCalcs.unshift({ title, expr, total, date: dateStr });
-  if (savedCalcs.length > 100) savedCalcs.pop(); // Storage safety limit
-  localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
-  showToast("Saved successfully!");
-  openSavedModal();
-}
-
+      savedCalcs.unshift({ title, expr, total, date: dateStr });
+      if (savedCalcs.length > 100) savedCalcs.pop();
+      localStorage.setItem("smart_calc_saved", JSON.stringify(savedCalcs));
+      showToast("Saved successfully!");
+      openSavedModal();
+    }
 
     function openSavedModal() {
       threeDotMenu.classList.remove("open");
       if (isFeatureBlocked("save")) return;
       if (savedCalcs.length === 0) {
-        openModal("📌 Saved Calculations", "<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi calculation save nahi hai. Keypad ke upar 'Save' button dabakar save karein.</p>");
+        openModal("📌 Saved Calculations", "<p style='color:var(--text-secondary); font-size:14px;'>No saved calculations yet. Tap the 'Save' button above the keypad to store any calculation.</p>");
         return;
       }
       const listHtml = savedCalcs.map((item, idx) => `
@@ -2435,7 +3043,9 @@ function confirmSaveCalc() {
 
     function loadSavedCalc(idx) {
       pushUndo();
+      justEvaluated = false;
       expression = savedCalcs[idx].total;
+      cursorPos = expression.length;
       updateDisplay();
       closeModal();
       showToast("Loaded into calculator");
@@ -2459,19 +3069,19 @@ function confirmSaveCalc() {
       threeDotMenu.classList.remove("open");
       const infoBox = `
         <div class="info-note">
-          <strong>History kaise save hoti hai?</strong><br/>
-          Jab bhi aap <b>"="</b> dabate hain, calculation aapke phone/browser ki local memory (<i>localStorage</i>) mein bina internet ke save ho jati hai.
+          <strong>How is History Saved?</strong><br/>
+          Every time you press <b>"="</b>, your calculation is saved privately in your device's local memory (<i>localStorage</i>) — 100% offline.
         </div>
       `;
 
       if (calcHistory.length === 0) {
-        openModal("📜 Calculation History", `${infoBox}<p style='color:var(--text-secondary); font-size:14px;'>Abhi koi history nahi hai.</p>`);
+        openModal("📜 Calculation History", `${infoBox}<p style='color:var(--text-secondary); font-size:14px;'>No calculation history yet.</p>`);
         return;
       }
 
       const list = calcHistory.map((item, idx) => `
         <div class="list-item-row">
-             <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
+          <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
             <div style="color:var(--text-secondary); font-size:12.5px;">${escapeHTML(item.expr)} <span style="font-size:11px;">${item.time ? "• " + escapeHTML(item.time) : ""}</span></div>
             <div style="font-weight:800; font-size:17px;">= ${escapeHTML(item.res)}</div>
           </div>
@@ -2486,16 +3096,15 @@ function confirmSaveCalc() {
       `);
     }
 
-    // openHistory() ke andar list mapping mein bas useHistoryByIdx(${idx}) kar dein:
-// <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
-// ye code ko: <div class="list-item-main" onclick="useHistory('${escapeHTML(item.res)}')">
-function useHistoryByIdx(idx) {
-  if (!calcHistory[idx]) return;
-  pushUndo();
-  expression = String(calcHistory[idx].res);
-  updateDisplay();
-  closeModal();
-}
+    function useHistoryByIdx(idx) {
+      if (!calcHistory[idx]) return;
+      pushUndo();
+      justEvaluated = false;
+      expression = String(calcHistory[idx].res);
+      cursorPos = expression.length;
+      updateDisplay();
+      closeModal();
+    }
 
     function deleteSingleHistory(idx) {
       calcHistory.splice(idx, 1);
@@ -2722,7 +3331,7 @@ function useHistoryByIdx(idx) {
       if (poppedCorrectSet.size === targetCells.length) {
         if (currentDigitPos + 1 < targetDigitsList.length) {
           currentDigitPos++;
-          showToast(`Digit "${currentDigit}" done! Ab next digit "${targetDigitsList[currentDigitPos]}" draw karein.`);
+          showToast(`Digit "${currentDigit}" done! Now draw "${targetDigitsList[currentDigitPos]}".`);
           setTimeout(() => setupSingleDigitGrid(), 650);
         } else {
           const comboBonus = targetDigitsList.length > 1 ? 30 : 0;
@@ -2734,7 +3343,7 @@ function useHistoryByIdx(idx) {
             }
             localStorage.setItem("smart_calc_balloon_score", String(balloonScore));
           }
-          showToast(`Ma sha Allah! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
+          showToast(`Very Good! "${targetFullNumber}" complete! ${comboBonus ? "(+30 Combo Bonus!)" : ""}`);
           setTimeout(() => startBalloonPatternRound(balloonLevel), 950);
         }
       }
@@ -2820,7 +3429,7 @@ function useHistoryByIdx(idx) {
       }
     }
 
-    // --- Tools Hub (Percentage, Age, EMI, SIP, Note Count, Scientific) ---
+    // --- Tools Hub ---
     function openToolsHub() {
       openModal("More Calculators", `
         <div class="tools-grid">
@@ -2834,19 +3443,28 @@ function useHistoryByIdx(idx) {
       `);
     }
 
+    function sanitizePositiveInput(el) {
+      if (el && parseFloat(el.value) < 0) {
+        el.value = "";
+      }
+    }
+
     function openPercentTool() {
       openModal("💯 Percentage Calculator", `
-        <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" id="pctBase" placeholder="e.g. 1200" /></div>
-        <div class="form-group"><label>Percentage (%)</label><input type="number" id="pctRate" placeholder="e.g. 18" /></div>
+        <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" min="0" id="pctBase" oninput="sanitizePositiveInput(this)" placeholder="e.g. 1200" /></div>
+        <div class="form-group"><label>Percentage (%)</label><input type="number" min="0" id="pctRate" oninput="sanitizePositiveInput(this)" placeholder="e.g. 18" /></div>
         <button class="action-btn" onclick="calcPercentTool()">Calculate Percentage</button>
-        <div class="result-card" id="pctResult">Amount aur % daal kar hisab dekhein.</div>
+        <div class="result-card" id="pctResult">Enter a positive amount and percentage to calculate.</div>
       `);
     }
 
     function calcPercentTool() {
       const base = parseFloat(document.getElementById("pctBase").value);
       const pct = parseFloat(document.getElementById("pctRate").value);
-      if (isNaN(base) || isNaN(pct)) return;
+      if (isNaN(base) || isNaN(pct) || base < 0 || pct < 0) {
+        document.getElementById("pctResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Negative values are not allowed.</span>`;
+        return;
+      }
       const part = (base * pct) / 100;
       document.getElementById("pctResult").innerHTML = `
         <strong>${pct}% of ${base}</strong> = <strong>${part.toFixed(2)}</strong><br/>
@@ -2859,35 +3477,35 @@ function useHistoryByIdx(idx) {
       openModal("Age Calculator", `
         <div class="form-group"><label>Date of Birth</label><input type="date" id="dobInput" /></div>
         <button class="action-btn" onclick="calcAge()">Calculate Age</button>
-        <div class="result-card" id="ageResult">Apni Date of Birth chunein.</div>
+        <div class="result-card" id="ageResult">Select your Date of Birth above.</div>
       `);
     }
 
     function calcAge() {
-  const dobVal = document.getElementById("dobInput").value;
-  if (!dobVal) return;
-  const dob = new Date(dobVal);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+      const dobVal = document.getElementById("dobInput").value;
+      if (!dobVal) return;
+      const dob = new Date(dobVal);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
-  if (dob > today) {
-    document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Aane wali (Future) date valid nahi hai!</span>`;
-    return;
-  }
+      if (dob > today) {
+        document.getElementById("ageResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Future Date of Birth is not valid!</span>`;
+        return;
+      }
 
-  let years = today.getFullYear() - dob.getFullYear();
-  let months = today.getMonth() - dob.getMonth();
-  let days = today.getDate() - dob.getDate();
-  if (days < 0) {
-    months--;
-    days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-  }
-  if (months < 0) {
-    years--;
-    months += 12;
-  }
-  document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
-}
+      let years = today.getFullYear() - dob.getFullYear();
+      let months = today.getMonth() - dob.getMonth();
+      let days = today.getDate() - dob.getDate();
+      if (days < 0) {
+        months--;
+        days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
+    }
 
     function openEmiCalc() {
       openModal("EMI / Loan Calculator", `
@@ -2895,36 +3513,36 @@ function useHistoryByIdx(idx) {
         <div class="form-group"><label>Interest Rate (% per year)</label><input type="number" id="loanRate" placeholder="10.5" /></div>
         <div class="form-group"><label>Tenure (Months)</label><input type="number" id="loanMonths" placeholder="24" /></div>
         <button class="action-btn" onclick="calcEmi()">Calculate EMI</button>
-        <div class="result-card" id="emiResult">Details bharein aur EMI dekhein.</div>
+        <div class="result-card" id="emiResult">Enter loan details to calculate monthly EMI.</div>
       `);
     }
 
     function calcEmi() {
-  const P = parseFloat(document.getElementById("loanAmt").value);
-  const annualR = parseFloat(document.getElementById("loanRate").value);
-  const N = parseInt(document.getElementById("loanMonths").value, 10);
+      const P = parseFloat(document.getElementById("loanAmt").value);
+      const annualR = parseFloat(document.getElementById("loanRate").value);
+      const N = parseInt(document.getElementById("loanMonths").value, 10);
 
-  if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !N || N <= 0) {
-    document.getElementById("emiResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive amount, rate aur months bharein.</span>`;
-    return;
-  }
+      if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !N || N <= 0) {
+        document.getElementById("emiResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Please enter valid positive loan amount, interest rate, and tenure.</span>`;
+        return;
+      }
 
-  let emi = 0;
-  if (annualR === 0) {
-    emi = P / N;
-  } else {
-    const r = annualR / 12 / 100;
-    emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
-  }
-  const total = emi * N;
-  const fmt = (num) => num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      let emi = 0;
+      if (annualR === 0) {
+        emi = P / N;
+      } else {
+        const r = annualR / 12 / 100;
+        emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
+      }
+      const total = emi * N;
+      const fmt = (num) => num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  document.getElementById("emiResult").innerHTML = `
-    Monthly EMI: <strong>₹${fmt(emi)}</strong><br/>
-    Total Interest: <strong>₹${fmt(total - P)}</strong><br/>
-    Total Payment: <strong>₹${fmt(total)}</strong>
-  `;
-}
+      document.getElementById("emiResult").innerHTML = `
+        Monthly EMI: <strong>₹${fmt(emi)}</strong><br/>
+        Total Interest: <strong>₹${fmt(total - P)}</strong><br/>
+        Total Payment: <strong>₹${fmt(total)}</strong>
+      `;
+    }
 
     function openSipCalc() {
       openModal("SIP Calculator", `
@@ -2932,36 +3550,36 @@ function useHistoryByIdx(idx) {
         <div class="form-group"><label>Expected Return (% per year)</label><input type="number" id="sipRate" placeholder="12" /></div>
         <div class="form-group"><label>Time Period (Years)</label><input type="number" id="sipYears" placeholder="10" /></div>
         <button class="action-btn" onclick="calcSip()">Calculate SIP</button>
-        <div class="result-card" id="sipResult">SIP details bharein.</div>
+        <div class="result-card" id="sipResult">Enter investment details to calculate SIP returns.</div>
       `);
     }
 
     function calcSip() {
-  const P = parseFloat(document.getElementById("sipAmt").value);
-  const annualR = parseFloat(document.getElementById("sipRate").value);
-  const years = parseInt(document.getElementById("sipYears").value, 10);
+      const P = parseFloat(document.getElementById("sipAmt").value);
+      const annualR = parseFloat(document.getElementById("sipRate").value);
+      const years = parseInt(document.getElementById("sipYears").value, 10);
 
-  if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !years || years <= 0) {
-    document.getElementById("sipResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Sahi positive SIP amount, return aur years bharein.</span>`;
-    return;
-  }
+      if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !years || years <= 0) {
+        document.getElementById("sipResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Please enter valid positive SIP amount, return rate, and years.</span>`;
+        return;
+      }
 
-  const n = years * 12;
-  const invested = P * n;
-  let futureVal = invested;
+      const n = years * 12;
+      const invested = P * n;
+      let futureVal = invested;
 
-  if (annualR > 0) {
-    const i = annualR / 12 / 100;
-    futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
-  }
-  const fmt = (num) => Math.round(num).toLocaleString("en-IN");
+      if (annualR > 0) {
+        const i = annualR / 12 / 100;
+        futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+      }
+      const fmt = (num) => Math.round(num).toLocaleString("en-IN");
 
-  document.getElementById("sipResult").innerHTML = `
-    Invested: <strong>₹${fmt(invested)}</strong><br/>
-    Est. Returns: <strong>₹${fmt(futureVal - invested)}</strong><br/>
-    Total Value: <strong>₹${fmt(futureVal)}</strong>
-  `;
-}
+      document.getElementById("sipResult").innerHTML = `
+        Invested: <strong>₹${fmt(invested)}</strong><br/>
+        Est. Returns: <strong>₹${fmt(futureVal - invested)}</strong><br/>
+        Total Value: <strong>₹${fmt(futureVal)}</strong>
+      `;
+    }
 
     function openCurrencyCalc() {
       const notes = [500, 200, 100, 50, 20, 10, 5, 2, 1];
@@ -2978,197 +3596,107 @@ function useHistoryByIdx(idx) {
       `);
     }
 
-    function updateCurrencyTotal() {
-  let grandTotal = 0, totalCount = 0;
-  document.querySelectorAll("#modalBody input[data-denom]").forEach(inp => {
-    const denom = parseInt(inp.dataset.denom, 10);
-    let qty = parseInt(inp.value, 10) || 0;
-if (qty < 0) {
-  qty = 0;
-  inp.value = "";
-} else if (qty > 99999) {
-  qty = 99999;
-  inp.value = 99999;
-}
+        let _currTimer = null;
+    function updateCurrencyStrip(inrAmount) {
+      const strip = document.getElementById("currencyStrip");
+      if (!strip || strip.classList.contains("hidden")) return;
 
-    const sub = denom * qty;
-    document.getElementById(`sub_${denom}`).textContent = `₹${sub.toLocaleString("en-IN")}`;
-    grandTotal += sub;
-    totalCount += qty;
-  });
-  document.getElementById("currencyTotal").innerHTML = `
-    Total Notes: <strong>${totalCount}</strong><br/>
-    Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
-  `;
-}
-    // --- About Us / Licence Popup ---
-function openAboutLicenseModal() {
-  threeDotMenu.classList.remove("open");
-  openModal("ℹ️ About Us & App Licence", `
-    <div style="text-align:center; margin-bottom:12px;">
-      <div style="width:52px; height:52px; margin:0 auto 8px; border-radius:16px; background:linear-gradient(135deg,#16a34a,#2563eb); color:#fff; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(22,163,74,0.28);">
-        HC
-      </div>
-      <div style="font-size:17px; font-weight:900;">HisabCalc — Smart Utility App</div>
-      <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.0 • Build 2026 • Lightweight PWA</div>
-    </div>
-
-    <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
-      <strong>About This App:</strong><br/>
-      HisabCalc ko rozmarra ke hisab-kitab, dukandari, instant UPI QR payment, currency conversion aur brain-training ke liye banaya gaya hai.<br/><br/>
-      <strong>Software Licence &amp; Privacy:</strong><br/>
-      • Yeh software personal aur retail use ke liye licensed hai.<br/>
-      • Aapka sara data (Naam, Photo, UPI ID, Saved Hisab) 100% aapke apne phone mein safe rehta hai.<br/>
-      • Code copying, unauthorized redistribution ya tampering mana hai.
-    </div>
-
-    <div class="btn-row" style="margin-top:14px;">
-      <button class="action-btn" style="background:#2563eb;" onclick="window.location.href='legal-faq.html'">📄 More / Legal</button>
-      <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
-    </div>
-  `);
-}
-/*
-// --- Buy Premium Fully Functional App Popup ---
-function openBuyPremiumModal() {
-  threeDotMenu.classList.remove("open");
-  openModal("👑 Premium Fully Functional App", `
-    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
-      <strong>Lifetime Unrestricted Access:</strong><br/>
-      Bina 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab, Custom Branding &amp; Priority Support) hamesha ke liye unlock karein!
-    </div>
-    <div class="result-card" style="margin-top:0; font-size:13.5px;">
-      ✅ <strong>Zero Offline Lock:</strong> Bina internet ke hamesha sabhi features chalu rahenge.<br/>
-      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
-      ✅ <strong>Custom Shop Branding:</strong> Apne business naam ke saath.
-    </div>
-    <div class="btn-row" style="margin-top:12px;">
-      <button class="action-btn" style="background:#16a34a;" onclick="window.location.href='mailto:imadigitalplus@gmail.com?subject=Buy%20HisabCalc%20Premium%20App'">✉️ Request via Email</button>
-      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
-    </div>
-  `);
-}
-*/
-    function openBuyPremiumModal() {
-  threeDotMenu.classList.remove("open");
-  // Yahan apna asli Play Store ya Website link daalein:
-  const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.hisabcalc.pro";
-  const PREMIUM_WEB_URL = "https://your-premium-website.com";
-
-  openModal("👑 Premium Fully Functional App", `
-    <div class="info-note" style="background:#dcfce7; border-color:#86efac; color:#166534;">
-      <strong>Lifetime Unrestricted Access:</strong><br/>
-      Bina kisi 72-hour offline limit ke sabhi features (Unlimited UPI QR, Saved Hisab &amp; Ad-Free Experience) hamesha ke liye paayein!
-    </div>
-    <div class="result-card" style="margin-top:0; font-size:13.5px;">
-      ✅ <strong>100% Lifetime Offline:</strong> Kabhi internet verification ki zaroorat nahi.<br/>
-      ✅ <strong>Dual UPI QR &amp; Unlimited Save:</strong> Dukandari ke liye full access.<br/>
-      ✅ <strong>Fast &amp; Ad-Free:</strong> Bina kisi rukawat ke.
-    </div>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
-      <button class="action-btn" style="background:#16a34a;" onclick="window.open('${PLAY_STORE_URL}', '_blank')">
-        ▶️ Get it on Google Play Store
-      </button>
-      <button class="action-btn" style="background:#2563eb;" onclick="window.open('${PREMIUM_WEB_URL}', '_blank')">
-        🌐 Open Premium Web Version
-      </button>
-      <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
-    </div>
-  `);
-}
-
-// --- Mobile Flashlight / Torch Control ---
-let torchStream = null;
-let isTorchOn = false;
-
-async function toggleTorch() {
-  const btn = document.getElementById("torchBtn");
-
-  // Agar pehle se ON hai to OFF karein
-  if (isTorchOn && torchStream) {
-    torchStream.getTracks().forEach(track => track.stop());
-    torchStream = null;
-    isTorchOn = false;
-    btn.classList.remove("torch-on");
-    showToast("Torch OFF");
-    return;
-  }
-
-  // Torch ON karne ki koshish
-  try {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast("Is browser mein Torch support nahi hai");
-      return;
+      clearTimeout(_currTimer);
+      _currTimer = setTimeout(() => {
+        const val = Math.abs(inrAmount || 0);
+        document.getElementById("rateUsd").textContent = "$" + (val * fxRates.USD).toFixed(2);
+        document.getElementById("rateCny").textContent = "¥" + (val * fxRates.CNY).toFixed(2);
+        document.getElementById("rateAed").textContent = (val * fxRates.AED).toFixed(2) + " AED";
+        document.getElementById("rateRub").textContent = "₽" + (val * fxRates.RUB).toFixed(2);
+      }, 300);
     }
 
-    torchStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" }
+
+    // --- About Us / Licence Popup ---
+    function openAboutLicenseModal() {
+      threeDotMenu.classList.remove("open");
+      openModal("ℹ️ About Us & App Licence", `
+        <div style="text-align:center; margin-bottom:12px;">
+          <div style="width:52px; height:52px; margin:0 auto 8px; border-radius:16px; background:linear-gradient(135deg,#16a34a,#2563eb); color:#fff; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(22,163,74,0.28);">
+            HC
+          </div>
+          <div style="font-size:17px; font-weight:900;">HisabCalco — Smart Utility App</div>
+          <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Version 1.1 • Build 2026 • Offline Edition</div>
+        </div>
+
+        <div class="result-card" style="margin-top:0; font-size:13px; line-height:1.55;">
+          <strong>About This App:</strong><br/>
+          HisabCalco is designed for fast daily calculations, itemized shop billing, instant Dual UPI QR payments, currency conversion, and brain-training games.<br/><br/>
+          <strong>Software Licence &amp; Privacy Declaration:</strong><br/>
+          • Licensed for personal, educational, and retail counter use.<br/>
+          • 100% Local Storage: Your name, photo, UPI IDs, and saved bills never leave your device.<br/>
+          • Disclaimer: EMI, SIP, and currency conversions are mathematical estimates; verify financial figures with your bank.<br/>
+          • Unauthorized copying or reverse engineering is prohibited.<br/><br/>
+          <div style="text-align:center; font-size:12px; color:var(--text-secondary); font-weight:700;">
+            © 2026 HisabCalco. All Rights Reserved.
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="action-btn" style="background:#2563eb;" onclick="window.open('https://hisabcalco.netlify.app/legal.html', '_blank')">📄 More / Legal</button>
+          <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
+        </div>
+      `);
+    }
+
+    // --- Physical Keyboard Input Support ---
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("mainModal").classList.contains("open")) return;
+      if (document.getElementById("gameFullScreenView").classList.contains("open")) return;
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+      if (/^[0-9.]$/.test(e.key)) {
+        e.preventDefault();
+        appendValue(e.key);
+      } else if (e.key === "+") {
+        e.preventDefault();
+        appendValue("+");
+      } else if (e.key === "-") {
+        e.preventDefault();
+        appendValue("-");
+      } else if (e.key === "*") {
+        e.preventDefault();
+        appendValue("×");
+      } else if (e.key === "/") {
+        e.preventDefault();
+        appendValue("÷");
+      } else if (e.key === "%") {
+        e.preventDefault();
+        appendValue("%");
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculateFinal();
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        backspace();
+      } else if (e.key === "Escape" || e.key === "Delete") {
+        e.preventDefault();
+        clearAll();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (!isListMode && cursorPos > 0) {
+          cursorPos--;
+          renderExpressionView(expression);
+        }
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (!isListMode && cursorPos < expression.length) {
+          cursorPos++;
+          renderExpressionView(expression);
+        }
+      }
     });
 
-    const track = torchStream.getVideoTracks()[0];
-    const capabilities = track.getCapabilities ? track.getCapabilities() : {};
-
-    if (!capabilities.torch) {
-      track.stop();
-      torchStream = null;
-      showToast("Phone flash access available nahi hai");
-      return;
-    }
-
-    await track.applyConstraints({ advanced: [{ torch: true }] });
-    isTorchOn = true;
-    btn.classList.add("torch-on");
-    showToast("Torch ON 🔦");
-  } catch (err) {
-    if (torchStream) {
-      torchStream.getTracks().forEach(t => t.stop());
-      torchStream = null;
-    }
-    showToast("Camera permission dein ya HTTPS par chalayein");
-  }
-}
-// --- Physical Keyboard Input Support ---
-document.addEventListener("keydown", (e) => {
-  // Agar koi modal ya input box khula hai to keyboard calculator ko disturb na kare
-  if (document.getElementById("mainModal").classList.contains("open")) return;
-  if (document.getElementById("gameFullScreenView").classList.contains("open")) return;
-  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-
-  if (/^[0-9.]$/.test(e.key)) {
-    e.preventDefault();
-    appendValue(e.key);
-  } else if (e.key === "+") {
-    e.preventDefault();
-    appendValue("+");
-  } else if (e.key === "-") {
-    e.preventDefault();
-    appendValue("-");
-  } else if (e.key === "*") {
-    e.preventDefault();
-    appendValue("×");
-  } else if (e.key === "/") {
-    e.preventDefault();
-    appendValue("÷");
-  } else if (e.key === "%") {
-    e.preventDefault();
-    appendValue("%");
-  } else if (e.key === "Enter" || e.key === "=") {
-    e.preventDefault();
-    calculateFinal();
-  } else if (e.key === "Backspace") {
-    e.preventDefault();
-    backspace();
-  } else if (e.key === "Escape" || e.key === "Delete") {
-    e.preventDefault();
-    clearAll();
-  }
-});
-
     // Initialize App
-    updateListModeBtnUI();
     initDarkMode();
     loadProfile();
     updateKeySoundBtnUI();
+    updateListModeBtnUI();
     restoreLastSession();
     initClockTicks();
     updateWallClock();
@@ -3176,146 +3704,43 @@ document.addEventListener("keydown", (e) => {
     if (localStorage.getItem("smart_calc_clock_hide") === "1") {
       document.getElementById("clockWatermark").classList.add("hidden");
     }
-// --- Modular 72-Hour Offline Feature Lock & Anti-Tampering ---
-const OFFLINE_TIMER_CONFIG = {
-  hours: 72,       // <-- Yahan se ghante badal sakte hain (e.g., 24, 48, 72, ya test ke liye 0.01)
-  minutes: 0       // <-- Extra minutes agar set karne hon
-};
-
-// Future mein jis bhi feature ko lock karna ho, uska naam yahan likhein:
-const RESTRICTED_FEATURES = ["qr", "save"];
-
-(function initModularWatchdog() {
-  const MAX_OFFLINE_MS = (OFFLINE_TIMER_CONFIG.hours * 60 * 60 * 1000) + (OFFLINE_TIMER_CONFIG.minutes * 60 * 1000);
-  const STORAGE_KEY = "sc_wd_state_v2";
-  const SECRET_SALT = "HC_9821_GUARD_KEY";
-
-  function makeSignature(lastOnline, maxSeen) {
-    const raw = `${lastOnline}|${maxSeen}|${SECRET_SALT}`;
-    let hash = 0;
-    for (let i = 0; i < raw.length; i++) {
-      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-      hash |= 0;
+    if (localStorage.getItem("smart_calc_gst_hide") === "1") {
+      document.getElementById("gstStrip").classList.add("hidden");
     }
-    return hash.toString(36);
-  }
-
-  function saveState(lastOnline, maxSeen) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      o: lastOnline,
-      m: maxSeen,
-      s: makeSignature(lastOnline, maxSeen)
-    }));
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const data = JSON.parse(raw);
-      if (!data || typeof data.o !== "number" || typeof data.m !== "number") return "TAMPERED";
-      if (makeSignature(data.o, data.m) !== data.s) return "TAMPERED";
-      return data;
-    } catch {
-      return "TAMPERED";
-    }
-  }
-
-  // Check karta hai ki abhi offline limit bachi hai ya nahi
-  window.isOfflinePeriodExpired = function () {
-    const now = Date.now();
-    const state = loadState();
-
-    if (state === "TAMPERED") return "Security alert: Storage ya clock tamper hua hai.";
-    if (!state) {
-      saveState(now, now);
-      return false;
-    }
-    if (now + 300000 < state.m) {
-      return "Date/Time peeche ki gayi hai. Sahi date set karke 1 sec internet on karein.";
+    if (localStorage.getItem("smart_calc_curr_hide") === "1") {
+      document.getElementById("currencyStrip").classList.add("hidden");
     }
 
-    saveState(state.o, Math.max(state.m, now));
+    // Play Store Free Version: All features unlocked offline
+    window.isFeatureBlocked = function () { return false; };
 
-    if (now - state.o > MAX_OFFLINE_MS) {
-      return `${OFFLINE_TIMER_CONFIG.hours} ghante offline poore ho gaye hain. Is feature ke liye 1 second internet on karein.`;
+    function openOfficialWebsiteModal() {
+      threeDotMenu.classList.remove("open");
+      const LANDING_URL = "https://hisabcalco.netlify.app";
+      openModal("🌐 Official Website & More", `
+        <div class="info-note">
+          <strong>HisabCalco Official Portal:</strong><br/>
+          Visit our official website for HisabCalco guides, updates, and more tools &amp; apps.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <button class="action-btn" style="background:#16a34a;" onclick="window.open('${LANDING_URL}', '_blank')">
+            🌐 Visit HisabCalco Website
+          </button>
+          <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
+        </div>
+      `);
     }
-    return false;
-  };
-
-  // Kisi bhi button/feature ko lock check karne ka single function
-  window.isFeatureBlocked = function (featureKey) {
-    if (!RESTRICTED_FEATURES.includes(featureKey)) return false;
-
-    const expiredReason = window.isOfflinePeriodExpired();
-    if (!expiredReason) return false;
-
-    // Agar block hai to chhota popup dikhayein (Calculator chalta rahega)
-    openModal("🔒 Feature Offline Locked", `
-      <div class="info-note" style="border-color:#fca5a5; background:#fef2f2; color:#991b1b;">
-        ${escapeHTML(expiredReason)}
-      </div>
-      <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">
-        Normal calculator aur baki tools bina internet ke chalte rahenge. <b>Save</b> aur <b>UPI QR</b> dobara chalu karne ke liye bas 1 second internet on karke neeche button dabayein.
-      </p>
-      <button class="action-btn" style="background:#16a34a;" onclick="window._verifyWatchdogOnline()">
-        🌐 Verify Online (1 Sec) & Unlock
-      </button>
-    `);
-    return true;
-  };
-
-  async function pingServerOneSecond() {
-    if (!navigator.onLine) return false;
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      await fetch("./manifest.json?ping=" + Date.now(), {
-        method: "HEAD",
-        cache: "no-store",
-        signal: controller.signal
+    // Instant touch response (pointerdown) on keypad buttons
+    document.querySelectorAll(".keypad .key-btn").forEach(btn => {
+      const onclickAttr = btn.getAttribute("onclick");
+      if (!onclickAttr) return;
+      btn.removeAttribute("onclick");
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        new Function(onclickAttr).call(btn);
       });
-      clearTimeout(timer);
-      const now = Date.now();
-      saveState(now, now);
-      return true;
-    } catch {
-      return false;
-    }
-  }
+    });
 
-  window._verifyWatchdogOnline = async function () {
-    const ok = await pingServerOneSecond();
-    if (ok) {
-      closeModal();
-      showToast("Verified! Agle 72 ghante ke liye features ON ✅");
-    } else {
-      showToast("Internet connection nahi mila!");
-    }
-  };
-
-  // Jaise hi 1 second ke liye internet aaye, chupchap timer reset ho jaye
-  window.addEventListener("online", pingServerOneSecond);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) pingServerOneSecond();
-  });
-
-  // Startup check
-  pingServerOneSecond().then((ok) => {
-    if (!ok && !loadState()) {
-      const now = Date.now();
-      saveState(now, now);
-    }
-  });
-})();
-
-
-    // Register Service Worker for Offline PWA
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
