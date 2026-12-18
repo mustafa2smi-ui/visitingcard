@@ -535,28 +535,6 @@
     .dropdown-menu.open {
       display: block;
     }
-    /*.menu-item {
-      width: 100%;
-      padding: 9.5px 12px;
-      border: none;
-      background: transparent;
-      text-align: left;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      border-radius: 10px;
-      cursor: pointer;
-    }*/
-    .menu-item:hover {
-      background: var(--bg-soft);
-    }
-/*
-    .menu-divider {
-      height: 1px;
-      background: var(--border-color);
-      margin: 4px 8px;
-    }
-*/
         .menu-item {
       width: 100%;
       padding: 11px 12px;
@@ -569,6 +547,9 @@
       color: var(--text-primary);
       border-radius: 10px;
       cursor: pointer;
+    }
+        .menu-item:hover {
+      background: var(--bg-soft);
     }
     .menu-divider {
       height: 1px;
@@ -1271,16 +1252,16 @@
     <!-- Three Dot Dropdown -->
     <div class="dropdown-menu" id="threeDotMenu">
       <button class="menu-item" onclick="toggleDarkMode()">🌓 Switch Dark / Light Mode</button>
-      <button class="menu-item" onclick="toggleScientific()">🔬 Scientific Mode</button>
       <button class="menu-item" onclick="openSavedModal()">📌 Saved Calculations</button>
       <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile &amp; Photo</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
+      <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <div class="menu-divider"></div>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="toggleCurrencyStrip()">💱 Show/Hide Currency Strip</button>
       <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>
-      <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
-      <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile &amp; Photo</button>
       <div class="menu-divider"></div>
       <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openOfficialWebsiteModal()">🌐 Official Website &amp; More Apps</button>
       <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
