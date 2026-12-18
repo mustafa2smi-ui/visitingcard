@@ -535,7 +535,7 @@
     .dropdown-menu.open {
       display: block;
     }
-
+/*
     .menu-item {
       width: 100%;
       padding: 9.5px 12px;
@@ -548,11 +548,27 @@
       border-radius: 10px;
       cursor: pointer;
     }
+*/
+    /* Three-dot menu items ke beech gap aur clear look */
+.menu-item {
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
+.menu-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+/*
     .menu-item:hover {
       background: var(--bg-soft);
     }
-
+*/
     .menu-divider {
       height: 1px;
       background: var(--border-color);
@@ -1202,6 +1218,17 @@
       min-height: 42px;
       font-size: 21px;
     }
+    .key-btn { /* aapki keypad button ki class */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: none !important; /* 0.08s delay khatam */
+}
+
+.key-btn:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
   </style>
 </head>
 <body>
@@ -1258,13 +1285,14 @@
       <button class="menu-item" onclick="openSavedModal()">📌 Saved Calculations</button>
       <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
+      <div class="menu-divider"></div>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="toggleCurrencyStrip()">💱 Show/Hide Currency Strip</button>
       <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>
       <button class="menu-item" onclick="openCurrencyRatesModal()">💱 Edit Currency Rates</button>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile &amp; Photo</button>
       <div class="menu-divider"></div>
-      <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openOfficialWebsiteModal()">🌐 Official Website &amp; Pro App</button>
+      <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openOfficialWebsiteModal()">🌐 Official Website &amp; More Apps</button>
       <button class="menu-item" onclick="openAboutLicenseModal()">ℹ️ About Us / Licence</button>
       <button class="menu-item" onclick="shareAppLink()">📤 Share App</button>
       <div style="padding: 8px 12px 4px; font-size: 10.5px; color: var(--text-secondary); text-align: center; line-height: 1.35; border-top: 1px dashed var(--border-color); margin-top: 4px;">
@@ -1467,14 +1495,13 @@
       window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
     }
 
-    function openProModal() {
+        function openProModal() {
       document.getElementById("proComingSoonModal").style.display = "flex";
     }
 
     function closeProModal() {
       document.getElementById("proComingSoonModal").style.display = "none";
     }
-
     // --- Share App Link ---
     function shareAppLink() {
       threeDotMenu.classList.remove("open");
@@ -2347,47 +2374,6 @@
     }
 
     // --- Audio Playback (Total Only) ---
-    /*
-function speakTotal() {
-  if (!("speechSynthesis" in window)) {
-    showToast("Audio not supported");
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const totalStr = resultDisplay.textContent.trim();
-
-  const digitWords = {
-    "0": "Zero",
-    "1": "One",
-    "2": "Two",
-    "3": "Three",
-    "4": "Four",
-    "5": "Five",
-    "6": "Six",
-    "7": "Seven",
-    "8": "Eight",
-    "9": "Nine",
-    ".": "Point",
-    "-": "Minus"
-  };
-
-  const speechText = totalStr
-    .replace(/,/g, "")
-    .split("")
-    .map(char => digitWords[char] || "")
-    .filter(Boolean)
-    .join(" ");
-
-  const utter = new SpeechSynthesisUtterance(speechText || totalStr);
-  utter.lang = "en-IN";
-  utter.rate = 0.95;
-
-  window.speechSynthesis.speak(utter);
-}
-*/
-/*
 function numberToWords(num) {
   const ones = [
     "Zero", "One", "Two", "Three", "Four", "Five",
@@ -2447,13 +2433,6 @@ function numberToWords(num) {
 }
 
 function speakTotal() {
-  if (!("speechSynthesis" in window)) {
-    showToast("Audio not supported");
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
   let totalStr = resultDisplay.textContent.trim();
   totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
 
@@ -2465,110 +2444,40 @@ function speakTotal() {
   }
 
   const negative = match[1] === "-";
-  const integerPart = parseInt(match[2], 10);
+  const integerStr = match[2];
+  const integerPart = parseInt(integerStr, 10);
   const decimalPart = match[3];
 
-  let speechText = numberToWords(integerPart);
+  const digitWords = [
+    "Zero", "One", "Two", "Three", "Four",
+    "Five", "Six", "Seven", "Eight", "Nine"
+  ];
+
+  let speechText = "";
+
+  // Agar 100 Crore (10 digits) ya usse bada number ho -> purana digit-by-digit fallback
+  if (integerStr.length > 9 || integerPart >= 1000000000) {
+    speechText = integerStr
+      .split("")
+      .map(d => digitWords[Number(d)])
+      .join(" ");
+  } else {
+    speechText = numberToWords(integerPart);
+  }
 
   if (negative) speechText = "Minus " + speechText;
 
   if (decimalPart) {
-    const digitWords = [
-      "Zero", "One", "Two", "Three", "Four",
-      "Five", "Six", "Seven", "Eight", "Nine"
-    ];
-
     speechText += " Point " +
       decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
   }
 
-  const utter = new SpeechSynthesisUtterance(speechText);
-  utter.lang = "en-IN";
-  utter.rate = 0.95;
-
-  window.speechSynthesis.speak(utter);
-}
-*/
-    
-function numberToWords(num) {
-  const ones = [
-    "Zero", "One", "Two", "Three", "Four",
-    "Five", "Six", "Seven", "Eight", "Nine",
-    "Ten", "Eleven", "Twelve", "Thirteen",
-    "Fourteen", "Fifteen", "Sixteen",
-    "Seventeen", "Eighteen", "Nineteen"
-  ];
-
-  const tens = [
-    "", "", "Twenty", "Thirty", "Forty",
-    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
-  ];
-
-  const scales = [
-    "",
-    "Thousand",
-    "Million",
-    "Billion",
-    "Trillion",
-    "Quadrillion",
-    "Quintillion",
-    "Sextillion",
-    "Septillion",
-    "Octillion",
-    "Nonillion",
-    "Decillion"
-  ];
-
-  function underThousand(n) {
-    let words = "";
-
-    if (n >= 100) {
-      words += ones[Math.floor(n / 100)] + " Hundred ";
-      n %= 100;
-    }
-
-    if (n >= 20) {
-      words += tens[Math.floor(n / 10)] + " ";
-      n %= 10;
-    }
-
-    if (n > 0) {
-      words += ones[n] + " ";
-    }
-
-    return words.trim();
+  // Android WebView ke liye pehle AndroidTTS bridge
+  if (window.AndroidTTS) {
+    window.AndroidTTS.speak(speechText);
+    return;
   }
 
-  if (num === 0n) return "Zero";
-
-  let words = "";
-  let groupIndex = 0;
-
-  while (num > 0n) {
-    const group = Number(num % 1000n);
-
-    if (group > 0) {
-      if (groupIndex >= scales.length) {
-        return null;
-      }
-
-      const groupWords = underThousand(group);
-      const scale = scales[groupIndex];
-
-      words = groupWords +
-        (scale ? " " + scale : "") +
-        (words ? " " + words : "");
-    }
-
-    num /= 1000n;
-    groupIndex++;
-  }
-
-  return words;
-}
-
-
-function speakTotal() {
   if (!("speechSynthesis" in window)) {
     showToast("Audio not supported");
     return;
@@ -2576,58 +2485,12 @@ function speakTotal() {
 
   window.speechSynthesis.cancel();
 
-  let totalStr = resultDisplay.textContent.trim();
-
-  totalStr = totalStr
-    .replace(/,/g, "")
-    .replace(/[₹$]/g, "")
-    .trim();
-
-  const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
-
-  if (!match) {
-    showToast("Invalid number");
-    return;
-  }
-
-  const negative = match[1] === "-";
-  const integerStr = match[2];
-  const decimalPart = match[3];
-
-  const integerValue = BigInt(integerStr);
-
-  let speechText = numberToWords(integerValue);
-
-  if (speechText === null) {
-    showToast("Number is too large");
-    return;
-  }
-
-  if (negative) {
-    speechText = "Minus " + speechText;
-  }
-
-  if (decimalPart) {
-    const digitWords = [
-      "Zero", "One", "Two", "Three", "Four",
-      "Five", "Six", "Seven", "Eight", "Nine"
-    ];
-
-    speechText += " Point " +
-      decimalPart
-        .split("")
-        .map(d => digitWords[Number(d)])
-        .join(" ");
-  }
-
   const utter = new SpeechSynthesisUtterance(speechText);
-
-  utter.lang = "en-US";
+  utter.lang = "en-IN";
   utter.rate = 0.95;
 
   window.speechSynthesis.speak(utter);
 }
-
 
     // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
     let activeUpiSlot = 1;
@@ -3100,8 +2963,8 @@ function speakTotal() {
       const amt = Math.max(0, getCurrentTotalNumber());
 
       // ₹20,000 Amount QR Limit Check
-      if (qrAutoAmount && amt > 20000) {
-        showToast("QR limit ₹20,000 tak hi hai");
+      if (qrAutoAmount && amt > 50000) {
+        showToast("QR limit ₹50,000 tak hi hai");
         return;
       }
 
@@ -3144,7 +3007,6 @@ function speakTotal() {
         </div>
       `, true);
     }
-
 
     async function shareQrImage(upiLink, amt) {
       const img = document.getElementById("generatedQrImg");
@@ -3917,19 +3779,17 @@ function speakTotal() {
       openModal("🌐 Official Website & More", `
         <div class="info-note">
           <strong>HisabCalco Official Portal:</strong><br/>
-          Visit our official website for HisabCalco guides, updates, and Pro version details.
+          Visit our official website for HisabCalco guides, updates, and more tools &amp; apps.
         </div>
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
           <button class="action-btn" style="background:#16a34a;" onclick="window.open('${LANDING_URL}', '_blank')">
             🌐 Visit HisabCalco Website
           </button>
-          <button class="action-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="closeModal(); openProModal();">
-            👑 HisabcalcoPro
-          </button>
           <button class="action-btn" style="background:#475569;" onclick="closeModal()">Close</button>
         </div>
       `);
     }
+
   </script>
 </body>
 </html>
