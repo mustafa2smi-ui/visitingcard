@@ -2496,8 +2496,8 @@
         <div class="btn-row" style="margin-top:12px;">
           <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color);" onclick="useCalcTotalInConverter()">Use Calc Total</button>
           <button class="action-btn" style="background:#2563eb;" onclick="openCurrencyRatesModal()">✏️ Edit Rates</button>
-          <button class="action-btn" style="background:#16a34a; margin-top:8px;" onclick="openAddCountryModal()">+ Add Custom Country</button>
         </div>
+        <button class="action-btn" style="background:#16a34a; margin-top:8px;" onclick="openAddCountryModal()">+ Add Custom Country</button>
       `);
 
       renderCurrencyConversions();
@@ -2658,7 +2658,7 @@ function saveCustomCountry() {
       showToast("Currency rates saved!");
       openCurrencyConverterModal();
     }
-
+/*
     // --- Copy & Share ---
     function buildSummaryText() {
       const total = resultDisplay.textContent.trim();
@@ -2697,7 +2697,7 @@ function saveCustomCountry() {
         copyFullCalc();
       }
     }
-
+*/
     // --- Audio Playback (Total Only) ---
     function numberToWords(num) {
       const ones = [
@@ -3745,7 +3745,7 @@ function saveCustomCountry() {
         </div>
       `);
     }
-
+/*
     function sanitizePositiveInput(el) {
       if (el && parseFloat(el.value) < 0) el.value = "";
     }
@@ -3781,7 +3781,7 @@ function saveCustomCountry() {
         <div class="result-card" id="ageResult">Select your Date of Birth above.</div>
       `);
     }
-
+*/
     function calcAge() {
       const dobVal = document.getElementById("dobInput").value;
       if (!dobVal) return;
@@ -3807,7 +3807,7 @@ function saveCustomCountry() {
       }
       document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
     }
-
+/*
     function openEmiCalc() {
       openModal("EMI / Loan Calculator", `
         <div class="form-group"><label>Loan Amount (₹)</label><input type="number" id="loanAmt" placeholder="100000" /></div>
@@ -3914,7 +3914,7 @@ function saveCustomCountry() {
         Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
       `;
     }
-    
+    */
     // --- Inline Display Tool Mode (Zero Mobile Keyboard) ---
     let activeToolMode = null; // null | "notes" | "percent" | "emi" | "sip" | "currency"
     let activeToolField = null;
