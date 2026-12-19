@@ -598,30 +598,6 @@
       box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
       opacity: 0.9;
     }
-/*
-    .key-btn {
-      height: 100% !important;
-      min-height: 52px;
-      border: 1px solid var(--border-color);
-      border-radius: 17px;
-      background: var(--btn-num);
-      color: var(--text-primary);
-      font-size: 25px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: none !important;
-    }
-
-    .key-btn:active {
-      transform: scale(0.96);
-      background: var(--btn-num-active);
-      opacity: 0.88;
-    }
-*/
     .key-op {
       background: var(--btn-op);
       color: var(--btn-op-text);
@@ -2692,46 +2668,7 @@ function saveCustomCountry() {
       showToast("Currency rates saved!");
       openCurrencyConverterModal();
     }
-/*
-    // --- Copy & Share ---
-    function buildSummaryText() {
-      const total = resultDisplay.textContent.trim();
-      if (isListMode && expression) {
-        const items = parseExpressionItems(expression);
-        if (items.length > 0) {
-          const lines = items.map(it => `${it.index}. ${it.sign ? it.sign + " " : ""}${it.term}${it.value !== "" ? " = " + it.value : ""}`);
-          return `Itemized Summary:\n${lines.join("\n")}\n------------------\nTotal = ${total}`;
-        }
-      }
-      const cleanExpr = expression.replace(/([+\-×÷])/g, " $1 ").trim();
-      if (!cleanExpr || cleanExpr === total) return `Total: ${total}`;
-      return `Calculation:\n${cleanExpr}\n= ${total}`;
-    }
 
-    function copyFullCalc() {
-      const text = buildSummaryText();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("Calculation copied!"));
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Calculation copied!");
-      }
-    }
-
-    function shareFullCalc() {
-      const text = buildSummaryText();
-      if (navigator.share) {
-        navigator.share({ title: "Calculation", text }).catch(() => {});
-      } else {
-        copyFullCalc();
-      }
-    }
-*/
     // --- Audio Playback (Total Only) ---
     function numberToWords(num) {
       const ones = [
@@ -3779,35 +3716,7 @@ function saveCustomCountry() {
         </div>
       `);
     }
-/*
-    function sanitizePositiveInput(el) {
-      if (el && parseFloat(el.value) < 0) el.value = "";
-    }
 
-    function openPercentTool() {
-      openModal("💯 Percentage Calculator", `
-        <div class="form-group"><label>Amount / Total Value (₹)</label><input type="number" min="0" id="pctBase" oninput="sanitizePositiveInput(this)" placeholder="e.g. 1200" /></div>
-        <div class="form-group"><label>Percentage (%)</label><input type="number" min="0" id="pctRate" oninput="sanitizePositiveInput(this)" placeholder="e.g. 18" /></div>
-        <button class="action-btn" onclick="calcPercentTool()">Calculate Percentage</button>
-        <div class="result-card" id="pctResult">Enter a positive amount and percentage to calculate.</div>
-      `);
-    }
-
-    function calcPercentTool() {
-      const base = parseFloat(document.getElementById("pctBase").value);
-      const pct = parseFloat(document.getElementById("pctRate").value);
-      if (isNaN(base) || isNaN(pct) || base < 0 || pct < 0) {
-        document.getElementById("pctResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Negative values are not allowed.</span>`;
-        return;
-      }
-      const part = (base * pct) / 100;
-      document.getElementById("pctResult").innerHTML = `
-        <strong>${pct}% of ${base}</strong> = <strong>${part.toFixed(2)}</strong><br/>
-        After Adding (+${pct}%): <strong>${(base + part).toFixed(2)}</strong><br/>
-        After Discount (-${pct}%): <strong>${(base - part).toFixed(2)}</strong>
-      `;
-    }
-*/
     function openAgeCalc() {
       openModal("Age Calculator", `
         <div class="form-group"><label>Date of Birth</label><input type="date" id="dobInput" /></div>
@@ -3841,114 +3750,6 @@ function saveCustomCountry() {
       }
       document.getElementById("ageResult").innerHTML = `<strong>${years} Years, ${months} Months, ${days} Days</strong>`;
     }
-/*
-    function openEmiCalc() {
-      openModal("EMI / Loan Calculator", `
-        <div class="form-group"><label>Loan Amount (₹)</label><input type="number" id="loanAmt" placeholder="100000" /></div>
-        <div class="form-group"><label>Interest Rate (% per year)</label><input type="number" id="loanRate" placeholder="10.5" /></div>
-        <div class="form-group"><label>Tenure (Months)</label><input type="number" id="loanMonths" placeholder="24" /></div>
-        <button class="action-btn" onclick="calcEmi()">Calculate EMI</button>
-        <div class="result-card" id="emiResult">Enter loan details to calculate monthly EMI.</div>
-      `);
-    }
-
-    function calcEmi() {
-      const P = parseFloat(document.getElementById("loanAmt").value);
-      const annualR = parseFloat(document.getElementById("loanRate").value);
-      const N = parseInt(document.getElementById("loanMonths").value, 10);
-
-      if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !N || N <= 0) {
-        document.getElementById("emiResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Please enter valid positive loan amount, interest rate, and tenure.</span>`;
-        return;
-      }
-
-      let emi = 0;
-      if (annualR === 0) emi = P / N;
-      else {
-        const r = annualR / 12 / 100;
-        emi = (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1);
-      }
-      const total = emi * N;
-      const fmt = (num) => num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-      document.getElementById("emiResult").innerHTML = `
-        Monthly EMI: <strong>₹${fmt(emi)}</strong><br/>
-        Total Interest: <strong>₹${fmt(total - P)}</strong><br/>
-        Total Payment: <strong>₹${fmt(total)}</strong>
-      `;
-    }
-
-    function openSipCalc() {
-      openModal("SIP Calculator", `
-        <div class="form-group"><label>Monthly Investment (₹)</label><input type="number" id="sipAmt" placeholder="5000" /></div>
-        <div class="form-group"><label>Expected Return (% per year)</label><input type="number" id="sipRate" placeholder="12" /></div>
-        <div class="form-group"><label>Time Period (Years)</label><input type="number" id="sipYears" placeholder="10" /></div>
-        <button class="action-btn" onclick="calcSip()">Calculate SIP</button>
-        <div class="result-card" id="sipResult">Enter investment details to calculate SIP returns.</div>
-      `);
-    }
-
-    function calcSip() {
-      const P = parseFloat(document.getElementById("sipAmt").value);
-      const annualR = parseFloat(document.getElementById("sipRate").value);
-      const years = parseInt(document.getElementById("sipYears").value, 10);
-
-      if (!P || P <= 0 || isNaN(annualR) || annualR < 0 || !years || years <= 0) {
-        document.getElementById("sipResult").innerHTML = `<span style="color:#dc2626; font-weight:700;">Please enter valid positive SIP amount, return rate, and years.</span>`;
-        return;
-      }
-
-      const n = years * 12;
-      const invested = P * n;
-      let futureVal = invested;
-      if (annualR > 0) {
-        const i = annualR / 12 / 100;
-        futureVal = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
-      }
-      const fmt = (num) => Math.round(num).toLocaleString("en-IN");
-
-      document.getElementById("sipResult").innerHTML = `
-        Invested: <strong>₹${fmt(invested)}</strong><br/>
-        Est. Returns: <strong>₹${fmt(futureVal - invested)}</strong><br/>
-        Total Value: <strong>₹${fmt(futureVal)}</strong>
-      `;
-    }
-
-    // --- Note Count Calculator ---
-    function openCurrencyCalc() {
-      const notes = [500, 200, 100, 50, 20, 10, 5, 2, 1];
-      const rows = notes.map(n => `
-        <div class="note-row">
-          <span>₹${n} ×</span>
-          <input type="number" min="0" data-denom="${n}" oninput="updateCurrencyTotal()" placeholder="0" />
-          <strong id="sub_${n}">₹0</strong>
-        </div>
-      `).join("");
-      openModal("Currency / Note Count", `
-        ${rows}
-        <div class="result-card" id="currencyTotal">Total Notes: <strong>0</strong><br/>Grand Total: <strong>₹0</strong></div>
-      `);
-    }
-
-    function updateCurrencyTotal() {
-      let grandTotal = 0, totalCount = 0;
-      document.querySelectorAll("#modalBody input[data-denom]").forEach(inp => {
-        const denom = parseInt(inp.dataset.denom, 10);
-        let qty = parseInt(inp.value, 10) || 0;
-        if (qty < 0) { qty = 0; inp.value = ""; }
-        else if (qty > 99999) { qty = 99999; inp.value = 99999; }
-
-        const sub = denom * qty;
-        document.getElementById(`sub_${denom}`).textContent = `₹${sub.toLocaleString("en-IN")}`;
-        grandTotal += sub;
-        totalCount += qty;
-      });
-      document.getElementById("currencyTotal").innerHTML = `
-        Total Notes: <strong>${totalCount}</strong><br/>
-        Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
-      `;
-    }
-    */
     // --- Inline Display Tool Mode (Zero Mobile Keyboard) ---
     let activeToolMode = null; // null | "notes" | "percent" | "emi" | "sip" | "currency"
     let activeToolField = null;
