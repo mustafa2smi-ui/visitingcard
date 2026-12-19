@@ -3773,7 +3773,7 @@ function saveCustomCountry() {
         After Discount (-${pct}%): <strong>${(base - part).toFixed(2)}</strong>
       `;
     }
-
+*/
     function openAgeCalc() {
       openModal("Age Calculator", `
         <div class="form-group"><label>Date of Birth</label><input type="date" id="dobInput" /></div>
@@ -3781,7 +3781,7 @@ function saveCustomCountry() {
         <div class="result-card" id="ageResult">Select your Date of Birth above.</div>
       `);
     }
-*/
+
     function calcAge() {
       const dobVal = document.getElementById("dobInput").value;
       if (!dobVal) return;
