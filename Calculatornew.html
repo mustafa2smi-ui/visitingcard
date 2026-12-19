@@ -564,7 +564,41 @@
       gap: 8px;
       min-height: 0;
     }
+    .key-btn {
+      height: 100% !important;
+      min-height: 52px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 48%), var(--btn-num);
+      color: var(--text-primary);
+      font-size: 25px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow:
+        0 3px 6px rgba(15, 23, 42, 0.08),
+        inset 0 2px 3px rgba(255, 255, 255, 0.85),
+        inset 0 -2px 3px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: none !important;
+    }
 
+    body.dark-mode .key-btn {
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 50%), var(--btn-num);
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.35),
+        inset 0 1px 2px rgba(255, 255, 255, 0.14),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .key-btn:active {
+      transform: scale(0.96);
+      background: var(--btn-num-active);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
+      opacity: 0.9;
+    }
+/*
     .key-btn {
       height: 100% !important;
       min-height: 52px;
@@ -587,7 +621,7 @@
       background: var(--btn-num-active);
       opacity: 0.88;
     }
-
+*/
     .key-op {
       background: var(--btn-op);
       color: var(--btn-op-text);
@@ -2820,7 +2854,7 @@ function saveCustomCountry() {
       const payee2 = escapeHTML(localStorage.getItem("smart_calc_payee_2") || "");
 
       openModal(upi1 ? "Manage UPI IDs" : "Add UPI ID (First Time)", `
-        <div style="background:var(--bg-soft); border:1px solid var(--border-color); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="background:var(--bg-soft); border:1.5px solid #c4b5fd; border-radius:12px; padding:10px; margin-bottom:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <strong style="font-size:13px; color:#2563eb;">🏦 UPI 1 (Primary)</strong>
             <button type="button" onclick="clearUpiSlot(1)" style="border:none; background:#fee2e2; color:#dc2626; padding:3px 9px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">✕ Clear</button>
@@ -2835,7 +2869,7 @@ function saveCustomCountry() {
           </div>
         </div>
 
-        <div style="background:var(--bg-soft); border:1px solid var(--border-color); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="background:var(--bg-soft); border:1.5px solid #c4b5fd; border-radius:12px; padding:10px; margin-bottom:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <strong style="font-size:13px; color:#475569;">🔄 UPI 2 (Backup)</strong>
             <button type="button" onclick="clearUpiSlot(2)" style="border:none; background:#fee2e2; color:#dc2626; padding:3px 9px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">✕ Clear</button>
