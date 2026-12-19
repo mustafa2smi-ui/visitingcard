@@ -1295,6 +1295,29 @@
       line-height: 1.45;
       color: var(--text-primary);
     }
+        /* Display box ko 3 fixed hisson mein baantna: Header | Scroll Rows | Fixed Result */
+    .inline-tool-panel {
+      overflow: hidden !important; /* poora panel scroll na ho */
+    }
+    .inline-tool-body {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .inline-summary-bar {
+      flex-shrink: 0;
+      margin-top: 4px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+
+    /* Tool active hone par GST/Discount bar safe & disabled */
+    .app-container:has(.display-box.tool-active) .gst-strip {
+      opacity: 0.35;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -3953,12 +3976,15 @@ function saveCustomCountry() {
           `;
         }).join("");
 
+                // Notes ke andar:
         panel.innerHTML = `
           <div class="inline-tool-header">
             <span class="inline-tool-title">💵 Note Count</span>
             <button type="button" class="inline-tool-close" onclick="closeInlineTool()">✕ Close</button>
           </div>
-          ${rows}
+          <div class="inline-tool-body">
+            ${rows}
+          </div>
           <div class="inline-summary-bar">
             Total Notes: <strong>${totalNotes}</strong> &nbsp;|&nbsp;
             Grand Total: <strong style="color:#16a34a;">₹${grandTotal.toLocaleString("en-IN")}</strong>
