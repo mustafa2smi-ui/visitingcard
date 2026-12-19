@@ -3732,15 +3732,15 @@ function saveCustomCountry() {
     }
 
     // --- Tools Hub ---
-    function openToolsHub() {
+        function openToolsHub() {
       openModal("More Calculators", `
         <div class="tools-grid">
-          <div class="tool-card" onclick="openInlinePercent()"><div class="tool-icon">💯</div><div class="tool-name">Percentage</div></div>
+          <div class="tool-card" onclick="closeModal(); openInlinePercent();"><div class="tool-icon">💯</div><div class="tool-name">Percentage</div></div>
           <div class="tool-card" onclick="openAgeCalc()"><div class="tool-icon">🎂</div><div class="tool-name">Age</div></div>
-          <div class="tool-card" onclick="openEmiCalc()"><div class="tool-icon">🏦</div><div class="tool-name">EMI / Loan</div></div>
-          <div class="tool-card" onclick="openSipCalc()"><div class="tool-icon">📈</div><div class="tool-name">SIP</div></div>
-          <div class="tool-card" onclick="openCurrencyConverterModal()"><div class="tool-icon">💱</div><div class="tool-name">Currency</div></div>
-          <div class="tool-card" onclick="openInlineNotes()"><div class="tool-icon">💵</div><div class="tool-name">Note Count</div></div>
+          <div class="tool-card" onclick="closeModal(); openInlineEmi();"><div class="tool-icon">🏦</div><div class="tool-name">EMI / Loan</div></div>
+          <div class="tool-card" onclick="closeModal(); openInlineSip();"><div class="tool-icon">📈</div><div class="tool-name">SIP</div></div>
+          <div class="tool-card" onclick="closeModal(); openInlineCurrency();"><div class="tool-icon">💱</div><div class="tool-name">Currency</div></div>
+          <div class="tool-card" onclick="closeModal(); openInlineNotes();"><div class="tool-icon">💵</div><div class="tool-name">Note Count</div></div>
           <div class="tool-card" onclick="closeModal(); toggleScientific();"><div class="tool-icon">🔬</div><div class="tool-name">Scientific</div></div>
         </div>
       `);
