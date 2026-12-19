@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DaalDirect — Fresh Daal Home Delivery</title>
   <meta name="theme-color" content="#15803d" />
-  <meta name="description" content="Order farm-fresh, airtight-packed daal delivered straight to your doorstep." />
+  <meta name="description" content="Order farm-fresh, airtight-packed daal delivered straight to your doorstep in Mumbra and Thane." />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: 'unsafe-inline'; img-src 'self' https: data: blob:; script-src 'self' https://checkout.razorpay.com 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com;" />
   <link rel="manifest" href="manifest.json" />
   <style>
@@ -28,25 +28,40 @@
     header {
       position: sticky; top: 0; z-index: 50;
       background: #fff; border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-logo {
       width: 34px; height: 34px; border-radius: 9px;
       background: var(--primary); color: #fff; font-weight: 800;
-      display: grid; place-items: center; font-size: 16px;
+      display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
     }
-    .brand-name { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-    .nav-btns { display: flex; gap: 6px; }
+    .brand-name { font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 10px; color: var(--muted); }
+    .nav-btns { display: flex; align-items: center; gap: 5px; }
     .nav-btn {
       border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 6px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .dots-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      width: 32px; height: 32px; border-radius: 9px; font-size: 18px;
+      font-weight: 800; cursor: pointer; display: grid; place-items: center;
+    }
+    .install-btn {
+      display: none; background: #fef3c7; color: #92400e;
+      border: 1px solid #fde68a; padding: 5px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
 
-    /* Banner */
+    /* Layout & Banners */
     .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .area-banner {
+      background: #fef3c7; border: 1px solid #fde68a; color: #92400e;
+      font-size: 12px; font-weight: 700; padding: 8px 12px;
+      border-radius: 10px; margin-bottom: 12px; text-align: center;
+    }
     .hero {
       background: linear-gradient(135deg, #15803d, #16a34a);
       color: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
@@ -94,7 +109,6 @@
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
     .btn-full { width: 100%; }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
 
     /* Expandable Order Panel */
     .p-expand {
@@ -109,7 +123,7 @@
       width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--primary);
       background: #fff; color: var(--primary); font-size: 18px; font-weight: 700; cursor: pointer;
     }
-    .qty-val { font-size: 15px; font-weight: 800; min-width: 48px; text-align: center; }
+    .qty-val { font-size: 15px; font-weight: 800; min-width: 54px; text-align: center; }
     .live-total { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
     .delivery-note { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
 
@@ -151,8 +165,8 @@
 
     /* Order Tracking */
     .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
-    .order-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; }
+    .order-head { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; white-space: nowrap; }
     .badge.green { background: #dcfce7; color: #166534; }
     .stepper { display: flex; justify-content: space-between; margin-top: 10px; position: relative; }
     .step { flex: 1; text-align: center; font-size: 10px; color: var(--muted); position: relative; }
@@ -162,6 +176,40 @@
     }
     .step.done .step-dot { background: var(--primary); }
     .step.done { color: var(--primary-dark); font-weight: 700; }
+
+    /* Footer */
+    .site-footer {
+      max-width: 720px; margin: 18px auto 0; padding: 16px 14px 24px;
+      text-align: center; font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .footer-legal { margin-top: 6px; font-weight: 700; color: var(--text); }
+    .footer-links { margin-top: 8px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .footer-links a { color: var(--primary-dark); font-weight: 600; text-decoration: none; }
+
+    /* 3-Dot Menu Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 80; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .menu-drawer {
+      position: fixed; top: 0; right: -290px; width: 270px; height: 100vh;
+      background: #fff; z-index: 90; padding: 16px;
+      box-shadow: -4px 0 20px rgba(15, 23, 42, 0.12);
+      transition: right 0.25s ease; overflow-y: auto;
+    }
+    .menu-drawer.open { right: 0; }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .drawer-item {
+      display: block; width: 100%; text-align: left; background: none; border: none;
+      padding: 11px 8px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      color: var(--text); cursor: pointer; text-decoration: none;
+    }
+    .drawer-item:hover { background: #f1f5f9; }
 
     /* Bottom Ads Strip */
     .ads-bar {
@@ -188,12 +236,11 @@
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px;
-      font-size: 12px; font-weight: 600; z-index: 100; display: none;
+      font-size: 12px; font-weight: 600; z-index: 100; display: none; max-width: 92%; text-align: center;
     }
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 10px; }
     .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
     .summary-row.total { font-size: 16px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
-    .install-btn { display: none; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -203,7 +250,7 @@
     <div class="brand-logo">DD</div>
     <div>
       <div class="brand-name" id="brandNameText">DaalDirect</div>
-      <div class="brand-sub">Farm-Fresh Home Delivery</div>
+      <div class="brand-sub">Mumbra &amp; Thane</div>
     </div>
   </div>
   <div class="nav-btns">
@@ -211,6 +258,7 @@
     <button class="nav-btn active" data-view="shopView">Shop</button>
     <button class="nav-btn" data-view="ordersView">Orders</button>
     <button class="nav-btn" data-view="profileView">Profile</button>
+    <button class="dots-btn" id="openDrawerBtn" aria-label="Open menu">⋮</button>
   </div>
 </header>
 
@@ -219,9 +267,12 @@
 <main class="container">
   <!-- SHOP VIEW -->
   <section class="view active" id="shopView">
+    <div class="area-banner">
+      📍 Currently serving <strong>Mumbra &amp; Thane</strong> only
+    </div>
     <div class="hero">
       <h1>Pure Unpolished Daal, Packed Fresh</h1>
-      <p>Direct city dispatch via hyperlocal riders. No middleman markup.</p>
+      <p>Direct local dispatch via hyperlocal riders. No middleman markup.</p>
       <div class="demo-pill" id="modeBadge">Demo Mode Active</div>
     </div>
     <div class="product-grid" id="productGrid"></div>
@@ -247,7 +298,7 @@
       <h2>2. Select Payment Mode</h2>
       <div id="paymentOptionsBox"></div>
       <div class="qr-box" id="upiQrBox" style="display:none;">
-        <div style="font-size:12px; font-weight:700;">Scan UPI QR & Pay <span id="qrAmountText"></span></div>
+        <div style="font-size:12px; font-weight:700;">Scan UPI QR &amp; Pay <span id="qrAmountText"></span></div>
         <img id="upiQrImg" alt="UPI Payment QR" />
         <div class="field" style="text-align:left; margin-top:8px; margin-bottom:0;">
           <label for="utrInput">Enter 12-Digit UTR / Transaction Ref No.</label>
@@ -258,14 +309,14 @@
         <label for="orderNoteInput">Delivery Note (Optional)</label>
         <input type="text" id="orderNoteInput" maxlength="120" placeholder="e.g. Call before arrival / Leave with guard" />
       </div>
-      <button class="btn btn-primary btn-full" id="placeOrderBtn">Confirm & Place Order</button>
+      <button class="btn btn-primary btn-full" id="placeOrderBtn">Confirm &amp; Place Order</button>
     </div>
   </section>
 
   <!-- ORDERS HISTORY & TRACKING VIEW -->
   <section class="view" id="ordersView">
     <div class="card">
-      <h2>My Orders & Live Tracking</h2>
+      <h2>My Orders &amp; Live Tracking</h2>
       <div id="ordersList"></div>
     </div>
   </section>
@@ -289,7 +340,7 @@
       <h2>Saved Addresses (Up to 3)</h2>
       <div id="savedAddrSlots"></div>
       <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
-      <h3 style="font-size:14px; margin-bottom:8px;" id="addrFormHeading">Add / Update Address Slot</h3>
+      <h3 style="font-size:14px; margin-bottom:8px;">Add / Update Address Slot</h3>
       <div class="field">
         <label for="addrSlotSelect">Choose Slot</label>
         <select id="addrSlotSelect">
@@ -308,18 +359,49 @@
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="field">
-          <label for="addrCity">City</label>
-          <input type="text" id="addrCity" maxlength="40" placeholder="e.g. Pune" />
+          <label for="addrCity">City / Area</label>
+          <input type="text" id="addrCity" maxlength="40" placeholder="Mumbra / Thane" />
         </div>
         <div class="field">
-          <label for="addrPin">Pincode</label>
-          <input type="tel" id="addrPin" maxlength="6" placeholder="411001" />
+          <label for="addrPin">Pincode (Mumbra / Thane)</label>
+          <input type="tel" id="addrPin" maxlength="6" placeholder="400612" />
         </div>
       </div>
       <button class="btn btn-primary btn-full" id="saveAddrBtn">Save Address</button>
     </div>
   </section>
 </main>
+
+<!-- Footer Note -->
+<footer class="site-footer" id="siteFooter">
+  <div><strong id="footerBrand">DaalDirect</strong> • Currently serving <strong>Mumbra &amp; Thane</strong></div>
+  <div class="footer-legal" id="footerLegal"></div>
+  <div style="margin-top:8px;">Fresh airtight packing • Damaged or leaking pouches replaced within 24 hours of delivery.</div>
+  <div class="footer-links">
+    <a id="footerWaLink" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
+    <a href="#" id="footerPrivacyBtn">Privacy &amp; Terms</a>
+  </div>
+  <div style="margin-top:8px;">© 2026 DaalDirect. All rights reserved.</div>
+</footer>
+
+<!-- 3-Dot Slide-out Menu Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="menu-drawer" id="menuDrawer" aria-label="Menu">
+  <div class="drawer-head">
+    <strong style="font-size:15px;">Menu</strong>
+    <button class="nav-btn" id="closeDrawerBtn">✕</button>
+  </div>
+  <button class="drawer-item" data-drawer-view="shopView">🛍️ Shop Daal</button>
+  <button class="drawer-item" data-drawer-view="ordersView">📦 Orders &amp; Tracking</button>
+  <button class="drawer-item" data-drawer-view="profileView">👤 Profile &amp; 3 Addresses</button>
+  <a class="drawer-item" id="waSupportLink" target="_blank" rel="noopener noreferrer">💬 WhatsApp Support</a>
+  <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;" />
+  <div style="font-size:12px; color:var(--muted); padding:6px 8px; line-height:1.5;">
+    <strong>Delivery Area:</strong><br/>Currently serving <strong>Mumbra &amp; Thane</strong> only (400612 &amp; Thane pincodes).<br/><br/>
+    <strong>Return Policy:</strong><br/>Damaged or leaking pouches replaced within 24 hours of delivery.
+  </div>
+  <button class="drawer-item" id="clearDemoBtn" style="color:var(--danger); margin-top:8px;">🗑️ Clear Local Orders</button>
+</aside>
 
 <!-- Bottom Ads Carousel -->
 <div class="ads-bar">
@@ -335,6 +417,23 @@
     BRAND_NAME: "DaalDirect",
     FREE_DELIVERY_ABOVE: 399,
     DELIVERY_FEE: 40,
+
+    // Service Area (Mumbra & Thane)
+    SERVICE_AREA_NAME: "Mumbra & Thane",
+    ALLOWED_PINCODES: [
+      "400612", // Mumbra
+      "400601", "400602", "400603", "400604", "400605",
+      "400606", "400607", "400608", "400610", "400615" // Thane
+    ],
+
+    // Legal Toggles (Show only when you have valid registrations)
+    SHOW_FSSAI: false,
+    FSSAI_NO: "1152XXXXXXXXXX",
+    SHOW_GST: false,
+    GST_NO: "27XXXXXXXXXXXXX",
+
+    // WhatsApp Business Support Number (with 91 country code, no +)
+    WHATSAPP_SUPPORT: "9198XXXXXXXX",
 
     // Feature Toggles (Demo vs Live)
     ENABLE_GOOGLE_SHEET: false,     // true after adding GOOGLE_SCRIPT_URL
@@ -391,7 +490,7 @@
 
   // Bottom 3-4 Ad Cards
   const AD_CARDS = [
-    { title: "Free Delivery above ₹399", sub: "Fast metro city rider dispatch", url: "#" },
+    { title: "Free Delivery above ₹399", sub: "Mumbra & Thane doorstep delivery", url: "#" },
     { title: "Family 5kg Combo Pack", sub: "Flat ₹80 OFF • Airtight pouches", url: "#" },
     { title: "100% Unpolished Quality", sub: "No oil polish, no artificial shine", url: "#" },
     { title: "Bulk / Society Orders", sub: "Special rates for apartment groups", url: "#" }
@@ -443,7 +542,7 @@
     t.textContent = msg;
     t.style.display = "block";
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2800);
   }
 
   // =========================================================================
@@ -458,7 +557,7 @@
   PRODUCTS.forEach(p => { qtyMap[p.id] = 1; });
 
   // =========================================================================
-  // 4. NAVIGATION
+  // 4. NAVIGATION & 3-DOT MENU DRAWER
   // =========================================================================
   function switchView(viewId) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -473,6 +572,32 @@
 
   document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  const drawer = document.getElementById("menuDrawer");
+  const backdrop = document.getElementById("drawerBackdrop");
+  function toggleDrawer(open) {
+    drawer.classList.toggle("open", open);
+    backdrop.classList.toggle("open", open);
+  }
+  document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+  document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+  backdrop.addEventListener("click", () => toggleDrawer(false));
+  document.querySelectorAll("[data-drawer-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      toggleDrawer(false);
+      switchView(btn.dataset.drawerView);
+    });
+  });
+  document.getElementById("clearDemoBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEYS.ORDERS);
+    toggleDrawer(false);
+    renderOrders();
+    showToast("Local order history cleared.");
+  });
+  document.getElementById("footerPrivacyBtn").addEventListener("click", e => {
+    e.preventDefault();
+    showToast("Profile & addresses stay on your device until you place an order.");
   });
 
   // =========================================================================
@@ -608,7 +733,7 @@
       list.appendChild(slot);
     });
     if (!hasAny) {
-      list.appendChild(makeEl("div", "empty", "No saved address yet. Please add an address below."));
+      list.appendChild(makeEl("div", "empty", "No saved address yet. Please add a Mumbra or Thane address below."));
     }
 
     // Payment Modes
@@ -666,8 +791,12 @@
       return;
     }
     if (!addr) {
-      showToast("Please add & select a delivery address.");
+      showToast("Please add & select a Mumbra or Thane delivery address.");
       switchView("profileView");
+      return;
+    }
+    if (!APP_CONFIG.ALLOWED_PINCODES.includes(addr.pin)) {
+      showToast(`Currently we deliver only in ${APP_CONFIG.SERVICE_AREA_NAME}.`);
       return;
     }
 
@@ -763,7 +892,7 @@
   }
 
   // =========================================================================
-  // 8. PROFILE & 3 ADDRESSES (localStorage)
+  // 8. PROFILE & 3 ADDRESSES (localStorage + Mumbra/Thane Pincode Validation)
   // =========================================================================
   function renderProfile() {
     const prof = loadJSON(STORAGE_KEYS.PROFILE, { name: "", phone: "" });
@@ -816,6 +945,10 @@
       showToast("Fill address, city and 6-digit pincode.");
       return;
     }
+    if (!APP_CONFIG.ALLOWED_PINCODES.includes(pin)) {
+      showToast(`Currently we serve only ${APP_CONFIG.SERVICE_AREA_NAME} (e.g. 400612).`);
+      return;
+    }
     const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
     addrs[slot] = { label, line, city, pin };
     saveJSON(STORAGE_KEYS.ADDRESSES, addrs);
@@ -829,7 +962,7 @@
   });
 
   // =========================================================================
-  // 9. BOTTOM ADS CAROUSEL & PWA INSTALL
+  // 9. BOTTOM ADS CAROUSEL, FOOTER & PWA INSTALL
   // =========================================================================
   function renderAds() {
     const track = document.getElementById("adsTrack");
@@ -842,7 +975,6 @@
       a.appendChild(makeEl("div", "ad-sub", ad.sub));
       track.appendChild(a);
     });
-    // Auto scroll ads strip gently
     let adIdx = 0;
     setInterval(() => {
       adIdx = (adIdx + 1) % AD_CARDS.length;
@@ -850,7 +982,6 @@
     }, 3500);
   }
 
-  // PWA Service Worker & Install Button
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
@@ -869,7 +1000,18 @@
 
   // Boot
   document.getElementById("brandNameText").textContent = APP_CONFIG.BRAND_NAME;
+  document.getElementById("footerBrand").textContent = APP_CONFIG.BRAND_NAME;
   document.getElementById("modeBadge").textContent = APP_CONFIG.ENABLE_GOOGLE_SHEET ? "Live Ordering Active" : "Demo Mode (Local Preview)";
+
+  const legalParts = [];
+  if (APP_CONFIG.SHOW_FSSAI && APP_CONFIG.FSSAI_NO) legalParts.push(`FSSAI: ${APP_CONFIG.FSSAI_NO}`);
+  if (APP_CONFIG.SHOW_GST && APP_CONFIG.GST_NO) legalParts.push(`GST: ${APP_CONFIG.GST_NO}`);
+  document.getElementById("footerLegal").textContent = legalParts.join(" | ");
+
+  const waUrl = `https://wa.me/${APP_CONFIG.WHATSAPP_SUPPORT}?text=${encodeURIComponent("Hello! I need help with my DaalDirect order.")}`;
+  document.getElementById("waSupportLink").href = waUrl;
+  document.getElementById("footerWaLink").href = waUrl;
+
   renderProducts();
   renderAds();
 </script>
