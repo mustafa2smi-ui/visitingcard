@@ -1202,6 +1202,99 @@
       text-align: center;
       max-width: 90%;
     }
+        /* Inline Tool Panel inside Display Box (Zero Mobile Keyboard) */
+    .inline-tool-panel {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      position: relative;
+      z-index: 4;
+      padding-top: 2px;
+    }
+
+    .display-box.tool-active .clock-watermark,
+    .display-box.tool-active .expr-count-badge,
+    .display-box.tool-active .expr-line,
+    .display-box.tool-active .result-line {
+      display: none !important;
+    }
+
+    .display-box.tool-active .inline-tool-panel {
+      display: flex;
+    }
+
+    .inline-tool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-color);
+      z-index: 2;
+    }
+
+    .inline-tool-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .inline-tool-close {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .inline-field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .inline-field-box {
+      min-width: 78px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .inline-field-box.active-field {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+      background: var(--bg-card);
+    }
+
+    .inline-summary-bar {
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
   </style>
 </head>
 <body>
@@ -1289,6 +1382,7 @@
       <div class="expr-count-badge" id="exprCountBadge">Count: 0</div>
       <div class="expr-line" id="exprDisplay" tabindex="0" onclick="handleExprTap(event)"></div>
       <div class="result-line" id="resultDisplay">0</div>
+            <div class="inline-tool-panel" id="inlineToolPanel"></div>
     </div>
 
     <!-- Scientific Bar -->
@@ -1323,7 +1417,7 @@
     <div class="extra-slots-row">
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
       <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
-      <button class="slot-btn pastel-pink" onclick="openCurrencyCalc()">💵<span>Notes</span></button>
+      <button class="slot-btn pastel-pink" onclick="openInlineNotes()">💵<span>Notes</span></button>
       <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
       <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
@@ -1766,6 +1860,7 @@
     }
 
     function appendValue(val) {
+      if (activeToolMode) { handleInlineToolKey(val); return; }
       if (activeInputTarget !== "main") {
         handleGstDiscKey(val);
         return;
@@ -1852,6 +1947,7 @@
     }
 
     function clearAll() {
+      if (activeToolMode) { handleInlineToolKey("CLEAR"); return; }
       if (activeInputTarget !== "main") {
         if (activeInputTarget === "gst") {
           customGstVal = "";
@@ -1874,6 +1970,7 @@
     }
 
     function backspace() {
+      if (activeToolMode) { handleInlineToolKey("BACK"); return; }
       if (activeInputTarget !== "main") {
         handleGstDiscKey("BACK");
         return;
@@ -2344,11 +2441,66 @@
         <div class="btn-row" style="margin-top:12px;">
           <button class="action-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color);" onclick="useCalcTotalInConverter()">Use Calc Total</button>
           <button class="action-btn" style="background:#2563eb;" onclick="openCurrencyRatesModal()">✏️ Edit Rates</button>
+          <button class="action-btn" style="background:#16a34a; margin-top:8px;" onclick="openAddCountryModal()">+ Add Custom Country</button>
         </div>
       `);
 
       renderCurrencyConversions();
     }
+// Load saved custom countries on startup
+const customCountries = JSON.parse(localStorage.getItem("smart_calc_custom_fx") || "{}");
+Object.keys(customCountries).forEach(code => {
+  CURRENCY_META[code] = customCountries[code].meta;
+  fxRates[code] = customCountries[code].rate;
+});
+
+function openAddCountryModal() {
+  openModal("➕ Add Custom Country", `
+    <div class="form-group">
+      <label>Country Name</label>
+      <input type="text" id="newCcName" maxlength="25" placeholder="e.g. Bangladesh, Nepal" />
+    </div>
+    <div class="form-group">
+      <label>Currency Code (3 Letters)</label>
+      <input type="text" id="newCcCode" maxlength="4" placeholder="e.g. BDT, LKR, PKR" />
+    </div>
+    <div class="form-group">
+      <label>Symbol</label>
+      <input type="text" id="newCcSym" maxlength="5" placeholder="e.g. ৳, Rs, NZ$" />
+    </div>
+    <div class="form-group">
+      <label>Rate (1 INR = ?)</label>
+      <input type="number" step="0.0001" min="0.0001" id="newCcRate" placeholder="e.g. 1.40" />
+    </div>
+    <div class="btn-row">
+      <button class="action-btn" style="background:#16a34a;" onclick="saveCustomCountry()">Add Country</button>
+      <button class="action-btn" style="background:#475569;" onclick="openCurrencyConverterModal()">Cancel</button>
+    </div>
+  `);
+}
+
+function saveCustomCountry() {
+  const name = sanitizeText(document.getElementById("newCcName").value, 25);
+  const code = sanitizeText(document.getElementById("newCcCode").value, 4).toUpperCase();
+  const sym = sanitizeText(document.getElementById("newCcSym").value, 5) || (code + " ");
+  const rate = parseFloat(document.getElementById("newCcRate").value);
+
+  if (!name || !code || isNaN(rate) || rate <= 0) {
+    showToast("Please fill all fields with a valid rate.");
+    return;
+  }
+
+  const entry = { meta: { name, flag: "🌍", symbol: sym }, rate };
+  customCountries[code] = entry;
+  localStorage.setItem("smart_calc_custom_fx", JSON.stringify(customCountries));
+
+  CURRENCY_META[code] = entry.meta;
+  fxRates[code] = entry.rate;
+  localStorage.setItem("smart_calc_fx", JSON.stringify(fxRates));
+
+  showToast(`${name} (${code}) added!`);
+  openCurrencyConverterModal();
+}
 
     function useCalcTotalInConverter() {
       const total = Math.abs(getCurrentTotalNumber());
@@ -3706,6 +3858,138 @@
         Total Notes: <strong>${totalCount}</strong><br/>
         Grand Total: <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
       `;
+    }
+    // --- Inline Display Tool Mode (Zero Mobile Keyboard) ---
+    let activeToolMode = null; // null | "notes" | "percent"
+    let activeToolField = null;
+    let noteCounts = { 500: "", 200: "", 100: "", 50: "", 20: "", 10: "", 5: "", 2: "", 1: "" };
+    let pctData = { base: "", rate: "" };
+
+    function closeInlineTool() {
+      activeToolMode = null;
+      activeToolField = null;
+      const box = document.querySelector(".display-box");
+      if (box) box.classList.remove("tool-active");
+      const panel = document.getElementById("inlineToolPanel");
+      if (panel) panel.innerHTML = "";
+    }
+
+    function selectToolField(fieldKey) {
+      activeToolField = fieldKey;
+      renderInlineTool();
+    }
+
+    function handleInlineToolKey(val) {
+      if (!activeToolMode || !activeToolField) return;
+      if (activeToolMode === "notes") {
+        let cur = noteCounts[activeToolField] || "";
+        if (val === "BACK") cur = cur.slice(0, -1);
+        else if (val === "CLEAR") cur = "";
+        else if (/^[0-9]+$/.test(val)) {
+          const next = (cur + val).replace(/^0+(\d)/, "$1");
+          if (parseInt(next, 10) > 99999) {
+            showToast("Max limit is 99,999 notes.");
+            return;
+          }
+          cur = next;
+        } else return;
+        noteCounts[activeToolField] = cur;
+      } else if (activeToolMode === "percent") {
+        let cur = pctData[activeToolField] || "";
+        if (val === "BACK") cur = cur.slice(0, -1);
+        else if (val === "CLEAR") cur = "";
+        else if (/^[0-9.]$/.test(val)) {
+          if (val === "." && cur.includes(".")) return;
+          cur = (cur === "0" && val !== ".") ? val : cur + val;
+          if (activeToolField === "rate" && parseFloat(cur) > 100) {
+            showToast("Percentage limit is 100%.");
+            return;
+          }
+        } else return;
+        pctData[activeToolField] = cur;
+      }
+      renderInlineTool();
+    }
+
+    function openInlineNotes() {
+      activeInputTarget = "main";
+      renderGstDiscBoxes();
+      activeToolMode = "notes";
+      activeToolField = "500";
+      document.querySelector(".display-box").classList.add("tool-active");
+      renderInlineTool();
+    }
+
+    function openInlinePercent() {
+      activeInputTarget = "main";
+      renderGstDiscBoxes();
+      activeToolMode = "percent";
+      activeToolField = "base";
+      document.querySelector(".display-box").classList.add("tool-active");
+      renderInlineTool();
+    }
+
+    function renderInlineTool() {
+      const panel = document.getElementById("inlineToolPanel");
+      if (!panel) return;
+
+      if (activeToolMode === "notes") {
+        const denoms = [500, 200, 100, 50, 20, 10, 5, 2, 1];
+        let grandTotal = 0;
+        let totalNotes = 0;
+        const rows = denoms.map(d => {
+          const qtyStr = noteCounts[d] || "";
+          const qty = parseInt(qtyStr, 10) || 0;
+          const sub = d * qty;
+          grandTotal += sub;
+          totalNotes += qty;
+          const isAct = String(activeToolField) === String(d) ? "active-field" : "";
+          return `
+            <div class="inline-field-row">
+              <span style="width:52px;">₹${d} ×</span>
+              <div class="inline-field-box ${isAct}" onclick="selectToolField('${d}')">${qtyStr || "0"}</div>
+              <span style="width:78px; text-align:right; color:#16a34a;">₹${sub.toLocaleString("en-IN")}</span>
+            </div>
+          `;
+        }).join("");
+
+        panel.innerHTML = `
+          <div class="inline-tool-header">
+            <span class="inline-tool-title">💵 Note Count</span>
+            <button type="button" class="inline-tool-close" onclick="closeInlineTool()">✕ Close</button>
+          </div>
+          ${rows}
+          <div class="inline-summary-bar">
+            Total Notes: <strong>${totalNotes}</strong> &nbsp;|&nbsp;
+            Grand Total: <strong style="color:#16a34a;">₹${grandTotal.toLocaleString("en-IN")}</strong>
+          </div>
+        `;
+      } else if (activeToolMode === "percent") {
+        const base = parseFloat(pctData.base) || 0;
+        const rate = parseFloat(pctData.rate) || 0;
+        const part = (base * rate) / 100;
+        const fmt = (n) => Number(n.toFixed(2)).toLocaleString("en-IN");
+
+        panel.innerHTML = `
+          <div class="inline-tool-header">
+            <span class="inline-tool-title">💯 Percentage Calculator</span>
+            <button type="button" class="inline-tool-close" onclick="closeInlineTool()">✕ Close</button>
+          </div>
+          <div class="inline-field-row">
+            <span>Amount (₹)</span>
+            <div class="inline-field-box ${activeToolField === "base" ? "active-field" : ""}" style="min-width:120px;" onclick="selectToolField('base')">${pctData.base || "0"}</div>
+          </div>
+          <div class="inline-field-row">
+            <span>Percentage (%)</span>
+            <div class="inline-field-box ${activeToolField === "rate" ? "active-field" : ""}" style="min-width:120px;" onclick="selectToolField('rate')">${pctData.rate || "0"}</div>
+          </div>
+          <div class="inline-summary-bar">
+            ${rate}% of ${fmt(base)} = <strong>₹${fmt(part)}</strong><br/>
+            + ${rate}% Added: <strong style="color:#16a34a;">₹${fmt(base + part)}</strong><br/>
+            − ${rate}% Discount: <strong style="color:#dc2626;">₹${fmt(base - part)}</strong>
+          </div>
+        `;
+      }
     }
 
     // --- Official Website & About Us ---
