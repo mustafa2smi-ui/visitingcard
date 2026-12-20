@@ -1469,6 +1469,7 @@
       <div class="menu-divider"></div>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile &amp; Photo</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
+      <button class="menu-item" id="autoAudioMenuBtn" onclick="toggleTotalAudio()">🔊 Auto Audio (=/Check): ON</button>
       <div class="menu-divider"></div>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="openCurrencyConverterModal()">💱 Currency Convert</button>
@@ -1541,7 +1542,7 @@
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
       <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
       <button class="slot-btn pastel-pink" onclick="openInlineNotes()">💵<span>Notes</span></button>
-      <button class="slot-btn pastel-amber sound-on" id="totalAudioToggleBtn" onclick="toggleTotalAudio()">▶️<span>Audio</span></button>
+      <button class="slot-btn pastel-amber" id="totalAudioPlayBtn" onclick="speakTotal(true)">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
       <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
       <button class="slot-btn pastel-slate sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()">🔊<span>Sound</span></button>
@@ -1753,18 +1754,12 @@
     }
     let isTotalAudioOn = localStorage.getItem("smart_calc_total_audio") !== "0";
 
-    function updateTotalAudioBtnUI() {
-      const btn = document.getElementById("totalAudioToggleBtn");
+        function updateTotalAudioBtnUI() {
+      const btn = document.getElementById("autoAudioMenuBtn");
       if (!btn) return;
-      if (isTotalAudioOn) {
-        btn.innerHTML = "▶️<span>Audio</span>";
-        btn.classList.add("sound-on");
-        btn.classList.remove("sound-off");
-      } else {
-        btn.innerHTML = "🔇<span>No Audio</span>";
-        btn.classList.add("sound-off");
-        btn.classList.remove("sound-on");
-      }
+      btn.textContent = isTotalAudioOn
+        ? "🔊 Auto Audio (=/Check): ON"
+        : "🔇 Auto Audio (=/Check): OFF";
     }
 
     function toggleTotalAudio() {
@@ -2417,7 +2412,7 @@
       debouncedSaveSession();
     }
 
-        function calculateFinal() {
+            function calculateFinal() {
       if (activeInputTarget !== "main") {
         activeInputTarget = "main";
         renderGstDiscBoxes();
@@ -2431,10 +2426,15 @@
         return;
       }
       if (res !== "") {
-        if (!justEvaluated) {
+        const cleanExpr = sanitizeText(expression, 120);
+        const cleanRes = sanitizeText(res, 40);
+        const lastHist = calcHistory[0];
+        const isDuplicate = lastHist && lastHist.expr === cleanExpr && lastHist.res === cleanRes;
+
+        if (!justEvaluated && !isDuplicate) {
           pushUndo();
           const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-          calcHistory.unshift({ expr: sanitizeText(expression, 120), res: sanitizeText(res, 40), time: nowTime });
+          calcHistory.unshift({ expr: cleanExpr, res: cleanRes, time: nowTime });
           if (calcHistory.length > 50) calcHistory.pop();
           localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
         }
@@ -2446,10 +2446,10 @@
         renderExpressionView(expression);
         saveLastSession();
 
-              if (isTotalAudioOn) speakTotal();
-
+        if (isTotalAudioOn) speakTotal(true);
       }
     }
+
 
 
     function toggleScientific() {
@@ -2812,7 +2812,7 @@ function saveCustomCountry() {
     }
 
     function speakTotal() {
-      if (!isKeySoundOn) return;
+      if (!forcePlay && !isTotalAudioOn) return;
       let totalStr = resultDisplay.textContent.trim();
       totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
 
