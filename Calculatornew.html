@@ -1374,7 +1374,45 @@
     body.dark-mode .expr-dot {
       color: #60a5fa; /* Dark mode: bright sky blue */
     }
+    .expr-top-badges {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
+    .expr-top-badges .expr-count-badge {
+      position: static;
+    }
+
+    .expr-check-btn {
+      display: none;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .expr-check-btn:active {
+      transform: scale(0.94);
+    }
+
+    body.dark-mode .expr-check-btn {
+      background: #172554;
+      border-color: #1e40af;
+      color: #93c5fd;
+    }
+
+    .display-box.tool-active .expr-top-badges {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -1459,7 +1497,12 @@
         </svg>
         <div class="watermark-date" id="watermarkDate"></div>
       </div>
-      <div class="expr-count-badge" id="exprCountBadge">Count: 0</div>
+            <div class="expr-top-badges" id="exprTopBadges">
+        <div class="expr-count-badge" id="exprCountBadge">Count: 0</div>
+        <button type="button" class="expr-check-btn" id="exprCheckBtn" onclick="event.stopPropagation(); speakExpressionFast();" title="Read calculation aloud">
+          ▶ Check
+        </button>
+      </div>
       <div class="expr-line" id="exprDisplay" tabindex="0" onclick="handleExprTap(event)"></div>
       <div class="result-line" id="resultDisplay">0</div>
             <div class="inline-tool-panel" id="inlineToolPanel"></div>
@@ -2346,7 +2389,7 @@
       debouncedSaveSession();
     }
 
-    function calculateFinal() {
+        function calculateFinal() {
       if (activeInputTarget !== "main") {
         activeInputTarget = "main";
         renderGstDiscBoxes();
@@ -2374,8 +2417,11 @@
         updateExprCount();
         renderExpressionView(expression);
         saveLastSession();
+
+        if (isKeySoundOn) speakTotal();
       }
     }
+
 
     function toggleScientific() {
       threeDotMenu.classList.remove("open");
@@ -2737,6 +2783,7 @@ function saveCustomCountry() {
     }
 
     function speakTotal() {
+      if (!isKeySoundOn) return;
       let totalStr = resultDisplay.textContent.trim();
       totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
 
@@ -2776,6 +2823,69 @@ function saveCustomCountry() {
       const utter = new SpeechSynthesisUtterance(speechText);
       utter.lang = "en-IN";
       utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+    function updateExprCount() {
+      const checkBtn = document.getElementById("exprCheckBtn");
+      if (!exprCountBadge) return;
+      if (isListMode || !expression) {
+        if (_lastBadgeState !== "HIDE") {
+          exprCountBadge.style.display = "none";
+          _lastBadgeState = "HIDE";
+        }
+        if (checkBtn) checkBtn.style.display = expression ? "inline-flex" : "none";
+        return;
+      }
+
+      const cleanExpr = expression.replace(/^-/, "").replace(/[+\-×÷^]+$/, "");
+      const items = cleanExpr.split(/[+\-×÷]/).filter(Boolean);
+      const count = items.length;
+      const nextText = count > 1 ? "Count: " + count : "HIDE";
+
+      if (nextText !== _lastBadgeState) {
+        if (nextText === "HIDE") {
+          exprCountBadge.style.display = "none";
+        } else {
+          exprCountBadge.textContent = nextText;
+          exprCountBadge.style.display = "block";
+        }
+        _lastBadgeState = nextText;
+      }
+      if (checkBtn) checkBtn.style.display = count > 1 ? "inline-flex" : "none";
+    }
+
+    function speakExpressionFast() {
+      if (!isKeySoundOn) {
+        showToast("Sound is muted. Tap Sound button to unmute.");
+        return;
+      }
+      if (!expression) {
+        showToast("No calculation to check.");
+        return;
+      }
+      const speechText = expression
+        .replace(/\+/g, " plus ")
+        .replace(/\-/g, " minus ")
+        .replace(/×/g, " multiply ")
+        .replace(/÷/g, " divide ")
+        .replace(/%/g, " percent ")
+        .replace(/\./g, " point ");
+
+      const fullText = `${speechText} equals ${resultDisplay.textContent.trim()}`;
+
+      if (window.AndroidTTS) {
+        window.AndroidTTS.speak(fullText);
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio not supported.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(fullText);
+      utter.lang = "en-IN";
+      utter.rate = 1.45;
+      utter.volume = 1;
       window.speechSynthesis.speak(utter);
     }
 
@@ -3910,8 +4020,8 @@ function saveCustomCountry() {
           return `
             <div class="inline-field-row">
               <span style="width:52px;">₹${d} ×</span>
-              <div class="inline-field-box ${isAct}" onclick="selectToolField('${d}')">${qtyStr || "0"}</div>
-              <span style="width:82px; text-align:right; color:#16a34a;">₹${sub.toLocaleString("en-IN")}</span>
+              <div class="inline-field-box ${isAct}" style="color:#dc2626;" onclick="selectToolField('${d}')">${qtyStr || "0"}</div>
+         <span style="width:82px; text-align:right; color:#16a34a;">₹${sub.toLocaleString("en-IN")}</span>
             </div>
           `;
         }).join("");
