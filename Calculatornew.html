@@ -1541,7 +1541,7 @@
       <button class="slot-btn pastel-violet" onclick="undoAction()">↩️<span>Undo</span></button>
       <button class="slot-btn pastel-blue" id="listModeBtn" onclick="toggleListMode()">📋<span>List</span></button>
       <button class="slot-btn pastel-pink" onclick="openInlineNotes()">💵<span>Notes</span></button>
-      <button class="slot-btn pastel-amber" onclick="speakTotal()">▶️<span>Audio</span></button>
+      <button class="slot-btn pastel-amber sound-on" id="totalAudioToggleBtn" onclick="toggleTotalAudio()">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
       <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
       <button class="slot-btn pastel-slate sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()">🔊<span>Sound</span></button>
@@ -1750,6 +1750,34 @@
       u.lang = "en-IN";
       u.rate = 1.25;
       window.speechSynthesis.speak(u);
+    }
+    let isTotalAudioOn = localStorage.getItem("smart_calc_total_audio") !== "0";
+
+    function updateTotalAudioBtnUI() {
+      const btn = document.getElementById("totalAudioToggleBtn");
+      if (!btn) return;
+      if (isTotalAudioOn) {
+        btn.innerHTML = "▶️<span>Audio</span>";
+        btn.classList.add("sound-on");
+        btn.classList.remove("sound-off");
+      } else {
+        btn.innerHTML = "🔇<span>No Audio</span>";
+        btn.classList.add("sound-off");
+        btn.classList.remove("sound-on");
+      }
+    }
+
+    function toggleTotalAudio() {
+      isTotalAudioOn = !isTotalAudioOn;
+      localStorage.setItem("smart_calc_total_audio", isTotalAudioOn ? "1" : "0");
+      updateTotalAudioBtnUI();
+      if (!isTotalAudioOn && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        showToast("Total audio muted");
+      } else {
+        showToast("Total audio ON");
+        if (resultDisplay.textContent.trim() !== "0") speakTotal();
+      }
     }
 
     // --- Last Session Auto-Save & Restore ---
@@ -2418,7 +2446,8 @@
         renderExpressionView(expression);
         saveLastSession();
 
-        if (isKeySoundOn) speakTotal();
+              if (isTotalAudioOn) speakTotal();
+
       }
     }
 
@@ -2854,40 +2883,41 @@ function saveCustomCountry() {
       if (checkBtn) checkBtn.style.display = count > 1 ? "inline-flex" : "none";
     }
 
-    function speakExpressionFast() {
-      if (!isKeySoundOn) {
-        showToast("Sound is muted. Tap Sound button to unmute.");
-        return;
-      }
-      if (!expression) {
-        showToast("No calculation to check.");
-        return;
-      }
-      const speechText = expression
-        .replace(/\+/g, " plus ")
-        .replace(/\-/g, " minus ")
-        .replace(/×/g, " multiply ")
-        .replace(/÷/g, " divide ")
-        .replace(/%/g, " percent ")
-        .replace(/\./g, " point ");
-
-      const fullText = `${speechText} equals ${resultDisplay.textContent.trim()}`;
-
-      if (window.AndroidTTS) {
-        window.AndroidTTS.speak(fullText);
-        return;
-      }
-      if (!("speechSynthesis" in window)) {
-        showToast("Audio not supported.");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(fullText);
-      utter.lang = "en-IN";
-      utter.rate = 1.45;
-      utter.volume = 1;
-      window.speechSynthesis.speak(utter);
+      function speakExpressionFast() {
+    if (!isTotalAudioOn) {
+      showToast("Audio is muted. Tap Audio button to unmute.");
+      return;
     }
+    if (!expression) {
+      showToast("No calculation to check.");
+      return;
+    }
+    const speechText = expression
+      .replace(/\+/g, " plus ")
+      .replace(/\-/g, " minus ")
+      .replace(/×/g, " multiply ")
+      .replace(/÷/g, " divide ")
+      .replace(/%/g, " percent ")
+      .replace(/\./g, " point ");
+
+    const fullText = `${speechText} equals ${resultDisplay.textContent.trim()}`;
+
+    if (window.AndroidTTS) {
+      window.AndroidTTS.speak(fullText);
+      return;
+    }
+    if (!("speechSynthesis" in window)) {
+      showToast("Audio not supported.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(fullText);
+    utter.lang = "en-IN";
+    utter.rate = 1.15;
+    utter.volume = 1;
+    window.speechSynthesis.speak(utter);
+  }
+
 
     // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
     let activeUpiSlot = 1;
@@ -4263,6 +4293,7 @@ function saveCustomCountry() {
     renderGstDiscBoxes();
     updateKeySoundBtnUI();
     updateListModeBtnUI();
+    updateTotalAudioBtnUI();
     restoreLastSession();
     initClockTicks();
     updateWallClock();
