@@ -1413,6 +1413,61 @@
     .display-box.tool-active .expr-top-badges {
       display: none !important;
     }
+        /* Bottom Navigation Bar (4 Clean Tabs) */
+    .tab-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    .bottom-nav {
+      flex-shrink: 0;
+      height: 52px;
+      margin: 6px -12px -12px;
+      padding: 4px 8px 6px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .nav-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-tab-btn .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .nav-tab-btn.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    body.dark-mode .nav-tab-btn.active {
+      background: #1e293b;
+      color: #60a5fa;
+    }
   </style>
 </head>
 <body>
@@ -1483,7 +1538,7 @@
         100% Offline • Safe &amp; Local Storage
       </div>
     </div>
-
+    <div class="tab-view active" id="tabViewCalc">
     <!-- Display Screen with Analog Wall Clock Watermark -->
     <div class="display-box">
       <div class="clock-watermark" id="clockWatermark">
@@ -1574,7 +1629,37 @@
       <button class="key-btn" onclick="appendValue('0')">0</button>
       <button class="key-btn" onclick="appendValue('.')">.</button>
       <button class="key-btn key-equal" onclick="calculateFinal()">=</button>
+        </div> <!-- /#tabViewCalc -->
+
+    <!-- Diary Tab (Step 2 mein bharenge) -->
+    <div class="tab-view" id="tabViewDiary">
+      <div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-weight:700;">
+        📝 Diary tab ready (Step 2)
+      </div>
     </div>
+
+    <!-- Calendar Tab (Step 2 mein bharenge) -->
+    <div class="tab-view" id="tabViewCalendar">
+      <div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-weight:700;">
+        📅 Calendar tab ready (Step 2)
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button type="button" class="nav-tab-btn active" id="navBtnCalc" onclick="switchBottomTab('calc')">
+        <span class="nav-icon">🧮</span><span>Calc</span>
+      </button>
+      <button type="button" class="nav-tab-btn" id="navBtnDiary" onclick="switchBottomTab('diary')">
+        <span class="nav-icon">📝</span><span>Diary</span>
+      </button>
+      <button type="button" class="nav-tab-btn" id="navBtnGame" onclick="switchBottomTab('game')">
+        <span class="nav-icon">🎮</span><span>Game</span>
+      </button>
+      <button type="button" class="nav-tab-btn" id="navBtnCalendar" onclick="switchBottomTab('calendar')">
+        <span class="nav-icon">📅</span><span>Calendar</span>
+      </button>
+    </nav>
 
     <!-- Full-Screen Game View -->
     <div class="game-fullscreen" id="gameFullScreenView">
@@ -4266,7 +4351,37 @@ function saveCustomCountry() {
         if (!isListMode && cursorPos < expression.length) { cursorPos++; renderExpressionView(expression); }
       }
     });
+    // --- Bottom Navigation Tab Switcher ---
+    function switchBottomTab(tab) {
+      document.getElementById("threeDotMenu")?.classList.remove("open");
+      document.getElementById("quickDrawer")?.classList.remove("open");
 
+      if (tab === "game") {
+        openFullScreenGame("balloon");
+        return;
+      }
+
+      document.getElementById("gameFullScreenView")?.classList.remove("open");
+      clearInterval(window._tapGameTimer);
+      clearTimeout(window._balloonFlashTimer);
+
+      const views = {
+        calc: document.getElementById("tabViewCalc"),
+        diary: document.getElementById("tabViewDiary"),
+        calendar: document.getElementById("tabViewCalendar")
+      };
+      const btns = {
+        calc: document.getElementById("navBtnCalc"),
+        diary: document.getElementById("navBtnDiary"),
+        calendar: document.getElementById("navBtnCalendar")
+      };
+
+      Object.keys(views).forEach(k => views[k]?.classList.toggle("active", k === tab));
+      Object.keys(btns).forEach(k => btns[k]?.classList.toggle("active", k === tab));
+
+      if (tab === "diary" && typeof renderDiaryView === "function") renderDiaryView();
+      if (tab === "calendar" && typeof renderCalendarView === "function") renderCalendarView();
+    }
     // --- Initialize App ---
     initDarkMode();
     loadProfile();
