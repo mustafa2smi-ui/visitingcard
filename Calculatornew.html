@@ -1799,9 +1799,15 @@
       }
     }
 
-    window.addEventListener("beforeunload", saveLastSession);
+        window.addEventListener("beforeunload", () => {
+      saveLastSession();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) saveLastSession();
+      if (document.hidden) {
+        saveLastSession();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
     });
 
     // --- Profile Header ---
@@ -2364,36 +2370,6 @@
       return isNaN(num) ? 0 : num;
     }
 
-    const exprCountBadge = document.getElementById("exprCountBadge");
-    let _lastBadgeState = "";
-
-    function updateExprCount() {
-      if (!exprCountBadge) return;
-      if (isListMode || !expression) {
-        if (_lastBadgeState !== "HIDE") {
-          exprCountBadge.style.display = "none";
-          _lastBadgeState = "HIDE";
-        }
-        return;
-      }
-
-      const cleanExpr = expression.replace(/^-/, "").replace(/[+\-×÷^]+$/, "");
-      const items = cleanExpr.split(/[+\-×÷]/).filter(Boolean);
-      const count = items.length;
-      const nextText = count > 1 ? "Count: " + count : "HIDE";
-
-
-      if (nextText !== _lastBadgeState) {
-        if (nextText === "HIDE") {
-          exprCountBadge.style.display = "none";
-        } else {
-          exprCountBadge.textContent = nextText;
-          exprCountBadge.style.display = "block";
-        }
-        _lastBadgeState = nextText;
-      }
-    }
-
     function updateDisplay() {
       updateExprCount();
       renderExpressionView(expression);
@@ -2412,7 +2388,7 @@
       debouncedSaveSession();
     }
 
-            function calculateFinal() {
+     function calculateFinal() {
       if (activeInputTarget !== "main") {
         activeInputTarget = "main";
         renderGstDiscBoxes();
@@ -2811,7 +2787,7 @@ function saveCustomCountry() {
       return words.trim();
     }
 
-    function speakTotal() {
+    function speakTotal(forcePlay = false) {
       if (!forcePlay && !isTotalAudioOn) return;
       let totalStr = resultDisplay.textContent.trim();
       totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
@@ -2854,6 +2830,10 @@ function saveCustomCountry() {
       utter.rate = 0.95;
       window.speechSynthesis.speak(utter);
     }
+
+    const exprCountBadge = document.getElementById("exprCountBadge");
+    let _lastBadgeState = "";
+    
     function updateExprCount() {
       const checkBtn = document.getElementById("exprCheckBtn");
       if (!exprCountBadge) return;
@@ -2884,8 +2864,8 @@ function saveCustomCountry() {
     }
 
       function speakExpressionFast() {
-    if (!isTotalAudioOn) {
-      showToast("Audio is muted. Tap Audio button to unmute.");
+        if (!isTotalAudioOn) {
+      showToast("Auto Audio is OFF. Enable it from menu (⋮).");
       return;
     }
     if (!expression) {
