@@ -310,7 +310,7 @@
     }
 
     .result-line {
-      font-size: clamp(32px, 8.8vw, 42px);
+      font-size: clamp(38px, 10vw, 48px);
       font-weight: 800;
       color: var(--text-primary);
       white-space: nowrap;
@@ -1359,6 +1359,21 @@
       line-height: 1.4;
       color: var(--text-primary);
     }
+    /* Colored Operators & Dot in Calculation Display */
+    .expr-op {
+      color: #ea580c; /* Light mode: bright orange */
+      font-weight: 900;
+    }
+    .expr-dot {
+      color: #2563eb; /* Light mode: royal blue */
+      font-weight: 900;
+    }
+    body.dark-mode .expr-op {
+      color: #fb923c; /* Dark mode: glowing soft orange */
+    }
+    body.dark-mode .expr-dot {
+      color: #60a5fa; /* Dark mode: bright sky blue */
+    }
 
   </style>
 </head>
@@ -2223,8 +2238,14 @@
           cursorPos = 0;
         } else {
           cursorPos = Math.max(0, Math.min(rawExpr.length, cursorPos));
-          const leftPart = escapeHTML(rawExpr.slice(0, cursorPos)).replace(/([+\-×÷])/g, "$1\u200B");
-          const rightPart = escapeHTML(rawExpr.slice(cursorPos)).replace(/([+\-×÷])/g, "$1\u200B");
+                    const colorizeExpr = (str) =>
+            escapeHTML(str)
+              .replace(/([+\-×÷])/g, '<span class="expr-op">$1</span>\u200B')
+              .replace(/\./g, '<span class="expr-dot">.</span>');
+
+          const leftPart = colorizeExpr(rawExpr.slice(0, cursorPos));
+          const rightPart = colorizeExpr(rawExpr.slice(cursorPos));
+
           exprDisplay.innerHTML = `${leftPart}<span class="expr-cursor"></span>${rightPart}`;
         }
         adjustExpressionZoomAndScroll();
@@ -2262,9 +2283,9 @@
 
     function adjustExpressionZoomAndScroll() {
       const len = expression.length;
-      if (len > 65) exprDisplay.style.fontSize = "13.5px";
-      else if (len > 32) exprDisplay.style.fontSize = "16.5px";
-      else exprDisplay.style.fontSize = "19px";
+      if (len > 65) exprDisplay.style.fontSize = "15px";
+      else if (len > 32) exprDisplay.style.fontSize = "18.5px";
+      else exprDisplay.style.fontSize = "22px";
 
       if (cursorPos >= expression.length - 1) {
         exprDisplay.scrollTop = exprDisplay.scrollHeight;
@@ -2290,9 +2311,11 @@
         return;
       }
 
-      const cleanExpr = expression.replace(/^-/, "");
-      const count = (cleanExpr.match(/[+\-×÷]/g) || []).length;
-      const nextText = count > 0 ? "Count: " + count : "HIDE";
+      const cleanExpr = expression.replace(/^-/, "").replace(/[+\-×÷^]+$/, "");
+      const items = cleanExpr.split(/[+\-×÷]/).filter(Boolean);
+      const count = items.length;
+      const nextText = count > 1 ? "Count: " + count : "HIDE";
+
 
       if (nextText !== _lastBadgeState) {
         if (nextText === "HIDE") {
