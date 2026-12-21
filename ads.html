@@ -393,203 +393,72 @@ ca-app-pub-6353373255957554~8660899588
 
 ca-app-pub-6353373255957554/8039238007
 /* 1st */
-      import android.speech.tts.TextToSpeech
-import android.webkit.JavascriptInterface
-import java.util.Locale
-/*2nd*/
-class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
+      implementation("com.google.android.play:app-update:2.1.0")
+implementation("com.google.android.play:app-update-ktx:2.1.0")
+/*2*/
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
+/*3*/
+private lateinit var appUpdateManager: AppUpdateManager
 
-    private lateinit var tts: TextToSpeech
-    private lateinit var webView: WebView
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        tts = TextToSpeech(this, this)
-
-        webView = findViewById(R.id.webView) // agar aapka id alag ho to wahi rakhein
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.settings.mediaPlaybackRequiresUserGesture = false // keypad beep ke liye
-
-        // JavaScript se Android awaz ko jodne wala bridge
-        webView.addJavascriptInterface(WebAppInterface(), "AndroidTTS")
-
-        webView.loadUrl("file:///android_asset/HisabCalco.html")
-    }
-
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            tts.language = Locale("en", "IN") // Indian English / Hindi-friendly voice
-        }
-    }
-
-    inner class WebAppInterface {
-        @JavascriptInterface
-        fun speak(text: String) {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
-        }
-    }
-
-    override fun onDestroy() {
-        if (::tts.isInitialized) {
-            tts.stop()
-            tts.shutdown()
-        }
-        super.onDestroy()
+private val updateLauncher = registerForActivityResult(
+    ActivityResultContracts.StartIntentSenderForResult()
+) { result ->
+    if (result.resultCode != RESULT_OK) {
+        // User ne Cancel dabaya ya update fail hua
+        Toast.makeText(this, "Update cancelled", Toast.LENGTH_SHORT).show()
     }
 }
-/*3rd*/
-if (window.AndroidTTS) {
-    window.AndroidTTS.speak(text); // yahan wahi variable rakhein jisme total/text hai
-    return;
-}
-/*1st*/
-class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
-    private lateinit var tts: TextToSpeech
 
-/*2nd*/
-tts = TextToSpeech(this, this)
-webView.addJavascriptInterface(WebAppInterface(), "AndroidTTS")
-
-/*3rd*/
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            tts.language = Locale("en", "IN")
-        }
+private val installStateListener = InstallStateUpdatedListener { state ->
+    if (state.installStatus() == InstallStatus.DOWNLOADED) {
+        // Update background mein download ho gaya — ab restart karke install karein
+        Toast.makeText(this, "Update downloaded! Restarting app...", Toast.LENGTH_LONG).show()
+        appUpdateManager.completeUpdate()
     }
-
-    inner class WebAppInterface {
-        @JavascriptInterface
-        fun speak(text: String) {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
-        }
-    }
-
-    override fun onDestroy() {
-        if (::tts.isInitialized) {
-            tts.stop()
-            tts.shutdown()
-        }
-        super.onDestroy()
-    }
-////*/////
-
-function numberToWords(num) {
-  const ones = [
-    "Zero", "One", "Two", "Three", "Four", "Five",
-    "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
-    "Twelve", "Thirteen", "Fourteen", "Fifteen",
-    "Sixteen", "Seventeen", "Eighteen", "Nineteen"
-  ];
-
-  const tens = [
-    "", "", "Twenty", "Thirty", "Forty",
-    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
-  ];
-
-  function underThousand(n) {
-    let words = "";
-
-    if (n >= 100) {
-      words += ones[Math.floor(n / 100)] + " Hundred ";
-      n %= 100;
-    }
-
-    if (n >= 20) {
-      words += tens[Math.floor(n / 10)] + " ";
-      n %= 10;
-    }
-
-    if (n > 0) {
-      words += ones[n] + " ";
-    }
-
-    return words.trim();
-  }
-
-  if (num === 0) return "Zero";
-
-  let words = "";
-
-  const units = [
-    [10000000, "Crore"],
-    [100000, "Lakh"],
-    [1000, "Thousand"],
-    [1, ""]
-  ];
-
-  for (const [value, name] of units) {
-    if (num >= value) {
-      const part = Math.floor(num / value);
-      words += underThousand(part) + " ";
-
-      if (name) words += name + " ";
-
-      num %= value;
-    }
-  }
-
-  return words.trim();
 }
 
-function speakTotal() {
-  let totalStr = resultDisplay.textContent.trim();
-  totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
+private fun checkForAppUpdate() {
+    appUpdateManager = AppUpdateManagerFactory.create(this)
+    appUpdateManager.registerListener(installStateListener)
 
-  const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+    appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+        if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+            appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+        ) {
+            appUpdateManager.startUpdateFlowForResult(
+                appUpdateInfo,
+                updateLauncher,
+                AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+            )
+        }
+    }
+}
+/*4*/
+checkForAppUpdate()
 
-  if (!match) {
-    showToast("Invalid number");
-    return;
-  }
+/*5*/
+override fun onResume() {
+    super.onResume()
+    if (::appUpdateManager.isInitialized) {
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                appUpdateManager.completeUpdate()
+            }
+        }
+    }
+}
 
-  const negative = match[1] === "-";
-  const integerStr = match[2];
-  const integerPart = parseInt(integerStr, 10);
-  const decimalPart = match[3];
-
-  const digitWords = [
-    "Zero", "One", "Two", "Three", "Four",
-    "Five", "Six", "Seven", "Eight", "Nine"
-  ];
-
-  let speechText = "";
-
-  // Agar 100 Crore (10 digits) ya usse bada number ho -> purana digit-by-digit fallback
-  if (integerStr.length > 9 || integerPart >= 1000000000) {
-    speechText = integerStr
-      .split("")
-      .map(d => digitWords[Number(d)])
-      .join(" ");
-  } else {
-    speechText = numberToWords(integerPart);
-  }
-
-  if (negative) speechText = "Minus " + speechText;
-
-  if (decimalPart) {
-    speechText += " Point " +
-      decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
-  }
-
-  // Android WebView ke liye pehle AndroidTTS bridge
-  if (window.AndroidTTS) {
-    window.AndroidTTS.speak(speechText);
-    return;
-  }
-
-  if (!("speechSynthesis" in window)) {
-    showToast("Audio not supported");
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const utter = new SpeechSynthesisUtterance(speechText);
-  utter.lang = "en-IN";
-  utter.rate = 0.95;
-
-  window.speechSynthesis.speak(utter);
+override fun onDestroy() {
+    super.onDestroy()
+    if (::appUpdateManager.isInitialized) {
+        appUpdateManager.unregisterListener(installStateListener)
+    }
 }
