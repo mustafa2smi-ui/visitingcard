@@ -1706,7 +1706,9 @@
     .cal-day-cell.today .cal-note-dot {
       background: #fef08a;
     }
-
+    .bottom-nav {
+      grid-template-columns: repeat(5, 1fr);
+    }
   </style>
 </head>
 <body>
@@ -1743,14 +1745,14 @@
     </div>
 
     <!-- Expandable Quick Controls Bar -->
-    <div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
-      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); openFullScreenGame('balloon')">
-        <span>🎈</span><small>Game</small>
+        <div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
+      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); copyCalculationAsList();">
+        <span>📋</span><small>Copy Bill</small>
       </button>
       <button class="quick-pill-btn" id="darkModeBtn" onclick="toggleDarkMode()">
         <span>🌙</span><small>Dark</small>
       </button>
-      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); openHistory()">
+      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); switchBottomTab('history')">
         <span>📜</span><small>History</small>
       </button>
     </div>
@@ -1868,7 +1870,8 @@
       <button class="key-btn" onclick="appendValue('0')">0</button>
       <button class="key-btn" onclick="appendValue('.')">.</button>
       <button class="key-btn key-equal" onclick="calculateFinal()">=</button>
-        </div> <!-- /#tabViewCalc -->
+    </div> <!-- /.keypad -->
+  </div> <!-- /#tabViewCalc -->
 
         <!-- Diary Tab -->
     <div class="tab-view" id="tabViewDiary">
@@ -1883,6 +1886,10 @@
       <div class="cal-wrap" id="calendarContainer"></div>
     </div>
 
+    <!-- History Tab -->
+    <div class="tab-view" id="tabViewHistory">
+      <div class="cal-wrap" id="historyTabContainer"></div>
+    </div>
 
     <!-- Bottom Navigation Bar -->
     <nav class="bottom-nav" id="bottomNav">
@@ -1897,6 +1904,9 @@
       </button>
       <button type="button" class="nav-tab-btn" id="navBtnCalendar" onclick="switchBottomTab('calendar')">
         <span class="nav-icon">📅</span><span>Calendar</span>
+      </button>
+            <button type="button" class="nav-tab-btn" id="navBtnHistory" onclick="switchBottomTab('history')">
+        <span class="nav-icon">📜</span><span>History</span>
       </button>
     </nav>
 
@@ -2422,7 +2432,7 @@
       updateDisplay();
     }
 
-    function clearAll() {
+        function clearAll() {
       if (activeToolMode) { handleInlineToolKey("CLEAR"); return; }
       if (activeInputTarget !== "main") {
         if (activeInputTarget === "gst") {
@@ -2435,7 +2445,24 @@
         renderGstDiscBoxes();
         return;
       }
-      if (expression !== "") pushUndo();
+
+      if (expression.trim() !== "") {
+        const res = evaluateExpression(expression);
+        if (res && res !== "Error" && res !== "Cannot divide by 0") {
+          const cleanExpr = sanitizeText(expression, 120);
+          const cleanRes = sanitizeText(res, 40);
+          const lastHist = calcHistory[0];
+          const isDuplicate = lastHist && lastHist.expr === cleanExpr && lastHist.res === cleanRes;
+          if (!isDuplicate) {
+            const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+            calcHistory.unshift({ expr: cleanExpr, res: cleanRes, time: nowTime });
+            if (calcHistory.length > 50) calcHistory.pop();
+            localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
+          }
+        }
+        pushUndo();
+      }
+
       expression = "";
       cursorPos = 0;
       justEvaluated = false;
@@ -2444,7 +2471,6 @@
       updateExprCount();
       saveLastSession();
     }
-
     function backspace() {
       if (activeToolMode) { handleInlineToolKey("BACK"); return; }
       if (activeInputTarget !== "main") {
@@ -2712,7 +2738,7 @@
       debouncedSaveSession();
     }
 
-     function calculateFinal() {
+         function calculateFinal() {
       if (activeInputTarget !== "main") {
         activeInputTarget = "main";
         renderGstDiscBoxes();
@@ -2726,19 +2752,8 @@
         return;
       }
       if (res !== "") {
-        const cleanExpr = sanitizeText(expression, 120);
-        const cleanRes = sanitizeText(res, 40);
-        const lastHist = calcHistory[0];
-        const isDuplicate = lastHist && lastHist.expr === cleanExpr && lastHist.res === cleanRes;
-
-        if (!justEvaluated && !isDuplicate) {
-          pushUndo();
-          const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-          calcHistory.unshift({ expr: cleanExpr, res: cleanRes, time: nowTime });
-          if (calcHistory.length > 50) calcHistory.pop();
-          localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
-        }
-
+        pushUndo();
+        expression = res; // Purana expression (2×5 / 5+5) hat kar sirf result (10) rahega
         justEvaluated = true;
         cursorPos = expression.length;
         resultDisplay.textContent = res;
@@ -2749,8 +2764,6 @@
         if (isTotalAudioOn) speakTotal(true);
       }
     }
-
-
 
     function toggleScientific() {
       threeDotMenu.classList.remove("open");
@@ -3891,16 +3904,15 @@ function saveCustomCountry() {
     let poppedWrongSet = new Set();
     let hideLevel3Hint = false;
 
-    function openFullScreenGame(tab = "balloon") {
+        function openFullScreenGame(tab = "balloon") {
       document.getElementById("gameFullScreenView").classList.add("open");
       switchFullScreenGame(tab);
-      switchBottomTab('calc');
     }
-
     function closeFullScreenGame() {
       document.getElementById("gameFullScreenView").classList.remove("open");
       clearInterval(window._tapGameTimer);
       clearTimeout(window._balloonFlashTimer);
+      switchBottomTab("calc");
     }
 
     function switchFullScreenGame(tab) {
@@ -4592,20 +4604,22 @@ function saveCustomCountry() {
       }
     });
     // --- Bottom Navigation Tab Switcher ---
-        function switchBottomTab(tab) {
+            function switchBottomTab(tab) {
       document.getElementById("threeDotMenu")?.classList.remove("open");
       document.getElementById("quickDrawer")?.classList.remove("open");
 
       const views = {
         calc: document.getElementById("tabViewCalc"),
         diary: document.getElementById("tabViewDiary"),
-        calendar: document.getElementById("tabViewCalendar")
+        calendar: document.getElementById("tabViewCalendar"),
+        history: document.getElementById("tabViewHistory")
       };
       const btns = {
         calc: document.getElementById("navBtnCalc"),
         diary: document.getElementById("navBtnDiary"),
         game: document.getElementById("navBtnGame"),
-        calendar: document.getElementById("navBtnCalendar")
+        calendar: document.getElementById("navBtnCalendar"),
+        history: document.getElementById("navBtnHistory")
       };
 
       Object.keys(btns).forEach(k => btns[k]?.classList.toggle("active", k === tab));
@@ -4623,7 +4637,9 @@ function saveCustomCountry() {
 
       if (tab === "diary") renderDiaryView();
       if (tab === "calendar") renderCalendarView();
+      if (tab === "history") renderHistoryTabView();
     }
+
     // --- Diary / Sticky Notes (100% Offline) ---
     const STICKY_COLORS = ["#fef9c3", "#dcfce7", "#e0f2fe", "#fce7f3", "#ede9fe", "#ffedd5"];
     let diaryNotes = JSON.parse(localStorage.getItem("smart_calc_diary") || "[]");
@@ -4846,6 +4862,80 @@ function saveCustomCountry() {
         </div>
       `;
     }
+        function renderHistoryTabView() {
+      const box = document.getElementById("historyTabContainer");
+      if (!box) return;
+
+      if (calcHistory.length === 0) {
+        box.innerHTML = `
+          <div class="cal-grid-card" style="text-align:center; padding:36px 14px; color:var(--text-secondary);">
+            <div style="font-size:34px; margin-bottom:6px;">📜</div>
+            <div style="font-weight:800;">No history yet</div>
+            <div style="font-size:12px; margin-top:4px;">Calculations are saved automatically when you press <strong>AC</strong>.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const listHtml = calcHistory.map((item, idx) => `
+        <div class="list-item-row">
+          <div class="list-item-main" onclick="useHistoryByIdx(${idx}); switchBottomTab('calc');">
+            <div style="color:var(--text-secondary); font-size:12.5px;">${escapeHTML(item.expr)} <span style="font-size:11px;">${item.time ? "• " + escapeHTML(item.time) : ""}</span></div>
+            <div style="font-weight:800; font-size:17px;">= ${escapeHTML(item.res)}</div>
+          </div>
+          <button class="del-item-btn" onclick="deleteSingleHistory(${idx}); renderHistoryTabView();" title="Delete">🗑️</button>
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="cal-grid-card">
+          <button class="action-btn danger-btn" style="margin-top:0; margin-bottom:6px; padding:9px;" onclick="clearHistory(); renderHistoryTabView();">🗑️ Delete All History</button>
+          ${listHtml}
+        </div>
+      `;
+    }
+
+    function copyCalculationAsList() {
+      const total = resultDisplay.textContent.trim();
+      if (!expression && (!total || total === "0")) {
+        showToast("Nothing to copy.");
+        return;
+      }
+
+      const items = parseExpressionItems(expression);
+      let text = "Calculation:\n";
+      items.forEach(item => {
+        const sign = item.sign ? `${item.sign} ` : "";
+        const valPart = item.value !== "" ? ` = ${item.value}` : "";
+        text += `${item.index}. ${sign}${item.term}${valPart}\n`;
+      });
+      text += `------------------\nTotal: ₹${total}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("Copied in list style!");
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied in list style!");
+      } catch {
+        showToast("Copy failed.");
+      }
+      document.body.removeChild(ta);
+    }
+
     // --- Initialize App ---
     initDarkMode();
     loadProfile();
