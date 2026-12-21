@@ -1732,6 +1732,31 @@
       word-break: break-word;
       line-height: 1.35;
     }
+        .gst-strip {
+      grid-template-columns: 1fr 1fr auto;
+      align-items: center;
+    }
+
+    .gst-strip-close-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gst-strip-close-btn:active {
+      transform: scale(0.92);
+    }
+
   </style>
 </head>
 <body>
@@ -1838,6 +1863,7 @@
         <div class="gst-entry-display" id="customDiscDisplay">5</div>
         <button type="button" class="gst-apply-btn disc" onclick="event.stopPropagation(); applyCustomGstDisc('-', 'disc')" title="Apply Discount">−^</button>
       </div>
+            <button type="button" class="gst-strip-close-btn" onclick="event.stopPropagation(); hideGstStrip();" title="Hide GST & Discount bar">✕</button>
     </div>
 
     <!-- 7 Light Pastel Action Buttons -->
@@ -2793,7 +2819,15 @@
       el.classList.toggle("hidden");
       localStorage.setItem("smart_calc_gst_hide", el.classList.contains("hidden") ? "1" : "0");
     }
-
+    function hideGstStrip() {
+      const el = document.getElementById("gstStrip");
+      if (!el) return;
+      el.classList.add("hidden");
+      activeInputTarget = "main";
+      renderGstDiscBoxes();
+      localStorage.setItem("smart_calc_gst_hide", "1");
+      showToast("GST/Discount hidden. Enable from menu (⋮).");
+    }
     // --- Custom GST & Discount (Keypad Driven) ---
     function renderGstDiscBoxes() {
       const gEl = document.getElementById("customGstDisplay");
