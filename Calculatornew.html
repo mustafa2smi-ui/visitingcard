@@ -1732,8 +1732,6 @@
             <rect x="14" y="14" width="7" height="7" rx="1.5"/>
           </svg>
         </button>
-
-        <button class="icon-btn" id="quickToolsBtn" onclick="toggleQuickDrawer(event)" title="Quick Controls">🎛️</button>
       </div>
 
       <div class="user-center" onclick="openProfileModal()" title="Tap to edit profile">
@@ -1743,32 +1741,18 @@
 
       <div class="avatar-wrap" id="avatarContainer" onclick="openProfileModal()" title="Profile Photo / Logo"></div>
     </div>
-
-    <!-- Expandable Quick Controls Bar -->
-        <div class="quick-drawer" id="quickDrawer" onclick="event.stopPropagation()">
-      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); copyCalculationAsList();">
-        <span>📋</span><small>Copy Bill</small>
-      </button>
-      <button class="quick-pill-btn" id="darkModeBtn" onclick="toggleDarkMode()">
-        <span>🌙</span><small>Dark</small>
-      </button>
-      <button class="quick-pill-btn" onclick="document.getElementById('quickDrawer').classList.remove('open'); switchBottomTab('history')">
-        <span>📜</span><small>History</small>
-      </button>
-    </div>
-
     <!-- Three Dot Dropdown -->
     <div class="dropdown-menu" id="threeDotMenu">
       <button class="menu-item" onclick="toggleDarkMode()">🌓 Switch Dark / Light Mode</button>
       <button class="menu-item" onclick="openSavedModal()">📌 Saved Calculations</button>
-      <button class="menu-item" onclick="openHistory()">📜 Calculation History</button>
+      <button class="menu-item" onclick="threeDotMenu.classList.remove('open'); copyCalculationAsList();">📋 Copy Calculation (List)</button>
       <div class="menu-divider"></div>
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile &amp; Photo</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
       <button class="menu-item" id="autoAudioMenuBtn" onclick="toggleTotalAudio()">🔊 Auto Audio (=/Check): ON</button>
       <div class="menu-divider"></div>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
-      <button class="menu-item" onclick="openCurrencyConverterModal()">💱 Currency Convert</button>
+      <button class="menu-item" onclick="threeDotMenu.classList.remove('open'); switchBottomTab('calc'); openInlineCurrency();">💱 Currency Convert</button>
       <button class="menu-item" onclick="toggleGstStrip()">🧾 Show/Hide GST &amp; Discount</button>
       <div class="menu-divider"></div>
       <button class="menu-item" style="color:#16a34a; font-weight:800;" onclick="openOfficialWebsiteModal()">🌐 Official Website &amp; More Apps</button>
@@ -3823,37 +3807,6 @@ function saveCustomCountry() {
     }
 
     // --- History ---
-    function openHistory() {
-      threeDotMenu.classList.remove("open");
-      const infoBox = `
-        <div class="info-note">
-          <strong>How is History Saved?</strong><br/>
-          Every time you press <b>"="</b>, your calculation is saved privately in your device's local memory (<i>localStorage</i>) — 100% offline.
-        </div>
-      `;
-
-      if (calcHistory.length === 0) {
-        openModal("📜 Calculation History", `${infoBox}<p style='color:var(--text-secondary); font-size:14px;'>No calculation history yet.</p>`);
-        return;
-      }
-
-      const list = calcHistory.map((item, idx) => `
-        <div class="list-item-row">
-          <div class="list-item-main" onclick="useHistoryByIdx(${idx})">
-            <div style="color:var(--text-secondary); font-size:12.5px;">${escapeHTML(item.expr)} <span style="font-size:11px;">${item.time ? "• " + escapeHTML(item.time) : ""}</span></div>
-            <div style="font-weight:800; font-size:17px;">= ${escapeHTML(item.res)}</div>
-          </div>
-          <button class="del-item-btn" onclick="deleteSingleHistory(${idx})" title="Delete">🗑️</button>
-        </div>
-      `).join("");
-
-      openModal("📜 Calculation History", `
-        ${infoBox}
-        <button class="action-btn danger-btn" style="margin-bottom:6px; padding:9px;" onclick="clearHistory()">🗑️ Delete All History</button>
-        ${list}
-      `);
-    }
-
     function useHistoryByIdx(idx) {
       if (!calcHistory[idx]) return;
       pushUndo();
@@ -3864,16 +3817,17 @@ function saveCustomCountry() {
       closeModal();
     }
 
-    function deleteSingleHistory(idx) {
+        function deleteSingleHistory(idx) {
       calcHistory.splice(idx, 1);
       localStorage.setItem("smart_calc_history", JSON.stringify(calcHistory));
-      openHistory();
+      renderHistoryTabView();
+      showToast("Entry deleted.");
     }
 
     function clearHistory() {
       calcHistory = [];
       localStorage.removeItem("smart_calc_history");
-      openHistory();
+      renderHistoryTabView();
       showToast("All history deleted.");
     }
 
@@ -4698,17 +4652,34 @@ function saveCustomCountry() {
       `);
     }
 
+        function buildCalculationListText() {
+      const total = resultDisplay.textContent.trim();
+      if (!expression && (!total || total === "0")) return "";
+
+      const items = parseExpressionItems(expression);
+      let text = "Calculation:\n";
+      items.forEach(item => {
+        const sign = item.sign ? `${item.sign} ` : "";
+        const valPart = item.value !== "" ? ` = ${item.value}` : "";
+        text += `${item.index}. ${sign}${item.term}${valPart}\n`;
+      });
+      text += `------------------\nTotal: ₹${total}`;
+      return text;
+    }
+
     function insertCalcTotalToNote() {
       const ta = document.getElementById("notebookTextarea");
       if (!ta) return;
-      const totalStr = resultDisplay.textContent.trim();
-      if (!totalStr || totalStr === "Error" || totalStr === "Cannot divide by 0") {
-        showToast("No valid total in calculator.");
+      const listText = buildCalculationListText();
+      if (!listText) {
+        showToast("No valid calculation in calculator.");
         return;
       }
-      ta.value += (ta.value && !ta.value.endsWith("\n") && !ta.value.endsWith(" ") ? " " : "") + `₹${totalStr}`;
+      ta.value += (ta.value && !ta.value.endsWith("\n") ? "\n\n" : "") + listText + "\n";
       ta.focus();
+      ta.scrollTop = ta.scrollHeight;
     }
+
 
     function clearNotebookText() {
       const ta = document.getElementById("notebookTextarea");
@@ -4742,9 +4713,26 @@ function saveCustomCountry() {
       showToast("Note saved!");
     }
 
-    function deleteDiaryNote(idx) {
+        function deleteDiaryNote(idx) {
+      const note = diaryNotes[idx];
+      if (!note) return;
+      const preview = escapeHTML(note.text.slice(0, 60)) + (note.text.length > 60 ? "..." : "");
+      openModal("🗑️ Delete Note?", `
+        <div class="result-card" style="margin-top:0; font-size:13.5px; color:var(--text-secondary);">
+          Are you sure you want to delete this note?<br/>
+          <strong style="color:var(--text-primary); display:block; margin-top:6px;">"${preview}"</strong>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" class="action-btn" style="background:#dc2626;" onclick="confirmDeleteDiaryNote(${idx})">Yes, Delete</button>
+          <button type="button" class="action-btn" style="background:#475569;" onclick="closeModal()">Cancel</button>
+        </div>
+      `);
+    }
+
+    function confirmDeleteDiaryNote(idx) {
       diaryNotes.splice(idx, 1);
       localStorage.setItem("smart_calc_diary", JSON.stringify(diaryNotes));
+      closeModal();
       renderDiaryView();
       if (document.getElementById("tabViewCalendar")?.classList.contains("active")) renderCalendarView();
       showToast("Note deleted.");
@@ -4895,21 +4883,12 @@ function saveCustomCountry() {
       `;
     }
 
-    function copyCalculationAsList() {
-      const total = resultDisplay.textContent.trim();
-      if (!expression && (!total || total === "0")) {
+        function copyCalculationAsList() {
+      const text = buildCalculationListText();
+      if (!text) {
         showToast("Nothing to copy.");
         return;
       }
-
-      const items = parseExpressionItems(expression);
-      let text = "Calculation:\n";
-      items.forEach(item => {
-        const sign = item.sign ? `${item.sign} ` : "";
-        const valPart = item.value !== "" ? ` = ${item.value}` : "";
-        text += `${item.index}. ${sign}${item.term}${valPart}\n`;
-      });
-      text += `------------------\nTotal: ₹${total}`;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
