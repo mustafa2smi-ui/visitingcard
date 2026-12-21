@@ -1468,6 +1468,245 @@
       background: #1e293b;
       color: #60a5fa;
     }
+        .game-fullscreen {
+      bottom: 52px; /* Bottom nav ke liye jagah chhodega */
+    }
+
+    .bottom-nav {
+      z-index: 95; /* Game screen (z-index: 85) se upar rahega */
+    }
+        /* --- Diary Tab (Sticky Notes + Floating Button) --- */
+    .diary-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 6px 2px 70px;
+    }
+
+    .sticky-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .sticky-card {
+      border-radius: 14px;
+      padding: 11px 10px 10px;
+      color: #1e293b;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 110px;
+      cursor: pointer;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      word-break: break-word;
+    }
+
+    .sticky-date {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.65;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sticky-text {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      flex: 1;
+    }
+
+    .sticky-del-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.65);
+      color: #dc2626;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .fab-diary-btn {
+      position: absolute;
+      right: 6px;
+      bottom: 10px;
+      z-index: 15;
+      border: none;
+      border-radius: 26px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+    }
+
+    .fab-diary-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* White Page Blue-Line Notebook Editor */
+    .notebook-sheet {
+      width: 100%;
+      min-height: 230px;
+      border: 1.5px solid #cbd5e1;
+      border-left: 4px solid #ef4444;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 28px;
+      color: #0f172a;
+      background-color: #ffffff;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        #bfdbfe 27px,
+        #bfdbfe 28px
+      );
+      resize: vertical;
+      outline: none;
+    }
+
+    .notebook-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .nb-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* --- Offline Calendar Grid --- */
+    .cal-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 2px 12px;
+      gap: 8px;
+    }
+
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    .cal-sel {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cal-jump-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cal-grid-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cal-weekdays,
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays div {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      padding-bottom: 6px;
+    }
+
+    .cal-day-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      color: var(--text-primary);
+    }
+
+    .cal-day-cell.empty {
+      pointer-events: none;
+    }
+
+    .cal-day-cell.today {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .cal-day-cell.selected:not(.today) {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    body.dark-mode .cal-day-cell.selected:not(.today) {
+      background: #1e293b;
+      color: #93c5fd;
+    }
+
+    .cal-note-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f59e0b;
+      position: absolute;
+      bottom: 4px;
+    }
+
+    .cal-day-cell.today .cal-note-dot {
+      background: #fef08a;
+    }
+
   </style>
 </head>
 <body>
@@ -1631,19 +1870,19 @@
       <button class="key-btn key-equal" onclick="calculateFinal()">=</button>
         </div> <!-- /#tabViewCalc -->
 
-    <!-- Diary Tab (Step 2 mein bharenge) -->
+        <!-- Diary Tab -->
     <div class="tab-view" id="tabViewDiary">
-      <div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-weight:700;">
-        📝 Diary tab ready (Step 2)
+      <div class="diary-wrap">
+        <div id="diaryNotesContainer"></div>
+        <button type="button" class="fab-diary-btn" onclick="openNotebookEditor(null)">📝 + New</button>
       </div>
     </div>
 
-    <!-- Calendar Tab (Step 2 mein bharenge) -->
+    <!-- Calendar Tab -->
     <div class="tab-view" id="tabViewCalendar">
-      <div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-weight:700;">
-        📅 Calendar tab ready (Step 2)
-      </div>
+      <div class="cal-wrap" id="calendarContainer"></div>
     </div>
+
 
     <!-- Bottom Navigation Bar -->
     <nav class="bottom-nav" id="bottomNav">
@@ -3655,6 +3894,7 @@ function saveCustomCountry() {
     function openFullScreenGame(tab = "balloon") {
       document.getElementById("gameFullScreenView").classList.add("open");
       switchFullScreenGame(tab);
+      switchBottomTab('calc');
     }
 
     function closeFullScreenGame() {
@@ -4352,9 +4592,23 @@ function saveCustomCountry() {
       }
     });
     // --- Bottom Navigation Tab Switcher ---
-    function switchBottomTab(tab) {
+        function switchBottomTab(tab) {
       document.getElementById("threeDotMenu")?.classList.remove("open");
       document.getElementById("quickDrawer")?.classList.remove("open");
+
+      const views = {
+        calc: document.getElementById("tabViewCalc"),
+        diary: document.getElementById("tabViewDiary"),
+        calendar: document.getElementById("tabViewCalendar")
+      };
+      const btns = {
+        calc: document.getElementById("navBtnCalc"),
+        diary: document.getElementById("navBtnDiary"),
+        game: document.getElementById("navBtnGame"),
+        calendar: document.getElementById("navBtnCalendar")
+      };
+
+      Object.keys(btns).forEach(k => btns[k]?.classList.toggle("active", k === tab));
 
       if (tab === "game") {
         openFullScreenGame("balloon");
@@ -4365,22 +4619,232 @@ function saveCustomCountry() {
       clearInterval(window._tapGameTimer);
       clearTimeout(window._balloonFlashTimer);
 
-      const views = {
-        calc: document.getElementById("tabViewCalc"),
-        diary: document.getElementById("tabViewDiary"),
-        calendar: document.getElementById("tabViewCalendar")
-      };
-      const btns = {
-        calc: document.getElementById("navBtnCalc"),
-        diary: document.getElementById("navBtnDiary"),
-        calendar: document.getElementById("navBtnCalendar")
-      };
-
       Object.keys(views).forEach(k => views[k]?.classList.toggle("active", k === tab));
-      Object.keys(btns).forEach(k => btns[k]?.classList.toggle("active", k === tab));
 
-      if (tab === "diary" && typeof renderDiaryView === "function") renderDiaryView();
-      if (tab === "calendar" && typeof renderCalendarView === "function") renderCalendarView();
+      if (tab === "diary") renderDiaryView();
+      if (tab === "calendar") renderCalendarView();
+    }
+    // --- Diary / Sticky Notes (100% Offline) ---
+    const STICKY_COLORS = ["#fef9c3", "#dcfce7", "#e0f2fe", "#fce7f3", "#ede9fe", "#ffedd5"];
+    let diaryNotes = JSON.parse(localStorage.getItem("smart_calc_diary") || "[]");
+    let editingDiaryIdx = null;
+    let selectedDiaryDate = "";
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderDiaryView() {
+      const box = document.getElementById("diaryNotesContainer");
+      if (!box) return;
+
+      if (diaryNotes.length === 0) {
+        box.innerHTML = `
+          <div style="text-align:center; padding:60px 16px; color:var(--text-secondary);">
+            <div style="font-size:40px; margin-bottom:8px;">📓</div>
+            <div style="font-size:15px; font-weight:800;">No notes yet</div>
+            <div style="font-size:12.5px; margin-top:4px;">Tap <strong>📝 + New</strong> below to write on your notebook.</div>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `<div class="sticky-grid">${diaryNotes.map((n, idx) => `
+        <div class="sticky-card" style="background:${escapeHTML(n.color || STICKY_COLORS[idx % STICKY_COLORS.length])};" onclick="openNotebookEditor(${idx})">
+          <div class="sticky-date">
+            <span>${escapeHTML(n.date || "")}</span>
+            <button type="button" class="sticky-del-btn" onclick="event.stopPropagation(); deleteDiaryNote(${idx})">✕</button>
+          </div>
+          <div class="sticky-text">${escapeHTML(n.text)}</div>
+        </div>
+      `).join("")}</div>`;
+    }
+
+    function openNotebookEditor(idx = null, customDate = "") {
+      editingDiaryIdx = idx;
+      const existing = idx !== null ? diaryNotes[idx] : null;
+      selectedDiaryDate = existing ? existing.date : (customDate || getTodayISO());
+      const curText = existing ? existing.text : "";
+
+      openModal(idx !== null ? "📝 Edit Note" : "📝 New Notebook Page", `
+        <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+          <span>Date: <strong id="nbDateLabel">${escapeHTML(selectedDiaryDate)}</strong></span>
+          <input type="date" id="nbDateInp" value="${escapeHTML(selectedDiaryDate)}" onchange="selectedDiaryDate=this.value; document.getElementById('nbDateLabel').textContent=this.value;" style="width:auto; padding:3px 6px; font-size:11.5px;" />
+        </div>
+        <textarea class="notebook-sheet" id="notebookTextarea" placeholder="Write your note here...">${escapeHTML(curText)}</textarea>
+        <div class="notebook-actions">
+          <button type="button" class="nb-btn" style="background:#dcfce7; color:#166534;" onclick="insertCalcTotalToNote()">Use Total</button>
+          <button type="button" class="nb-btn" style="background:#2563eb; color:#ffffff;" onclick="saveDiaryNote()">Save</button>
+          <button type="button" class="nb-btn" style="background:#fee2e2; color:#b91c1c;" onclick="clearNotebookText()">Clear</button>
+          <button type="button" class="nb-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color);" onclick="closeModal()">Cancel</button>
+        </div>
+      `);
+    }
+
+    function insertCalcTotalToNote() {
+      const ta = document.getElementById("notebookTextarea");
+      if (!ta) return;
+      const totalStr = resultDisplay.textContent.trim();
+      if (!totalStr || totalStr === "Error" || totalStr === "Cannot divide by 0") {
+        showToast("No valid total in calculator.");
+        return;
+      }
+      ta.value += (ta.value && !ta.value.endsWith("\n") && !ta.value.endsWith(" ") ? " " : "") + `₹${totalStr}`;
+      ta.focus();
+    }
+
+    function clearNotebookText() {
+      const ta = document.getElementById("notebookTextarea");
+      if (ta) {
+        ta.value = "";
+        ta.focus();
+      }
+    }
+
+    function saveDiaryNote() {
+      const ta = document.getElementById("notebookTextarea");
+      if (!ta) return;
+      const clean = sanitizeText(ta.value, 1000);
+      if (!clean) {
+        showToast("Note is empty.");
+        return;
+      }
+      const dateVal = selectedDiaryDate || getTodayISO();
+
+      if (editingDiaryIdx !== null && diaryNotes[editingDiaryIdx]) {
+        diaryNotes[editingDiaryIdx].text = clean;
+        diaryNotes[editingDiaryIdx].date = dateVal;
+      } else {
+        const color = STICKY_COLORS[diaryNotes.length % STICKY_COLORS.length];
+        diaryNotes.unshift({ text: clean, date: dateVal, color });
+      }
+      localStorage.setItem("smart_calc_diary", JSON.stringify(diaryNotes));
+      closeModal();
+      renderDiaryView();
+      if (document.getElementById("tabViewCalendar")?.classList.contains("active")) renderCalendarView();
+      showToast("Note saved!");
+    }
+
+    function deleteDiaryNote(idx) {
+      diaryNotes.splice(idx, 1);
+      localStorage.setItem("smart_calc_diary", JSON.stringify(diaryNotes));
+      renderDiaryView();
+      if (document.getElementById("tabViewCalendar")?.classList.contains("active")) renderCalendarView();
+      showToast("Note deleted.");
+    }
+
+    // --- Offline Calendar Grid (Zero API) ---
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let calSelectedISO = getTodayISO();
+
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    function changeCalMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      calViewYear = Math.max(1900, Math.min(2100, calViewYear));
+      renderCalendarView();
+    }
+
+    function setCalMonthYear() {
+      const m = parseInt(document.getElementById("calMonthSel").value, 10);
+      const y = parseInt(document.getElementById("calYearSel").value, 10);
+      if (!isNaN(m) && m >= 0 && m <= 11) calViewMonth = m;
+      if (!isNaN(y) && y >= 1900 && y <= 2100) calViewYear = y;
+      renderCalendarView();
+    }
+
+    function resetCalToToday() {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      calSelectedISO = getTodayISO();
+      renderCalendarView();
+      showToast("Synced to device today.");
+    }
+
+    function selectCalDate(isoStr) {
+      calSelectedISO = isoStr;
+      renderCalendarView();
+    }
+
+    function renderCalendarView() {
+      const box = document.getElementById("calendarContainer");
+      if (!box) return;
+
+      const todayISO = getTodayISO();
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      const noteDatesSet = new Set(diaryNotes.map(n => n.date));
+
+      const monthOpts = MONTH_NAMES.map((m, i) => `<option value="${i}" ${i === calViewMonth ? "selected" : ""}>${m}</option>`).join("");
+      let yearOpts = "";
+      for (let y = 1950; y <= 2050; y++) {
+        yearOpts += `<option value="${y}" ${y === calViewYear ? "selected" : ""}>${y}</option>`;
+      }
+
+      let daysHtml = "";
+      for (let i = 0; i < firstDay; i++) {
+        daysHtml += `<div class="cal-day-cell empty"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calViewYear}-${String(calViewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const cls = [
+          "cal-day-cell",
+          iso === todayISO ? "today" : "",
+          iso === calSelectedISO ? "selected" : ""
+        ].filter(Boolean).join(" ");
+        const dot = noteDatesSet.has(iso) ? `<span class="cal-note-dot"></span>` : "";
+        daysHtml += `<div class="${cls}" onclick="selectCalDate('${iso}')">${d}${dot}</div>`;
+      }
+
+      const dayNotes = diaryNotes
+        .map((n, idx) => ({ ...n, idx }))
+        .filter(n => n.date === calSelectedISO);
+
+      const notesListHtml = dayNotes.length > 0
+        ? dayNotes.map(n => `
+            <div class="list-item-row" style="margin-top:6px;">
+              <div class="list-item-main" onclick="openNotebookEditor(${n.idx})">
+                <div style="font-size:13px; font-weight:600; white-space:pre-wrap;">${escapeHTML(n.text)}</div>
+              </div>
+              <button class="del-item-btn" onclick="deleteDiaryNote(${n.idx})">🗑️</button>
+            </div>
+          `).join("")
+        : `<div style="font-size:12.5px; color:var(--text-secondary); padding:6px 0;">No notes on ${escapeHTML(calSelectedISO)}.</div>`;
+
+      box.innerHTML = `
+        <div class="cal-controls">
+          <button type="button" class="icon-btn" onclick="changeCalMonth(-1)">◀</button>
+          <select class="cal-sel" id="calMonthSel" onchange="setCalMonthYear()">${monthOpts}</select>
+          <select class="cal-sel" id="calYearSel" onchange="setCalMonthYear()" style="max-width:80px;">${yearOpts}</select>
+          <button type="button" class="icon-btn" onclick="changeCalMonth(1)">▶</button>
+        </div>
+
+        <div class="cal-jump-row">
+          <button type="button" class="action-btn" style="margin:0; padding:7px; font-size:12px; background:#2563eb;" onclick="resetCalToToday()">📍 Today (${escapeHTML(todayISO)})</button>
+          <button type="button" class="action-btn" style="margin:0; padding:7px; font-size:12px; background:#16a34a;" onclick="openNotebookEditor(null, '${escapeHTML(calSelectedISO)}')">+ Add Note</button>
+        </div>
+
+        <div class="cal-grid-card">
+          <div class="cal-weekdays">
+            <div style="color:#dc2626;">Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div class="cal-days-grid">${daysHtml}</div>
+        </div>
+
+        <div class="cal-grid-card">
+          <div style="font-size:13px; font-weight:800; margin-bottom:2px;">📅 Notes for ${escapeHTML(calSelectedISO)}</div>
+          ${notesListHtml}
+        </div>
+      `;
     }
     // --- Initialize App ---
     initDarkMode();
