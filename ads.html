@@ -456,9 +456,14 @@ override fun onResume() {
     }
 }
 
-override fun onDestroy() {
-    super.onDestroy()
-    if (::appUpdateManager.isInitialized) {
-        appUpdateManager.unregisterListener(installStateListener)
+    override fun onDestroy() {
+        if (::tts.isInitialized) {
+            tts.stop()
+            tts.shutdown()
+        }
+        if (::appUpdateManager.isInitialized) {
+            appUpdateManager.unregisterListener(installStateListener)
+        }
+        super.onDestroy()
     }
-}
+
