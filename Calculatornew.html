@@ -1709,6 +1709,18 @@
     .bottom-nav {
       grid-template-columns: repeat(5, 1fr);
     }
+        /* Calm Single Colour for Mini Pill Row */
+    .extra-slots-row .slot-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #e2e8f0;
+    }
+
+    body.dark-mode .extra-slots-row .slot-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
   </style>
 </head>
 <body>
@@ -2722,7 +2734,7 @@
       debouncedSaveSession();
     }
 
-         function calculateFinal() {
+             function calculateFinal() {
       if (activeInputTarget !== "main") {
         activeInputTarget = "main";
         renderGstDiscBoxes();
@@ -2736,9 +2748,17 @@
         return;
       }
       if (res !== "") {
-        pushUndo();
-        expression = res; // Purana expression (2×5 / 5+5) hat kar sirf result (10) rahega
-        justEvaluated = true;
+        if (justEvaluated) {
+          // Dobara '=' dabane par hi expression erase hoke sirf total rahega
+          if (expression !== res) {
+            pushUndo();
+            expression = res;
+          }
+        } else {
+          // Pehli baar '=' dabane par expression wahi rahega
+          justEvaluated = true;
+        }
+
         cursorPos = expression.length;
         resultDisplay.textContent = res;
         updateExprCount();
@@ -2748,6 +2768,7 @@
         if (isTotalAudioOn) speakTotal(true);
       }
     }
+
 
     function toggleScientific() {
       threeDotMenu.classList.remove("open");
