@@ -1874,8 +1874,8 @@
       <button class="slot-btn pastel-amber" id="totalAudioPlayBtn" onclick="speakTotal(true)">▶️<span>Audio</span></button>
       <button class="slot-btn pastel-rose" onclick="handleQrClick()">📱<span>QR</span></button>
       <button class="slot-btn pastel-green" onclick="openSavePrompt()">📌<span>Save</span></button>
-      <button class="slot-btn pastel-slate sound-on" id="keySoundToggleBtn" onclick="toggleKeySound()">🔊<span>Sound</span></button>
-    </div>
+      <button class="slot-btn pastel-slate sound-off" id="keySoundToggleBtn" onclick="toggleKeySound()">🔇<span>Muted</span></button>
+   </div>
 
     <!-- Main Keypad -->
     <div class="keypad">
@@ -2001,7 +2001,7 @@
     let undoStack = [];
     let calcHistory = JSON.parse(localStorage.getItem("smart_calc_history") || "[]");
     let savedCalcs = JSON.parse(localStorage.getItem("smart_calc_saved") || "[]");
-    let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") !== "0";
+    let isKeySoundOn = localStorage.getItem("smart_calc_key_sound") === "1";
 
     let activeInputTarget = "main"; // "main" | "gst" | "disc"
     let customGstVal = localStorage.getItem("smart_calc_gst_val") || "5";
