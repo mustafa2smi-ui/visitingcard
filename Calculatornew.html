@@ -1756,6 +1756,183 @@
     .gst-strip-close-btn:active {
       transform: scale(0.92);
     }
+/* =========================================
+   1. STICKY NOTES SIZE FIX (Masonry Style)
+   Chhota note chhota hi rahega, lamba stretch nahi hoga
+   ========================================= */
+.sticky-grid {
+  display: block;
+  column-count: 2;
+  column-gap: 10px;
+}
+
+.sticky-card {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  display: inline-flex;
+  width: 100%;
+  height: auto;
+  min-height: 70px;
+  margin-bottom: 10px;
+  vertical-align: top;
+}
+
+/* =========================================
+   2. AUTO-ROTATE (LANDSCAPE) SUPPORT
+   Phone ghumane par poora keypad screen par fit hoga
+   ========================================= */
+@media (orientation: landscape) and (max-height: 550px) {
+  .app-container {
+    max-width: 100%;
+    padding: 4px 10px 6px;
+  }
+
+  .top-bar {
+    min-height: 32px;
+    margin-bottom: 3px;
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .avatar-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .user-name {
+    font-size: 12.5px;
+  }
+
+  .user-phone {
+    font-size: 9.5px;
+  }
+
+  .display-box {
+    flex: 0 0 auto !important;
+    min-height: 58px !important;
+    max-height: 76px !important;
+    padding: 4px 12px !important;
+    margin-bottom: 4px !important;
+    border-radius: 14px;
+  }
+
+  .display-box.tool-active {
+    min-height: 110px !important;
+    max-height: 145px !important;
+  }
+
+  .clock-watermark {
+    display: none;
+  }
+
+  .expr-line {
+    font-size: 13px !important;
+    max-height: 24px;
+    margin-bottom: 0;
+  }
+
+  .result-line {
+    font-size: 24px !important;
+    line-height: 1.05;
+  }
+
+  .gst-strip {
+    margin-bottom: 3px;
+    gap: 4px;
+  }
+
+  .gst-entry-group {
+    padding: 1px 4px 1px 6px;
+  }
+
+  .gst-entry-display {
+    font-size: 11.5px;
+  }
+
+  .gst-apply-btn {
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+
+  .gst-strip-close-btn {
+    width: 22px;
+    height: 22px;
+  }
+
+  .extra-slots-row {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .slot-btn {
+    height: 26px;
+    flex-direction: row;
+    gap: 3px;
+    font-size: 9.5px;
+    border-radius: 8px;
+  }
+
+  .sci-panel.active {
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+
+  .sci-btn {
+    height: 26px;
+    font-size: 11.5px;
+  }
+
+  .keypad {
+    gap: 4px;
+  }
+
+  .key-btn {
+    min-height: 0 !important;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+
+  .key-op {
+    font-size: 19px;
+  }
+
+  .key-clear {
+    font-size: 15px;
+  }
+
+  .key-equal {
+    font-size: 22px;
+  }
+
+  .bottom-nav {
+    height: 38px;
+    margin: 4px -10px -6px;
+    padding: 2px 6px;
+  }
+
+  .nav-tab-btn {
+    flex-direction: row;
+    gap: 4px;
+    font-size: 10.5px;
+  }
+
+  .nav-tab-btn .nav-icon {
+    font-size: 14px;
+  }
+
+  .game-fullscreen {
+    bottom: 38px;
+  }
+
+  /* Landscape mein Sticky Notes 3 column mein dikhenge */
+  .sticky-grid {
+    column-count: 3;
+  }
+}
 
   </style>
 </head>
