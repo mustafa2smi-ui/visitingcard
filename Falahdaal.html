@@ -547,10 +547,22 @@ body {
   // =========================================================================
   // 1. MASTER CONFIG (Add as many cities/pincodes as you want here!)
   // =========================================================================
-  const APP_CONFIG = {
+    const APP_CONFIG = {
     BRAND_NAME: "Urban Falah Daal Store",
     FREE_DELIVERY_ABOVE: 399,
     DELIVERY_FEE: 40,
+
+      // Dynamic UPI QR (Exact amount auto-fill)
+    ENABLE_UPI_QR: true,
+    UPI_ID: "yourname@ybl",              // Apna real UPI ID dalein (e.g. phonepe/gpay UPI)
+    UPI_PAYEE_NAME: "Urban Falah Daal Store",
+    UPI_QR_IMAGE_URL: "",                // Fallback static image (optional)
+
+    // Razorpay (Account banne par true karein + Key ID dalein)
+    ENABLE_RAZORPAY: false,
+    RAZORPAY_KEY_ID: "",                 // e.g. "rzp_live_XXXXXXXX"
+
+    ENABLE_COD: true
 
     // Scales cleanly from 1 city to 10-20+ cities in the dedicated "Our Service Areas" tab
     SERVICE_AREAS: [
@@ -1056,15 +1068,33 @@ body {
       payBox.appendChild(opt);
     });
 
-    const qrBox = document.getElementById("upiQrBox");
+        const qrBox = document.getElementById("upiQrBox");
     if (selectedPaymentMode === "UPI_QR" && APP_CONFIG.ENABLE_UPI_QR) {
       qrBox.style.display = "block";
-      document.getElementById("qrAmountText").textContent = `₹${checkoutDraft.total}`;
-      document.getElementById("upiQrImg").src = safeImageUrl(APP_CONFIG.UPI_QR_IMAGE_URL);
+      const amt = Number(checkoutDraft.total || 0).toFixed(2);
+      document.getElementById("qrAmountText").textContent = `₹${amt}`;
+
+      const upiId = safeText(APP_CONFIG.UPI_ID);
+      const qrImg = document.getElementById("upiQrImg");
+      if (upiId && upiId.includes("@")) {
+        const upiLink =
+          `upi://pay?pa=${encodeURIComponent(upiId)}` +
+          `&pn=${encodeURIComponent(APP_CONFIG.UPI_PAYEE_NAME || APP_CONFIG.BRAND_NAME)}` +
+          `&am=${encodeURIComponent(amt)}` +
+          `&cu=INR` +
+          `&tn=${encodeURIComponent(checkoutDraft.product.name)}`;
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiLink)}`;
+        qrImg.style.display = "block";
+      } else if (APP_CONFIG.UPI_QR_IMAGE_URL) {
+        qrImg.src = safeImageUrl(APP_CONFIG.UPI_QR_IMAGE_URL);
+        qrImg.style.display = "block";
+      } else {
+        qrImg.style.display = "none";
+      }
     } else {
       qrBox.style.display = "none";
     }
-  }
+
 
   document.getElementById("backToShopBtn").addEventListener("click", () => switchView("shopView"));
   document.getElementById("goToProfileBtn").addEventListener("click", () => switchView("profileView"));
@@ -1121,7 +1151,7 @@ body {
       status: "Active",
       syncMode: APP_CONFIG.ENABLE_GOOGLE_SHEET ? "LIVE" : "DEMO"
     };
-
+/*
     const btn = document.getElementById("placeOrderBtn");
     btn.disabled = true;
     btn.textContent = "Placing Order...";
@@ -1137,6 +1167,117 @@ body {
     document.getElementById("orderNoteInput").value = "";
     showToast(`Order ${orderPayload.orderId} placed!`);
     switchView("ordersView");
+  });
+*/
+      async function finalizeOrder(orderPayload) {
+    const btn = document.getElementById("placeOrderBtn");
+    btn.disabled = true;
+    btn.textContent = "Placing Order...";
+
+    await syncOrderToSheet("CREATE", orderPayload);
+
+    const orders = loadJSON(STORAGE_KEYS.ORDERS, []);
+    orders.unshift(orderPayload);
+    saveJSON(STORAGE_KEYS.ORDERS, orders);
+
+    btn.disabled = false;
+    btn.textContent = "Confirm & Place Order";
+    document.getElementById("utrInput").value = "";
+    document.getElementById("orderNoteInput").value = "";
+    showToast(`Order ${orderPayload.orderId} placed!`);
+    switchView("ordersView");
+  }
+
+  document.getElementById("placeOrderBtn").addEventListener("click", async () => {
+    if (!checkoutDraft) return;
+    const profile = loadJSON(STORAGE_KEYS.PROFILE, null);
+    const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
+    const addr = addrs[selectedAddressIdx];
+
+    if (!profile || !profile.name || !/^\d{10}$/.test(profile.phone)) {
+      showToast("Please save your Name & 10-digit Mobile in My Profile.");
+      switchView("profileView");
+      return;
+    }
+    if (!addr) {
+      showToast("Please add & select a delivery address.");
+      switchView("profileView");
+      return;
+    }
+    if (!ALLOWED_PINCODES.includes(addr.pin)) {
+      showToast("Delivery is not available at this pincode. Check Our Service Areas.");
+      switchView("areasView");
+      return;
+    }
+
+    const utr = safeText(document.getElementById("utrInput").value);
+    if (selectedPaymentMode === "UPI_QR" && utr.length < 6) {
+      showToast("Please enter your UPI UTR / Reference number.");
+      return;
+    }
+
+    const orderPayload = {
+      orderId: "UF-" + Date.now().toString().slice(-6),
+      createdAt: new Date().toLocaleString("en-IN"),
+      updatedAt: new Date().toLocaleString("en-IN"),
+      customerName: safeText(profile.name),
+      phone: safeText(profile.phone),
+      address: `${addr.line}, ${addr.city} - ${addr.pin}`,
+      addressIdx: selectedAddressIdx,
+      city: safeText(addr.city),
+      productId: checkoutDraft.product.id,
+      product: checkoutDraft.product.name,
+      unitPrice: checkoutDraft.product.price,
+      unitLabel: checkoutDraft.product.quantity,
+      qtyCount: checkoutDraft.qty,
+      qty: `${checkoutDraft.qty} × ${checkoutDraft.product.quantity}`,
+      subtotal: checkoutDraft.subtotal,
+      deliveryFee: checkoutDraft.delivery,
+      total: checkoutDraft.total,
+      paymentMode: selectedPaymentMode,
+      utrRef: utr || "N/A",
+      note: safeText(document.getElementById("orderNoteInput").value),
+      status: "Active",
+      syncMode: APP_CONFIG.ENABLE_GOOGLE_SHEET ? "LIVE" : "DEMO"
+    };
+
+    // RAZORPAY FLOW (Active only when ENABLE_RAZORPAY is true)
+    if (selectedPaymentMode === "RAZORPAY" && APP_CONFIG.ENABLE_RAZORPAY) {
+      if (!APP_CONFIG.RAZORPAY_KEY_ID || typeof Razorpay === "undefined") {
+        showToast("Razorpay is not configured yet.");
+        return;
+      }
+      const rzp = new Razorpay({
+        key: APP_CONFIG.RAZORPAY_KEY_ID,
+        amount: Math.round(orderPayload.total * 100), // paise
+        currency: "INR",
+        name: APP_CONFIG.BRAND_NAME,
+        description: `${orderPayload.product} (${orderPayload.qty})`,
+        prefill: {
+          name: orderPayload.customerName,
+          contact: orderPayload.phone
+        },
+        theme: { color: "#15803d" },
+        handler: function (response) {
+          orderPayload.utrRef = response.razorpay_payment_id || "RZP_PAID";
+          orderPayload.paymentMode = "RAZORPAY_PAID";
+          finalizeOrder(orderPayload);
+        },
+        modal: {
+          ondismiss: function () {
+            showToast("Payment cancelled.");
+          }
+        }
+      });
+      rzp.on("payment.failed", function () {
+        showToast("Payment failed. Please try again.");
+      });
+      rzp.open();
+      return;
+    }
+
+    // UPI QR or COD flow
+    await finalizeOrder(orderPayload);
   });
 
   // =========================================================================
