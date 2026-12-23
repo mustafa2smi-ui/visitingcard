@@ -297,6 +297,28 @@
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 10px; }
     .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
     .summary-row.total { font-size: 16px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
+ /* Footer spacing fix for Shop & Profile views */
+body {
+  padding-bottom: 118px !important;
+}
+
+.container {
+  padding-bottom: 24px !important;
+}
+
+#shopView,
+#profileView,
+#areasView,
+#checkoutView,
+#ordersView {
+  padding-bottom: 12px;
+}
+
+.site-footer {
+  margin: 28px auto 12px !important;
+  padding: 18px 14px 28px !important;
+}
+
   </style>
 </head>
 <body>
