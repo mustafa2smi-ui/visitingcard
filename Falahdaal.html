@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Urban Falah Daal Store — Fresh Daal Delivery</title>
-  <meta name="description" content="Urban Falah Daal Store — Order fresh, airtight-packed daal online with doorstep home delivery." />
-  <meta name="keywords" content="Urban Falah Daal Store, daal home delivery, toor daal, moong daal, chana daal, masoor daal" />
+  <title>Urban Falah Daal Store — Fresh Daal Delivery in Mumbra</title>
+  <meta name="description" content="Urban Falah Daal Store — Order fresh, airtight-packed daal online with home delivery in Mumbra." />
+  <meta name="keywords" content="Urban Falah Daal Store, daal home delivery Mumbra, toor daal, moong daal, chana daal, masoor daal" />
   <meta name="theme-color" content="#15803d" />
   <meta property="og:title" content="Urban Falah Daal Store" />
-  <meta property="og:description" content="Fresh daal delivered to your doorstep." />
+  <meta property="og:description" content="Fresh daal delivered to your doorstep in Mumbra." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='bold'%3EUF%3C/text%3E%3C/svg%3E" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: 'unsafe-inline'; img-src 'self' https: data: blob:; script-src 'self' https://checkout.razorpay.com 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com;" />
@@ -37,7 +37,7 @@
     body {
       background: var(--bg); color: var(--text);
       min-height: 100vh; display: flex; flex-direction: column;
-      padding-bottom: 92px;
+      padding-bottom: 92px; /* Space for fixed bottom ads strip */
     }
 
     /* Header */
@@ -71,22 +71,16 @@
       font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    /* Main Layout */
-    .container { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px; flex: 1 0 auto; }
-
-    /* Compact Service Areas Bar (scales nicely to 10-20+ cities) */
-    .area-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    /* Main Layout (keeps footer always cleanly below content) */
+    .container {
+      width: 100%; max-width: 760px; margin: 0 auto;
+      padding: 14px; flex: 1 0 auto;
+    }
+    .area-banner {
       background: #fef3c7; border: 1px solid #fde68a; color: #92400e;
       font-size: 12px; font-weight: 700; padding: 8px 12px;
-      border-radius: 10px; margin-bottom: 12px;
+      border-radius: 10px; margin-bottom: 12px; text-align: center;
     }
-    .area-pill-btn {
-      background: #fff; color: #92400e; border: 1px solid #f59e0b;
-      padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-
     .hero {
       background: linear-gradient(135deg, #15803d, #16a34a);
       color: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
@@ -103,8 +97,11 @@
       border-radius: 10px; font-size: 14px; background: #fff; color: var(--text);
     }
 
-    /* Red Category Tabs */
-    .cat-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+    /* Red Shop Daal Category Tabs */
+    .cat-tabs {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
     .cat-tabs::-webkit-scrollbar { display: none; }
     .cat-tab {
       flex-shrink: 0; border: 1px solid var(--red-border);
@@ -112,7 +109,10 @@
       padding: 7px 14px; border-radius: 99px;
       font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
-    .cat-tab.active { background: var(--red); color: #fff; border-color: var(--red); box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25); }
+    .cat-tab.active {
+      background: var(--red); color: #fff; border-color: var(--red);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    }
 
     /* Views */
     .view { display: none; }
@@ -129,30 +129,21 @@
     }
     .p-img-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #e2e8f0; cursor: zoom-in; overflow: hidden; }
     .p-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    /* Small thumbnail icons below main product photo */
-    .p-mini-thumbs {
-      display: flex; align-items: center; gap: 5px;
-      padding: 6px 10px 0; overflow-x: auto; scrollbar-width: none;
+    .img-count {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(15, 23, 42, 0.72); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
     }
-    .p-mini-thumbs::-webkit-scrollbar { display: none; }
-    .p-mini-thumb {
-      width: 28px; height: 28px; border-radius: 6px; object-fit: cover;
-      border: 1.5px solid var(--border); opacity: 0.65; cursor: pointer; flex-shrink: 0;
-      transition: 0.15s;
-    }
-    .p-mini-thumb.active {
-      border-color: var(--primary); opacity: 1;
-      box-shadow: 0 0 0 1px var(--primary);
-    }
-
-    .p-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .p-body { padding: 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
     .p-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.25; }
     .p-qty-label { font-size: 12px; color: var(--muted); }
     .p-price { font-size: 16px; font-weight: 800; color: var(--primary-dark); margin: 2px 0 6px; }
 
     /* Buttons */
-    .btn { border: none; border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 13px;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
     .btn:disabled { background: #cbd5e1 !important; color: #475569 !important; border-color: #cbd5e1 !important; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
@@ -188,33 +179,30 @@
     .lb-thumb { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 2px solid transparent; opacity: 0.55; cursor: pointer; flex-shrink: 0; }
     .lb-thumb.active { border-color: #22c55e; opacity: 1; }
 
-    /* Cards & Patti */
+    /* Cards & Colorful Section Patti */
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
     .card-patti-wrap { padding: 0; overflow: hidden; }
-    .card-patti { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 15px; color: #fff; }
+    .card-patti {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 11px 15px; color: #fff;
+    }
     .patti-blue { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
     .patti-green { background: linear-gradient(135deg, #15803d, #059669); }
-    .patti-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
     .card-patti h2 { font-size: 15px; color: #fff; font-weight: 800; letter-spacing: 0.2px; }
     .card-patti-body { padding: 14px; }
 
-    /* Service Areas Grid (Dedicated Tab View) */
-    .areas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .area-card {
-      background: var(--primary-soft); border: 1px solid var(--primary-border);
-      border-radius: 11px; padding: 12px;
-    }
-    .area-card-name { font-size: 14px; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
-    .area-card-pins { font-size: 12px; color: var(--text); line-height: 1.45; }
-
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .card h2 { font-size: 16px; }
-    .status-chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,0.22); color: #fff; }
+    .status-chip {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+      background: rgba(255,255,255,0.22); color: #fff;
+    }
     .status-chip.plain { background: #f1f5f9; color: var(--muted); }
+    .status-chip.saved { background: #dcfce7; color: var(--primary-dark); }
 
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
@@ -222,16 +210,41 @@
       width: 100%; padding: 10px 11px; border: 1px solid var(--border);
       border-radius: 9px; font-size: 14px; background: #fff; color: var(--text);
     }
-    #profileView .field input, #profileView .field textarea { color: var(--darkblue); font-weight: 700; }
-    #profileView .field input::placeholder, #profileView .field textarea::placeholder { color: #94a3b8; font-weight: 400; }
-    #profileView .field input:disabled, #profileView .field textarea:disabled {
-      background: #f1f5f9; color: var(--darkblue); -webkit-text-fill-color: var(--darkblue); opacity: 1; border-color: #cbd5e1;
+    /* Profile & Address filled inputs: Dark Blue + Bold */
+    #profileView .field input,
+    #profileView .field textarea {
+      color: var(--darkblue);
+      font-weight: 700;
+    }
+    #profileView .field input::placeholder,
+    #profileView .field textarea::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    #profileView .field input:disabled,
+    #profileView .field textarea:disabled {
+      background: #f1f5f9;
+      color: var(--darkblue);
+      -webkit-text-fill-color: var(--darkblue);
+      opacity: 1;
+      border-color: #cbd5e1;
     }
 
     /* Address Tabs */
-    .addr-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #eff6ff; border: 1px solid #dbeafe; padding: 5px; border-radius: 11px; margin-bottom: 12px; }
-    .addr-tab { border: none; background: transparent; color: #475569; padding: 8px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .addr-tab.active { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+    .addr-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #eff6ff; border: 1px solid #dbeafe; padding: 5px;
+      border-radius: 11px; margin-bottom: 12px;
+    }
+    .addr-tab {
+      border: none; background: transparent; color: #475569;
+      padding: 8px 6px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .addr-tab.active {
+      background: #ffffff; color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
     .addr-panel { background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: 11px; padding: 12px; }
     .addr-slot { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
     .addr-slot.selected { border-color: var(--primary); background: var(--primary-soft); }
@@ -257,7 +270,7 @@
     .badge.amber { background: #fef3c7; color: #92400e; }
     .order-edit-box { margin-top: 10px; padding: 11px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
 
-    /* Footer */
+    /* Footer (Stays naturally below content; bottom-aligned when page is short) */
     .site-footer {
       width: 100%; max-width: 760px; margin: 16px auto 0;
       padding: 16px 14px 20px; text-align: center;
@@ -297,21 +310,6 @@
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 10px; }
     .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
     .summary-row.total { font-size: 16px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
- /* Footer spacing fix for Shop & Profile views */
-body {
-  padding-bottom: 136px !important;
-}
-
-.container {
-  padding-bottom: 28px !important;
-}
-
-.site-footer {
-  margin: 28px auto 16px !important;
-  padding: 18px 14px 28px !important;
-}
-
-
   </style>
 </head>
 <body>
@@ -321,7 +319,7 @@ body {
     <div class="brand-logo">UF</div>
     <div>
       <div class="brand-name" id="brandNameText">Urban Falah Daal Store</div>
-      <div class="brand-sub">Fresh Daal Delivery</div>
+      <div class="brand-sub" id="headerAreaSub">Mumbra</div>
     </div>
   </div>
   <div class="nav-btns">
@@ -338,42 +336,18 @@ body {
 <main class="container">
   <!-- SHOP VIEW -->
   <section class="view active" id="shopView">
-    <div class="area-bar">
-      <span id="areaSummaryText">Check where we deliver</span>
-      <button type="button" class="area-pill-btn" data-open-areas="true">Service Areas →</button>
-    </div>
+    <div class="area-banner" id="areaBannerText">Currently serving <strong>Mumbra</strong> only</div>
     <div class="hero">
       <h1 id="heroTitle">Urban Falah Daal Store</h1>
-      <p>Fresh, airtight-packed daal delivered straight to your doorstep.</p>
+      <p id="heroSubText">Fresh daal home delivery in Mumbra.</p>
       <div class="demo-pill" id="modeBadge">Demo Mode</div>
     </div>
     <div class="search-box">
       <input type="search" id="searchInput" placeholder="Search daal..." aria-label="Search daal" />
     </div>
+    <!-- Red Daal Category Tabs -->
     <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Daal categories"></div>
     <div class="product-grid" id="productGrid"></div>
-  </section>
-
-  <!-- DEDICATED SERVICE AREAS TAB VIEW -->
-  <section class="view" id="areasView">
-    <div class="card card-patti-wrap">
-      <div class="card-patti patti-amber">
-        <h2>Our Service Areas</h2>
-        <span class="status-chip" id="areasCountChip">1 City</span>
-      </div>
-      <div class="card-patti-body">
-        <div class="field">
-          <label for="pinCheckInput">Check Pincode Availability</label>
-          <div style="display:flex; gap:8px;">
-            <input type="tel" id="pinCheckInput" maxlength="6" placeholder="Enter 6-digit pincode" />
-            <button type="button" class="btn btn-primary" id="pinCheckBtn">Check</button>
-          </div>
-          <div id="pinCheckResult" style="font-size:12px; font-weight:700; margin-top:6px;"></div>
-        </div>
-        <div class="areas-grid" id="areasGrid" style="margin-top:12px;"></div>
-        <button type="button" class="btn btn-outline btn-full" id="backFromAreasBtn" style="margin-top:14px;">← Back to Shop</button>
-      </div>
-    </div>
   </section>
 
   <!-- CHECKOUT / ORDER DASHBOARD VIEW -->
@@ -465,7 +439,7 @@ body {
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <div class="field">
               <label for="addrCity">City / Area</label>
-              <input type="text" id="addrCity" maxlength="40" placeholder="e.g. Mumbra" />
+              <input type="text" id="addrCity" maxlength="40" placeholder="Mumbra" />
             </div>
             <div class="field">
               <label for="addrPin">Pincode</label>
@@ -483,9 +457,9 @@ body {
   </section>
 </main>
 
-<!-- Footer -->
+<!-- Footer Note -->
 <footer class="site-footer">
-  <div><strong id="footerBrand">Urban Falah Daal Store</strong> • <button type="button" class="footer-link-btn" data-open-areas="true">View Service Areas</button></div>
+  <div><strong id="footerBrand">Urban Falah Daal Store</strong> • Serving <strong id="footerAreaText">Mumbra</strong></div>
   <div class="footer-legal" id="footerLegal"></div>
   <div style="margin-top:8px;">Damaged or leaking pouches replaced within 24 hours of delivery.</div>
   <div class="footer-links">
@@ -508,16 +482,15 @@ body {
     <button class="nav-btn" id="closeDrawerBtn">✕</button>
   </div>
   <button class="drawer-item" data-drawer-view="shopView">Shop Daal</button>
-  <button class="drawer-item" data-drawer-view="areasView">Our Service Areas</button>
   <button class="drawer-item" data-drawer-view="ordersView">My Orders</button>
   <button class="drawer-item" data-drawer-view="profileView">My Profile &amp; Addresses</button>
   <button class="drawer-item" id="drawerContactBtn">Contact Support</button>
   <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;" />
   <div style="font-size:12px; color:var(--muted); padding:6px 8px; line-height:1.5;">
+    <strong>Delivery Area:</strong><br/><span id="drawerAreaText">Mumbra (400612)</span><br/><br/>
     <strong>Return Policy:</strong><br/>Damaged or leaking pouches replaced within 24 hours of delivery.
   </div>
-  <button class="drawer-item" id="clearDemoBtn" style="color:var(--danger); margin-top:8px;">Clear Local History</button>
-  <div style="font-size:10px; color:var(--muted); padding:0 8px;">Clears only this device's saved history. Google Sheet orders stay safe.</div>
+  <button class="drawer-item" id="clearDemoBtn" style="color:var(--danger); margin-top:8px;">Clear Local Orders</button>
 </aside>
 
 <!-- Image Gallery Lightbox -->
@@ -545,31 +518,19 @@ body {
 
 <script>
   // =========================================================================
-  // 1. MASTER CONFIG (Add as many cities/pincodes as you want here!)
+  // 1. MASTER CONFIG (Single place to manage areas, pincodes & live toggles)
   // =========================================================================
-    const APP_CONFIG = {
+  const APP_CONFIG = {
     BRAND_NAME: "Urban Falah Daal Store",
     FREE_DELIVERY_ABOVE: 399,
     DELIVERY_FEE: 40,
 
-      // Dynamic UPI QR (Exact amount auto-fill)
-    ENABLE_UPI_QR: true,
-    UPI_ID: "yourname@ybl",              // Apna real UPI ID dalein (e.g. phonepe/gpay UPI)
-    UPI_PAYEE_NAME: "Urban Falah Daal Store",
-    UPI_QR_IMAGE_URL: "",                // Fallback static image (optional)
-
-    // Razorpay (Account banne par true karein + Key ID dalein)
-    ENABLE_RAZORPAY: false,
-    RAZORPAY_KEY_ID: "",                 // e.g. "rzp_live_XXXXXXXX"
-
-    ENABLE_COD: true
-
-    // Scales cleanly from 1 city to 10-20+ cities in the dedicated "Our Service Areas" tab
+    // SINGLE SOURCE OF TRUTH for Service Areas & Pincodes:
+    // Future me naya city add karna ho to bas ek aur object { name: "...", pincodes: ["..."] } jod dein!
     SERVICE_AREAS: [
       { name: "Mumbra", pincodes: ["400612"] }
       // Future example:
-      // , { name: "Thane", pincodes: ["400601", "400602", "400604"] }
-      // , { name: "Delhi", pincodes: ["110001", "110002"] }
+      // , { name: "Thane", pincodes: ["400601", "400602", "400603", "400604", "400605", "400606", "400607", "400608", "400610", "400615"] }
     ],
 
     SHOW_FSSAI: false,
@@ -589,11 +550,10 @@ body {
     ENABLE_COD: true
   };
 
+  // Derived helpers from SERVICE_AREAS
+  const SERVICE_AREA_LABEL = APP_CONFIG.SERVICE_AREAS.map(a => a.name).join(" & ");
   const ALLOWED_PINCODES = APP_CONFIG.SERVICE_AREAS.flatMap(a => a.pincodes);
-
-  function findCityByPincode(pin) {
-    return APP_CONFIG.SERVICE_AREAS.find(a => a.pincodes.includes(pin)) || null;
-  }
+  const SERVICE_AREA_DETAIL = APP_CONFIG.SERVICE_AREAS.map(a => `${a.name} (${a.pincodes.join(", ")})`).join(" • ");
 
   function sampleImg(label, bg1, bg2, sub) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
@@ -607,6 +567,8 @@ body {
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
   }
 
+  // Easy-to-edit products list:
+  // Use same "category" name to group 2-3 qualities of the same daal under one red tab!
   const PRODUCTS = [
     {
       id: "toor-regular-1kg",
@@ -666,7 +628,7 @@ body {
   ];
 
   const AD_CARDS = [
-    { title: "Urban Falah Daal Store", sub: "Tap Service Areas to check delivery", url: "#" },
+    { title: "Urban Falah Daal Store", sub: `Fresh delivery in ${SERVICE_AREA_LABEL}`, url: "#" },
     { title: "Free Delivery above ₹399", sub: "Order online directly", url: "#" },
     { title: "Bulk Orders Available", sub: "Contact our support", url: "#" },
     { title: "Airtight Packed Daal", sub: "Freshly weighed & sealed", url: "#" }
@@ -675,7 +637,12 @@ body {
   // =========================================================================
   // 2. HELPERS & GOOGLE SHEET SYNC
   // =========================================================================
-  const STORAGE_KEYS = { PROFILE: "uf_profile_v1", ADDRESSES: "uf_addresses_v1", ORDERS: "uf_orders_v1" };
+  const STORAGE_KEYS = {
+    PROFILE: "uf_profile_v1",
+    ADDRESSES: "uf_addresses_v1",
+    ORDERS: "uf_orders_v1"
+  };
+
   function safeText(str) { return String(str ?? "").replace(/[<>]/g, "").trim(); }
   function safeImageUrl(url) {
     const clean = String(url ?? "").trim();
@@ -700,7 +667,9 @@ body {
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2800);
   }
-  function calcDelivery(subtotal) { return subtotal >= APP_CONFIG.FREE_DELIVERY_ABOVE ? 0 : APP_CONFIG.DELIVERY_FEE; }
+  function calcDelivery(subtotal) {
+    return subtotal >= APP_CONFIG.FREE_DELIVERY_ABOVE ? 0 : APP_CONFIG.DELIVERY_FEE;
+  }
   async function syncOrderToSheet(action, payload) {
     if (!APP_CONFIG.ENABLE_GOOGLE_SHEET || !APP_CONFIG.GOOGLE_SCRIPT_URL) return;
     try {
@@ -721,7 +690,6 @@ body {
   let activeCategory = "All";
   let expandedProductId = null;
   let qtyMap = {};
-  let cardImgIdx = {};
   let searchQuery = "";
   let checkoutDraft = null;
   let selectedAddressIdx = 0;
@@ -731,7 +699,7 @@ body {
   let editingOrderId = null;
   let selectedPaymentMode = APP_CONFIG.ENABLE_RAZORPAY ? "RAZORPAY" : (APP_CONFIG.ENABLE_UPI_QR ? "UPI_QR" : "COD");
 
-  PRODUCTS.forEach(p => { qtyMap[p.id] = 1; cardImgIdx[p.id] = 0; });
+  PRODUCTS.forEach(p => { qtyMap[p.id] = 1; });
 
   function switchView(viewId) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -741,21 +709,19 @@ body {
     });
     if (viewId === "ordersView") renderOrders();
     if (viewId === "profileView") renderProfile();
-    if (viewId === "areasView") renderServiceAreas();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
-  document.querySelectorAll("[data-open-areas]").forEach(btn => {
-    btn.addEventListener("click", () => switchView("areasView"));
-  });
-  document.getElementById("backFromAreasBtn").addEventListener("click", () => switchView("shopView"));
 
-  // Drawer
+  // 3-Dot Drawer
   const drawer = document.getElementById("menuDrawer");
   const backdrop = document.getElementById("drawerBackdrop");
-  function toggleDrawer(open) { drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); }
+  function toggleDrawer(open) {
+    drawer.classList.toggle("open", open);
+    backdrop.classList.toggle("open", open);
+  }
   document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
   document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
   backdrop.addEventListener("click", () => toggleDrawer(false));
@@ -766,7 +732,7 @@ body {
     localStorage.removeItem(STORAGE_KEYS.ORDERS);
     toggleDrawer(false);
     renderOrders();
-    showToast(APP_CONFIG.ENABLE_GOOGLE_SHEET ? "Local history cleared. Google Sheet orders are safe." : "Demo orders cleared.");
+    showToast("Local order history cleared.");
   });
   document.getElementById("footerPrivacyBtn").addEventListener("click", () => {
     showToast("Profile and addresses stay on your device until you place an order.");
@@ -801,42 +767,7 @@ body {
   });
 
   // =========================================================================
-  // 4. DEDICATED SERVICE AREAS TAB + PINCODE CHECKER
-  // =========================================================================
-  function renderServiceAreas() {
-    const grid = document.getElementById("areasGrid");
-    const count = APP_CONFIG.SERVICE_AREAS.length;
-    document.getElementById("areasCountChip").textContent = `${count} ${count === 1 ? "City" : "Cities"}`;
-    grid.innerHTML = "";
-
-    APP_CONFIG.SERVICE_AREAS.forEach(area => {
-      const card = makeEl("div", "area-card");
-      card.appendChild(makeEl("div", "area-card-name", area.name));
-      card.appendChild(makeEl("div", "area-card-pins", `Pincodes: ${area.pincodes.join(", ")}`));
-      grid.appendChild(card);
-    });
-  }
-
-  document.getElementById("pinCheckBtn").addEventListener("click", () => {
-    const pin = safeText(document.getElementById("pinCheckInput").value);
-    const res = document.getElementById("pinCheckResult");
-    if (!/^\d{6}$/.test(pin)) {
-      res.style.color = "#b91c1c";
-      res.textContent = "Please enter a valid 6-digit pincode.";
-      return;
-    }
-    const found = findCityByPincode(pin);
-    if (found) {
-      res.style.color = "#166534";
-      res.textContent = `Delivery available in ${found.name} (${pin}).`;
-    } else {
-      res.style.color = "#b91c1c";
-      res.textContent = "Sorry, delivery is not yet available at this pincode.";
-    }
-  });
-
-  // =========================================================================
-  // 5. RED CATEGORY TABS & GALLERY LIGHTBOX
+  // 4. RED CATEGORY TABS (Auto-built from PRODUCTS.category)
   // =========================================================================
   function renderCategoryTabs() {
     const tabBar = document.getElementById("catTabs");
@@ -854,8 +785,12 @@ body {
     });
   }
 
+  // =========================================================================
+  // 5. GALLERY LIGHTBOX
+  // =========================================================================
   let lbImages = [];
   let lbIndex = 0;
+
   function openLightbox(title, images, startIdx = 0) {
     lbImages = (images || []).slice(0, 5);
     if (!lbImages.length) return;
@@ -907,16 +842,18 @@ body {
   }, { passive: true });
 
   // =========================================================================
-  // 6. RENDER PRODUCTS (With mini thumbnail icons below main photo)
+  // 6. RENDER PRODUCTS
   // =========================================================================
   function renderProducts() {
     const grid = document.getElementById("productGrid");
     grid.innerHTML = "";
+
     const filtered = PRODUCTS.filter(p => {
       const catMatch = activeCategory === "All" || p.category === activeCategory;
       const qMatch = p.name.toLowerCase().includes(searchQuery) || p.quantity.toLowerCase().includes(searchQuery);
       return catMatch && qMatch;
     });
+
     if (!filtered.length) {
       grid.appendChild(makeEl("div", "empty", "No matching product found."));
       return;
@@ -924,36 +861,17 @@ body {
 
     filtered.forEach(p => {
       const imgs = (p.images && p.images.length) ? p.images.slice(0, 5) : [sampleImg(p.name, "#15803d", "#16a34a", p.quantity)];
-      const activeIdx = Math.min(cardImgIdx[p.id] || 0, imgs.length - 1);
       const card = makeEl("div", "p-card");
 
       const imgWrap = makeEl("div", "p-img-wrap");
       const img = document.createElement("img");
       img.className = "p-img";
       img.alt = p.name;
-      img.src = safeImageUrl(imgs[activeIdx]);
+      img.src = safeImageUrl(imgs[0]);
       img.onerror = () => { img.src = safeImageUrl(""); };
       imgWrap.appendChild(img);
-      imgWrap.addEventListener("click", () => openLightbox(p.name, imgs, activeIdx));
-      card.appendChild(imgWrap);
-
-      // Small clickable thumbnail icons directly below the photo
-      if (imgs.length > 1) {
-        const thumbBar = makeEl("div", "p-mini-thumbs");
-        imgs.forEach((src, i) => {
-          const thumb = document.createElement("img");
-          thumb.className = "p-mini-thumb" + (i === activeIdx ? " active" : "");
-          thumb.src = safeImageUrl(src);
-          thumb.alt = `${p.name} view ${i + 1}`;
-          thumb.addEventListener("click", e => {
-            e.stopPropagation();
-            cardImgIdx[p.id] = i;
-            renderProducts();
-          });
-          thumbBar.appendChild(thumb);
-        });
-        card.appendChild(thumbBar);
-      }
+      if (imgs.length > 1) imgWrap.appendChild(makeEl("span", "img-count", `${imgs.length} photos`));
+      imgWrap.addEventListener("click", () => openLightbox(p.name, imgs, 0));
 
       const body = makeEl("div", "p-body");
       body.appendChild(makeEl("div", "p-title", p.name));
@@ -992,6 +910,7 @@ body {
       inner.appendChild(letsOrder);
       expand.appendChild(inner);
 
+      card.appendChild(imgWrap);
       card.appendChild(body);
       card.appendChild(expand);
       grid.appendChild(card);
@@ -1043,7 +962,9 @@ body {
       slot.appendChild(makeEl("div", "addr-text", `${a.line}, ${a.city} - ${a.pin}`));
       list.appendChild(slot);
     });
-    if (!hasAny) list.appendChild(makeEl("div", "empty", "No saved address yet. Add an address in Profile."));
+    if (!hasAny) {
+      list.appendChild(makeEl("div", "empty", "No saved address yet. Add an address in Profile."));
+    }
 
     const payBox = document.getElementById("paymentOptionsBox");
     payBox.innerHTML = "";
@@ -1068,33 +989,15 @@ body {
       payBox.appendChild(opt);
     });
 
-        const qrBox = document.getElementById("upiQrBox");
+    const qrBox = document.getElementById("upiQrBox");
     if (selectedPaymentMode === "UPI_QR" && APP_CONFIG.ENABLE_UPI_QR) {
       qrBox.style.display = "block";
-      const amt = Number(checkoutDraft.total || 0).toFixed(2);
-      document.getElementById("qrAmountText").textContent = `₹${amt}`;
-
-      const upiId = safeText(APP_CONFIG.UPI_ID);
-      const qrImg = document.getElementById("upiQrImg");
-      if (upiId && upiId.includes("@")) {
-        const upiLink =
-          `upi://pay?pa=${encodeURIComponent(upiId)}` +
-          `&pn=${encodeURIComponent(APP_CONFIG.UPI_PAYEE_NAME || APP_CONFIG.BRAND_NAME)}` +
-          `&am=${encodeURIComponent(amt)}` +
-          `&cu=INR` +
-          `&tn=${encodeURIComponent(checkoutDraft.product.name)}`;
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiLink)}`;
-        qrImg.style.display = "block";
-      } else if (APP_CONFIG.UPI_QR_IMAGE_URL) {
-        qrImg.src = safeImageUrl(APP_CONFIG.UPI_QR_IMAGE_URL);
-        qrImg.style.display = "block";
-      } else {
-        qrImg.style.display = "none";
-      }
+      document.getElementById("qrAmountText").textContent = `₹${checkoutDraft.total}`;
+      document.getElementById("upiQrImg").src = safeImageUrl(APP_CONFIG.UPI_QR_IMAGE_URL);
     } else {
       qrBox.style.display = "none";
     }
-
+  }
 
   document.getElementById("backToShopBtn").addEventListener("click", () => switchView("shopView"));
   document.getElementById("goToProfileBtn").addEventListener("click", () => switchView("profileView"));
@@ -1111,102 +1014,12 @@ body {
       return;
     }
     if (!addr) {
-      showToast("Please add & select a delivery address.");
+      showToast(`Please add & select an address in ${SERVICE_AREA_LABEL}.`);
       switchView("profileView");
       return;
     }
     if (!ALLOWED_PINCODES.includes(addr.pin)) {
-      showToast("Delivery is not available at this pincode. Check Our Service Areas.");
-      switchView("areasView");
-      return;
-    }
-
-    const utr = safeText(document.getElementById("utrInput").value);
-    if (selectedPaymentMode === "UPI_QR" && utr.length < 6) {
-      showToast("Please enter your UPI UTR / Reference number.");
-      return;
-    }
-
-    const orderPayload = {
-      orderId: "UF-" + Date.now().toString().slice(-6),
-      createdAt: new Date().toLocaleString("en-IN"),
-      updatedAt: new Date().toLocaleString("en-IN"),
-      customerName: safeText(profile.name),
-      phone: safeText(profile.phone),
-      address: `${addr.line}, ${addr.city} - ${addr.pin}`,
-      addressIdx: selectedAddressIdx,
-      city: safeText(addr.city),
-      productId: checkoutDraft.product.id,
-      product: checkoutDraft.product.name,
-      unitPrice: checkoutDraft.product.price,
-      unitLabel: checkoutDraft.product.quantity,
-      qtyCount: checkoutDraft.qty,
-      qty: `${checkoutDraft.qty} × ${checkoutDraft.product.quantity}`,
-      subtotal: checkoutDraft.subtotal,
-      deliveryFee: checkoutDraft.delivery,
-      total: checkoutDraft.total,
-      paymentMode: selectedPaymentMode,
-      utrRef: utr || "N/A",
-      note: safeText(document.getElementById("orderNoteInput").value),
-      status: "Active",
-      syncMode: APP_CONFIG.ENABLE_GOOGLE_SHEET ? "LIVE" : "DEMO"
-    };
-/*
-    const btn = document.getElementById("placeOrderBtn");
-    btn.disabled = true;
-    btn.textContent = "Placing Order...";
-    await syncOrderToSheet("CREATE", orderPayload);
-
-    const orders = loadJSON(STORAGE_KEYS.ORDERS, []);
-    orders.unshift(orderPayload);
-    saveJSON(STORAGE_KEYS.ORDERS, orders);
-
-    btn.disabled = false;
-    btn.textContent = "Confirm & Place Order";
-    document.getElementById("utrInput").value = "";
-    document.getElementById("orderNoteInput").value = "";
-    showToast(`Order ${orderPayload.orderId} placed!`);
-    switchView("ordersView");
-  });
-*/
-      async function finalizeOrder(orderPayload) {
-    const btn = document.getElementById("placeOrderBtn");
-    btn.disabled = true;
-    btn.textContent = "Placing Order...";
-
-    await syncOrderToSheet("CREATE", orderPayload);
-
-    const orders = loadJSON(STORAGE_KEYS.ORDERS, []);
-    orders.unshift(orderPayload);
-    saveJSON(STORAGE_KEYS.ORDERS, orders);
-
-    btn.disabled = false;
-    btn.textContent = "Confirm & Place Order";
-    document.getElementById("utrInput").value = "";
-    document.getElementById("orderNoteInput").value = "";
-    showToast(`Order ${orderPayload.orderId} placed!`);
-    switchView("ordersView");
-  }
-
-  document.getElementById("placeOrderBtn").addEventListener("click", async () => {
-    if (!checkoutDraft) return;
-    const profile = loadJSON(STORAGE_KEYS.PROFILE, null);
-    const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
-    const addr = addrs[selectedAddressIdx];
-
-    if (!profile || !profile.name || !/^\d{10}$/.test(profile.phone)) {
-      showToast("Please save your Name & 10-digit Mobile in My Profile.");
-      switchView("profileView");
-      return;
-    }
-    if (!addr) {
-      showToast("Please add & select a delivery address.");
-      switchView("profileView");
-      return;
-    }
-    if (!ALLOWED_PINCODES.includes(addr.pin)) {
-      showToast("Delivery is not available at this pincode. Check Our Service Areas.");
-      switchView("areasView");
+      showToast(`Currently we serve only ${SERVICE_AREA_DETAIL}.`);
       return;
     }
 
@@ -1241,43 +1054,22 @@ body {
       syncMode: APP_CONFIG.ENABLE_GOOGLE_SHEET ? "LIVE" : "DEMO"
     };
 
-    // RAZORPAY FLOW (Active only when ENABLE_RAZORPAY is true)
-    if (selectedPaymentMode === "RAZORPAY" && APP_CONFIG.ENABLE_RAZORPAY) {
-      if (!APP_CONFIG.RAZORPAY_KEY_ID || typeof Razorpay === "undefined") {
-        showToast("Razorpay is not configured yet.");
-        return;
-      }
-      const rzp = new Razorpay({
-        key: APP_CONFIG.RAZORPAY_KEY_ID,
-        amount: Math.round(orderPayload.total * 100), // paise
-        currency: "INR",
-        name: APP_CONFIG.BRAND_NAME,
-        description: `${orderPayload.product} (${orderPayload.qty})`,
-        prefill: {
-          name: orderPayload.customerName,
-          contact: orderPayload.phone
-        },
-        theme: { color: "#15803d" },
-        handler: function (response) {
-          orderPayload.utrRef = response.razorpay_payment_id || "RZP_PAID";
-          orderPayload.paymentMode = "RAZORPAY_PAID";
-          finalizeOrder(orderPayload);
-        },
-        modal: {
-          ondismiss: function () {
-            showToast("Payment cancelled.");
-          }
-        }
-      });
-      rzp.on("payment.failed", function () {
-        showToast("Payment failed. Please try again.");
-      });
-      rzp.open();
-      return;
-    }
+    const btn = document.getElementById("placeOrderBtn");
+    btn.disabled = true;
+    btn.textContent = "Placing Order...";
 
-    // UPI QR or COD flow
-    await finalizeOrder(orderPayload);
+    await syncOrderToSheet("CREATE", orderPayload);
+
+    const orders = loadJSON(STORAGE_KEYS.ORDERS, []);
+    orders.unshift(orderPayload);
+    saveJSON(STORAGE_KEYS.ORDERS, orders);
+
+    btn.disabled = false;
+    btn.textContent = "Confirm & Place Order";
+    document.getElementById("utrInput").value = "";
+    document.getElementById("orderNoteInput").value = "";
+    showToast(`Order ${orderPayload.orderId} placed!`);
+    switchView("ordersView");
   });
 
   // =========================================================================
@@ -1289,7 +1081,11 @@ body {
     const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
     document.getElementById("ordersCountChip").textContent = `${orders.length} Order${orders.length === 1 ? "" : "s"}`;
     list.innerHTML = "";
-    if (!orders.length) { list.appendChild(makeEl("div", "empty", "No orders placed yet.")); return; }
+
+    if (!orders.length) {
+      list.appendChild(makeEl("div", "empty", "No orders placed yet."));
+      return;
+    }
 
     orders.forEach(o => {
       const isCancelled = o.status === "Cancelled";
@@ -1298,6 +1094,7 @@ body {
       head.appendChild(makeEl("span", "", `${o.orderId} • ${o.product}`));
       head.appendChild(makeEl("span", "badge" + (isCancelled ? " red" : ""), o.status));
       card.appendChild(head);
+
       card.appendChild(makeEl("div", "addr-text", `${o.qty} • ₹${o.total} • ${o.paymentMode} (${o.syncMode})`));
       card.appendChild(makeEl("div", "addr-text", `Address: ${o.address}`));
       if (o.note) card.appendChild(makeEl("div", "addr-text", `Note: ${o.note}`));
@@ -1306,8 +1103,13 @@ body {
       if (!isCancelled) {
         const actions = makeEl("div", "btn-row");
         actions.style.marginTop = "10px";
+
         const editBtn = makeEl("button", "btn btn-secondary", editingOrderId === o.orderId ? "Close Edit" : "Edit");
-        editBtn.addEventListener("click", () => { editingOrderId = editingOrderId === o.orderId ? null : o.orderId; renderOrders(); });
+        editBtn.addEventListener("click", () => {
+          editingOrderId = editingOrderId === o.orderId ? null : o.orderId;
+          renderOrders();
+        });
+
         const cancelBtn = makeEl("button", "btn btn-danger", "Cancel Order");
         cancelBtn.addEventListener("click", async () => {
           o.status = "Cancelled";
@@ -1318,16 +1120,21 @@ body {
           renderOrders();
           showToast(`Order ${o.orderId} cancelled.`);
         });
+
         actions.appendChild(editBtn);
         actions.appendChild(cancelBtn);
         card.appendChild(actions);
 
         if (editingOrderId === o.orderId) {
           const editBox = makeEl("div", "order-edit-box");
+
           const qField = makeEl("div", "field");
           qField.appendChild(makeEl("label", "", "Update Quantity"));
           const qInput = document.createElement("input");
-          qInput.type = "number"; qInput.min = "1"; qInput.max = "25"; qInput.value = o.qtyCount || 1;
+          qInput.type = "number";
+          qInput.min = "1";
+          qInput.max = "25";
+          qInput.value = o.qtyCount || 1;
           qField.appendChild(qInput);
           editBox.appendChild(qField);
 
@@ -1346,7 +1153,8 @@ body {
           });
           if (!addrOptCount) {
             const opt = document.createElement("option");
-            opt.value = "keep"; opt.textContent = `Current: ${o.address}`;
+            opt.value = "keep";
+            opt.textContent = `Current: ${o.address}`;
             aSelect.appendChild(opt);
           }
           aField.appendChild(aSelect);
@@ -1355,7 +1163,9 @@ body {
           const nField = makeEl("div", "field");
           nField.appendChild(makeEl("label", "", "Delivery Note"));
           const nInput = document.createElement("input");
-          nInput.type = "text"; nInput.maxLength = 120; nInput.value = o.note || "";
+          nInput.type = "text";
+          nInput.maxLength = 120;
+          nInput.value = o.note || "";
           nField.appendChild(nInput);
           editBox.appendChild(nField);
 
@@ -1366,32 +1176,50 @@ body {
             const unitLabel = o.unitLabel || "1 kg";
             const newSub = newQty * unitPrice;
             const newDel = calcDelivery(newSub);
+            const newTotal = newSub + newDel;
+
             if (aSelect.value !== "keep") {
               const idx = parseInt(aSelect.value, 10);
               const chosen = addrs[idx];
-              if (chosen) { o.addressIdx = idx; o.address = `${chosen.line}, ${chosen.city} - ${chosen.pin}`; o.city = chosen.city; }
+              if (chosen) {
+                o.addressIdx = idx;
+                o.address = `${chosen.line}, ${chosen.city} - ${chosen.pin}`;
+                o.city = chosen.city;
+              }
             }
-            o.qtyCount = newQty; o.qty = `${newQty} × ${unitLabel}`; o.subtotal = newSub; o.deliveryFee = newDel;
-            o.total = newSub + newDel; o.note = safeText(nInput.value); o.status = "Edited"; o.updatedAt = new Date().toLocaleString("en-IN");
+
+            o.qtyCount = newQty;
+            o.qty = `${newQty} × ${unitLabel}`;
+            o.subtotal = newSub;
+            o.deliveryFee = newDel;
+            o.total = newTotal;
+            o.note = safeText(nInput.value);
+            o.status = "Edited";
+            o.updatedAt = new Date().toLocaleString("en-IN");
+
             saveJSON(STORAGE_KEYS.ORDERS, orders);
             await syncOrderToSheet("UPDATE", {
               orderId: o.orderId, address: o.address, city: o.city, qty: o.qty,
-              subtotal: o.subtotal, deliveryFee: o.deliveryFee, total: o.total, note: o.note, status: o.status, updatedAt: o.updatedAt
+              subtotal: o.subtotal, deliveryFee: o.deliveryFee, total: o.total,
+              note: o.note, status: o.status, updatedAt: o.updatedAt
             });
+
             editingOrderId = null;
             renderOrders();
             showToast(`Order ${o.orderId} updated.`);
           });
+
           editBox.appendChild(saveEditBtn);
           card.appendChild(editBox);
         }
       }
+
       list.appendChild(card);
     });
   }
 
   // =========================================================================
-  // 9. MY PROFILE & ADDRESS TABS
+  // 9. MY PROFILE & DELIVERY ADDRESSES
   // =========================================================================
   function renderProfile() {
     const prof = loadJSON(STORAGE_KEYS.PROFILE, null);
@@ -1404,30 +1232,50 @@ body {
 
     nameEl.value = prof?.name || "";
     phoneEl.value = prof?.phone || "";
+
     if (hasProf && !profileEditing) {
-      nameEl.disabled = true; phoneEl.disabled = true; saveBtn.textContent = "Saved"; saveBtn.disabled = true;
-      editBtn.style.display = "inline-block"; chip.textContent = "Saved";
+      nameEl.disabled = true;
+      phoneEl.disabled = true;
+      saveBtn.textContent = "Saved";
+      saveBtn.disabled = true;
+      editBtn.style.display = "inline-block";
+      chip.textContent = "Saved";
     } else {
-      nameEl.disabled = false; phoneEl.disabled = false; saveBtn.textContent = "Save"; saveBtn.disabled = false;
-      editBtn.style.display = "none"; chip.textContent = hasProf ? "Editing" : "Not Saved";
+      nameEl.disabled = false;
+      phoneEl.disabled = false;
+      saveBtn.textContent = "Save";
+      saveBtn.disabled = false;
+      editBtn.style.display = "none";
+      chip.textContent = hasProf ? "Editing" : "Not Saved";
     }
+
     renderAddressTab();
   }
+
   document.getElementById("saveProfileBtn").addEventListener("click", () => {
     const name = safeText(document.getElementById("profName").value);
     const phone = safeText(document.getElementById("profPhone").value);
-    if (!name || !/^\d{10}$/.test(phone)) { showToast("Enter valid name and 10-digit mobile number."); return; }
+    if (!name || !/^\d{10}$/.test(phone)) {
+      showToast("Enter valid name and 10-digit mobile number.");
+      return;
+    }
     saveJSON(STORAGE_KEYS.PROFILE, { name, phone });
-    profileEditing = false; renderProfile(); showToast("Profile saved.");
+    profileEditing = false;
+    renderProfile();
+    showToast("Profile saved.");
   });
+
   document.getElementById("editProfileBtn").addEventListener("click", () => {
-    profileEditing = true; renderProfile(); document.getElementById("profName").focus();
+    profileEditing = true;
+    renderProfile();
+    document.getElementById("profName").focus();
   });
 
   function renderAddressTab() {
     document.querySelectorAll(".addr-tab").forEach(tab => {
       tab.classList.toggle("active", parseInt(tab.dataset.addrTab, 10) === activeAddrTab);
     });
+
     const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
     const a = addrs[activeAddrTab];
     const lineEl = document.getElementById("addrLine");
@@ -1437,80 +1285,119 @@ body {
     const editBtn = document.getElementById("editAddrBtn");
     const chip = document.getElementById("addrStatusChip");
 
-    lineEl.value = a?.line || ""; cityEl.value = a?.city || ""; pinEl.value = a?.pin || "";
+    lineEl.value = a?.line || "";
+    cityEl.value = a?.city || "";
+    pinEl.value = a?.pin || "";
+
     const isLocked = !!a && !addrEditing[activeAddrTab];
-    lineEl.disabled = isLocked; cityEl.disabled = isLocked; pinEl.disabled = isLocked;
+    lineEl.disabled = isLocked;
+    cityEl.disabled = isLocked;
+    pinEl.disabled = isLocked;
+
     if (isLocked) {
-      saveBtn.textContent = "Saved"; saveBtn.disabled = true; editBtn.style.display = "inline-block";
+      saveBtn.textContent = "Saved";
+      saveBtn.disabled = true;
+      editBtn.style.display = "inline-block";
       chip.textContent = `Address ${activeAddrTab + 1} Saved`;
     } else {
-      saveBtn.textContent = "Save"; saveBtn.disabled = false; editBtn.style.display = "none";
+      saveBtn.textContent = "Save";
+      saveBtn.disabled = false;
+      editBtn.style.display = "none";
       chip.textContent = a ? "Editing" : "Empty";
     }
   }
+
   document.querySelectorAll(".addr-tab").forEach(tab => {
-    tab.addEventListener("click", () => { activeAddrTab = parseInt(tab.dataset.addrTab, 10); renderAddressTab(); });
+    tab.addEventListener("click", () => {
+      activeAddrTab = parseInt(tab.dataset.addrTab, 10);
+      renderAddressTab();
+    });
   });
+
   document.getElementById("saveAddrBtn").addEventListener("click", () => {
     const line = safeText(document.getElementById("addrLine").value);
     const city = safeText(document.getElementById("addrCity").value);
     const pin = safeText(document.getElementById("addrPin").value);
-    if (!line || !city || !/^\d{6}$/.test(pin)) { showToast("Fill address, city and 6-digit pincode."); return; }
+    if (!line || !city || !/^\d{6}$/.test(pin)) {
+      showToast("Fill address, city and 6-digit pincode.");
+      return;
+    }
     if (!ALLOWED_PINCODES.includes(pin)) {
-      showToast("Pincode not serviceable yet. Tap Service Areas to check.");
+      showToast(`Currently we serve only ${SERVICE_AREA_DETAIL}.`);
       return;
     }
     const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
     addrs[activeAddrTab] = { line, city, pin };
     saveJSON(STORAGE_KEYS.ADDRESSES, addrs);
-    selectedAddressIdx = activeAddrTab; addrEditing[activeAddrTab] = false;
-    renderAddressTab(); showToast(`Address ${activeAddrTab + 1} saved.`);
+    selectedAddressIdx = activeAddrTab;
+    addrEditing[activeAddrTab] = false;
+    renderAddressTab();
+    showToast(`Address ${activeAddrTab + 1} saved.`);
   });
+
   document.getElementById("editAddrBtn").addEventListener("click", () => {
-    addrEditing[activeAddrTab] = true; renderAddressTab(); document.getElementById("addrLine").focus();
+    addrEditing[activeAddrTab] = true;
+    renderAddressTab();
+    document.getElementById("addrLine").focus();
   });
+
   document.getElementById("clearAddrBtn").addEventListener("click", () => {
     const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
-    addrs[activeAddrTab] = null; saveJSON(STORAGE_KEYS.ADDRESSES, addrs);
-    addrEditing[activeAddrTab] = true; renderAddressTab(); showToast(`Address ${activeAddrTab + 1} cleared.`);
+    addrs[activeAddrTab] = null;
+    saveJSON(STORAGE_KEYS.ADDRESSES, addrs);
+    addrEditing[activeAddrTab] = true;
+    renderAddressTab();
+    showToast(`Address ${activeAddrTab + 1} cleared.`);
   });
 
   // =========================================================================
-  // 10. ADS, PWA & BOOT
+  // 10. ADS, PWA INSTALL & AUTO-BOOT
   // =========================================================================
   function renderAds() {
     const track = document.getElementById("adsTrack");
     track.innerHTML = "";
     AD_CARDS.forEach(ad => {
       const a = document.createElement("a");
-      a.className = "ad-card"; a.href = ad.url;
+      a.className = "ad-card";
+      a.href = ad.url;
       a.appendChild(makeEl("div", "ad-title", ad.title));
       a.appendChild(makeEl("div", "ad-sub", ad.sub));
       track.appendChild(a);
     });
     let adIdx = 0;
-    setInterval(() => { adIdx = (adIdx + 1) % AD_CARDS.length; track.scrollTo({ left: adIdx * 260, behavior: "smooth" }); }, 3500);
+    setInterval(() => {
+      adIdx = (adIdx + 1) % AD_CARDS.length;
+      track.scrollTo({ left: adIdx * 260, behavior: "smooth" });
+    }, 3500);
   }
 
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", e => {
-    e.preventDefault(); deferredPrompt = e; document.getElementById("installBtn").style.display = "inline-block";
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installBtn").style.display = "inline-block";
   });
   document.getElementById("installBtn").addEventListener("click", async () => {
-    if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt = null;
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt = null;
     document.getElementById("installBtn").style.display = "none";
   });
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 
-  // Boot labels
-  const cityCount = APP_CONFIG.SERVICE_AREAS.length;
+  // Dynamic Area & Brand Labels (auto-updates from SERVICE_AREAS)
   document.getElementById("brandNameText").textContent = APP_CONFIG.BRAND_NAME;
   document.getElementById("heroTitle").textContent = APP_CONFIG.BRAND_NAME;
   document.getElementById("footerBrand").textContent = APP_CONFIG.BRAND_NAME;
-  document.getElementById("areaSummaryText").textContent =
-    cityCount === 1
-      ? `Delivering in ${APP_CONFIG.SERVICE_AREAS[0].name}`
-      : `Delivering in ${cityCount} cities`;
+  document.getElementById("headerAreaSub").textContent = SERVICE_AREA_LABEL;
+  document.getElementById("areaBannerText").innerHTML = `Currently serving <strong>${SERVICE_AREA_LABEL}</strong> only`;
+  document.getElementById("heroSubText").textContent = `Fresh daal home delivery in ${SERVICE_AREA_LABEL}.`;
+  document.getElementById("footerAreaText").textContent = SERVICE_AREA_LABEL;
+  document.getElementById("drawerAreaText").textContent = SERVICE_AREA_DETAIL;
+  document.getElementById("addrCity").placeholder = SERVICE_AREA_LABEL;
+  document.getElementById("addrPin").placeholder = ALLOWED_PINCODES[0] || "400612";
   document.getElementById("modeBadge").textContent = APP_CONFIG.ENABLE_GOOGLE_SHEET ? "Live Ordering Active" : "Demo Mode";
 
   const legalParts = [];
