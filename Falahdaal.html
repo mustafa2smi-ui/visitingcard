@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Urban Falah Daal Store — Fresh Daal Delivery in Mumbra &amp; Thane</title>
-  <meta name="description" content="Urban Falah Daal Store — Order fresh, airtight-packed daal online with home delivery in Mumbra and Thane." />
-  <meta name="keywords" content="Urban Falah Daal Store, daal home delivery Mumbra, daal delivery Thane, toor daal, moong daal, chana daal" />
+  <title>Urban Falah Daal Store — Fresh Daal Delivery in Mumbra</title>
+  <meta name="description" content="Urban Falah Daal Store — Order fresh, airtight-packed daal online with home delivery in Mumbra." />
+  <meta name="keywords" content="Urban Falah Daal Store, daal home delivery Mumbra, toor daal, moong daal, chana daal, masoor daal" />
   <meta name="theme-color" content="#15803d" />
   <meta property="og:title" content="Urban Falah Daal Store" />
-  <meta property="og:description" content="Fresh daal delivered to your doorstep in Mumbra and Thane." />
+  <meta property="og:description" content="Fresh daal delivered to your doorstep in Mumbra." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='bold'%3EUF%3C/text%3E%3C/svg%3E" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: 'unsafe-inline'; img-src 'self' https: data: blob:; script-src 'self' https://checkout.razorpay.com 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com;" />
@@ -19,6 +19,11 @@
       --primary-dark: #166534;
       --primary-soft: #ecfdf5;
       --primary-border: #a7f3d0;
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --darkblue: #1e3a8a;
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -28,7 +33,12 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 140px; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+      padding-bottom: 92px; /* Space for fixed bottom ads strip */
+    }
 
     /* Header */
     header {
@@ -61,8 +71,11 @@
       font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    /* Layout & Banners */
-    .container { max-width: 760px; margin: 0 auto; padding: 14px; }
+    /* Main Layout (keeps footer always cleanly below content) */
+    .container {
+      width: 100%; max-width: 760px; margin: 0 auto;
+      padding: 14px; flex: 1 0 auto;
+    }
     .area-banner {
       background: #fef3c7; border: 1px solid #fde68a; color: #92400e;
       font-size: 12px; font-weight: 700; padding: 8px 12px;
@@ -78,25 +91,36 @@
       display: inline-block; margin-top: 8px; background: rgba(255,255,255,0.2);
       padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600;
     }
-    .search-box { margin-bottom: 12px; }
+    .search-box { margin-bottom: 10px; }
     .search-box input {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border);
       border-radius: 10px; font-size: 14px; background: #fff; color: var(--text);
+    }
+
+    /* Red Shop Daal Category Tabs */
+    .cat-tabs {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      flex-shrink: 0; border: 1px solid var(--red-border);
+      background: var(--red-soft); color: var(--red-dark);
+      padding: 7px 14px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .cat-tab.active {
+      background: var(--red); color: #fff; border-color: var(--red);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
     }
 
     /* Views */
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Vertical Product Cards (Image on top, details below) */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 360px) {
-      .product-grid { grid-template-columns: 1fr; }
-    }
+    /* Vertical Product Cards */
+    .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 360px) { .product-grid { grid-template-columns: 1fr; } }
     .p-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); overflow: hidden;
@@ -120,10 +144,7 @@
       border: none; border-radius: 10px; padding: 9px 13px;
       font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
-    .btn:disabled {
-      background: #cbd5e1 !important; color: #475569 !important;
-      border-color: #cbd5e1 !important; cursor: not-allowed;
-    }
+    .btn:disabled { background: #cbd5e1 !important; color: #475569 !important; border-color: #cbd5e1 !important; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
@@ -134,27 +155,17 @@
     .btn-row .btn { flex: 1; min-width: 84px; }
 
     /* Expandable Quantity Panel */
-    .p-expand {
-      max-height: 0; overflow: hidden; transition: max-height 0.25s ease;
-      background: var(--primary-soft); border-top: 0 solid var(--border);
-    }
+    .p-expand { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; background: var(--primary-soft); border-top: 0 solid var(--border); }
     .p-expand.open { max-height: 190px; border-top: 1px solid var(--primary-border); }
     .p-expand-inner { padding: 10px; }
     .qty-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
     .qty-controls { display: flex; align-items: center; gap: 5px; }
-    .qty-btn {
-      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--primary);
-      background: #fff; color: var(--primary); font-size: 16px; font-weight: 700; cursor: pointer;
-    }
+    .qty-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-size: 16px; font-weight: 700; cursor: pointer; }
     .qty-val { font-size: 12px; font-weight: 800; min-width: 44px; text-align: center; }
     .live-total { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
 
     /* Lightbox */
-    .lightbox {
-      position: fixed; inset: 0; z-index: 120;
-      background: rgba(2, 6, 23, 0.94);
-      display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px;
-    }
+    .lightbox { position: fixed; inset: 0; z-index: 120; background: rgba(2, 6, 23, 0.94); display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px; }
     .lightbox.open { display: flex; }
     .lb-top { width: 100%; max-width: 720px; display: flex; justify-content: space-between; align-items: center; color: #fff; }
     .lb-title { font-size: 14px; font-weight: 700; }
@@ -168,30 +179,58 @@
     .lb-thumb { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 2px solid transparent; opacity: 0.55; cursor: pointer; flex-shrink: 0; }
     .lb-thumb.active { border-color: #22c55e; opacity: 1; }
 
-    /* Cards & Professional Forms */
+    /* Cards & Colorful Section Patti */
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
+    .card-patti-wrap { padding: 0; overflow: hidden; }
+    .card-patti {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 11px 15px; color: #fff;
+    }
+    .patti-blue { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+    .patti-green { background: linear-gradient(135deg, #15803d, #059669); }
+    .card-patti h2 { font-size: 15px; color: #fff; font-weight: 800; letter-spacing: 0.2px; }
+    .card-patti-body { padding: 14px; }
+
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .card h2 { font-size: 16px; }
     .status-chip {
       font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
-      background: #f1f5f9; color: var(--muted);
+      background: rgba(255,255,255,0.22); color: #fff;
     }
+    .status-chip.plain { background: #f1f5f9; color: var(--muted); }
     .status-chip.saved { background: #dcfce7; color: var(--primary-dark); }
+
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     .field input, .field textarea, .field select {
       width: 100%; padding: 10px 11px; border: 1px solid var(--border);
       border-radius: 9px; font-size: 14px; background: #fff; color: var(--text);
     }
-    .field input:disabled, .field textarea:disabled, .field select:disabled {
-      background: #f8fafc; color: #334155; border-color: #e2e8f0;
+    /* Profile & Address filled inputs: Dark Blue + Bold */
+    #profileView .field input,
+    #profileView .field textarea {
+      color: var(--darkblue);
+      font-weight: 700;
+    }
+    #profileView .field input::placeholder,
+    #profileView .field textarea::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    #profileView .field input:disabled,
+    #profileView .field textarea:disabled {
+      background: #f1f5f9;
+      color: var(--darkblue);
+      -webkit-text-fill-color: var(--darkblue);
+      opacity: 1;
+      border-color: #cbd5e1;
     }
 
-    /* Address Tabs (Light Color Theme) */
+    /* Address Tabs */
     .addr-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: #eff6ff; border: 1px solid #dbeafe; padding: 5px;
@@ -206,114 +245,68 @@
       background: #ffffff; color: var(--primary-dark);
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
     }
-    .addr-panel {
-      background: var(--primary-soft); border: 1px solid var(--primary-border);
-      border-radius: 11px; padding: 12px;
-    }
-    .addr-slot {
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px;
-      background: #f8fafc;
-    }
+    .addr-panel { background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: 11px; padding: 12px; }
+    .addr-slot { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
     .addr-slot.selected { border-color: var(--primary); background: var(--primary-soft); }
     .addr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .addr-title { font-size: 13px; font-weight: 700; }
     .addr-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
     /* Payment Options */
-    .pay-opt {
-      display: flex; align-items: center; gap: 10px; padding: 11px;
-      border: 1.5px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer;
-    }
+    .pay-opt { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1.5px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
     .pay-opt.active { border-color: var(--primary); background: var(--primary-soft); }
     .pay-opt input { accent-color: var(--primary); width: 16px; height: 16px; }
     .pay-meta { font-size: 13px; font-weight: 700; }
     .pay-sub { font-size: 11px; color: var(--muted); }
-    .qr-box {
-      text-align: center; padding: 12px; background: #f8fafc;
-      border: 1px dashed var(--primary); border-radius: 10px; margin-bottom: 10px;
-    }
+    .qr-box { text-align: center; padding: 12px; background: #f8fafc; border: 1px dashed var(--primary); border-radius: 10px; margin-bottom: 10px; }
     .qr-box img { width: 160px; height: 160px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid var(--border); margin: 8px auto; display: block; }
 
-    /* Orders (Edit & Cancel, No Tracking Stepper) */
+    /* Orders */
     .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
     .order-card.cancelled { background: #fef2f2; border-color: #fecaca; opacity: 0.9; }
     .order-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
     .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; white-space: nowrap; }
     .badge.red { background: #fee2e2; color: #b91c1c; }
     .badge.amber { background: #fef3c7; color: #92400e; }
-    .order-edit-box {
-      margin-top: 10px; padding: 11px; background: #f8fafc;
-      border: 1px solid var(--border); border-radius: 10px;
-    }
+    .order-edit-box { margin-top: 10px; padding: 11px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
 
-    /* Footer & Smart Contact Chooser */
+    /* Footer (Stays naturally below content; bottom-aligned when page is short) */
     .site-footer {
-      max-width: 760px; margin: 18px auto 0; padding: 16px 14px 24px;
-      text-align: center; font-size: 12px; color: var(--muted);
-      border-top: 1px solid var(--border);
+      width: 100%; max-width: 760px; margin: 16px auto 0;
+      padding: 16px 14px 20px; text-align: center;
+      font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--border); flex-shrink: 0;
     }
     .footer-legal { margin-top: 6px; font-weight: 700; color: var(--text); }
     .footer-links { margin-top: 10px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; align-items: center; }
-    .footer-link-btn {
-      background: none; border: none; color: var(--primary-dark);
-      font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;
-    }
-    .contact-expand {
-      display: none; margin: 10px auto 0; max-width: 300px;
-      background: #fff; border: 1px solid var(--primary-border); border-radius: 12px;
-      padding: 10px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    }
+    .footer-link-btn { background: none; border: none; color: var(--primary-dark); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .contact-expand { display: none; margin: 10px auto 0; max-width: 300px; background: #fff; border: 1px solid var(--primary-border); border-radius: 12px; padding: 10px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
     .contact-expand.open { display: block; }
     .contact-expand p { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
-    .contact-chip {
-      display: inline-block; padding: 7px 14px; border-radius: 99px;
-      font-size: 12px; font-weight: 700; text-decoration: none; margin: 0 4px;
-    }
+    .contact-chip { display: inline-block; padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; text-decoration: none; margin: 0 4px; }
     .contact-chip.wa { background: #dcfce7; color: #166534; }
     .contact-chip.gm { background: #fee2e2; color: #b91c1c; }
 
     /* 3-Dot Menu Drawer */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 80; display: none; }
     .drawer-backdrop.open { display: block; }
-    .menu-drawer {
-      position: fixed; top: 0; right: -290px; width: 270px; height: 100vh;
-      background: #fff; z-index: 90; padding: 16px;
-      box-shadow: -4px 0 20px rgba(15, 23, 42, 0.12);
-      transition: right 0.25s ease; overflow-y: auto;
-    }
+    .menu-drawer { position: fixed; top: 0; right: -290px; width: 270px; height: 100vh; background: #fff; z-index: 90; padding: 16px; box-shadow: -4px 0 20px rgba(15, 23, 42, 0.12); transition: right 0.25s ease; overflow-y: auto; }
     .menu-drawer.open { right: 0; }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-    .drawer-item {
-      display: block; width: 100%; text-align: left; background: none; border: none;
-      padding: 11px 8px; border-radius: 8px; font-size: 14px; font-weight: 600;
-      color: var(--text); cursor: pointer; text-decoration: none;
-    }
+    .drawer-item { display: block; width: 100%; text-align: left; background: none; border: none; padding: 11px 8px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; text-decoration: none; }
     .drawer-item:hover { background: #f1f5f9; }
 
     /* Bottom Ads Strip */
-    .ads-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: #fff; border-top: 1px solid var(--border); padding: 8px 10px;
-      box-shadow: 0 -2px 10px rgba(15,23,42,0.06);
-    }
+    .ads-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: #fff; border-top: 1px solid var(--border); padding: 8px 10px; box-shadow: 0 -2px 10px rgba(15,23,42,0.06); }
     .ads-label { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
     .ads-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .ads-track::-webkit-scrollbar { display: none; }
-    .ad-card {
-      flex: 0 0 82%; max-width: 300px; scroll-snap-align: start;
-      background: linear-gradient(135deg, #fffbeb, #fef3c7);
-      border: 1px solid #fde68a; border-radius: 10px; padding: 8px 11px;
-      text-decoration: none; color: var(--text);
-    }
+    .ad-card { flex: 0 0 82%; max-width: 300px; scroll-snap-align: start; background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-radius: 10px; padding: 8px 11px; text-decoration: none; color: var(--text); }
     .ad-title { font-size: 12px; font-weight: 800; }
     .ad-sub { font-size: 11px; color: #78350f; }
 
     /* Toast */
-    .toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px;
-      font-size: 12px; font-weight: 600; z-index: 150; display: none; max-width: 92%; text-align: center;
-    }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 600; z-index: 150; display: none; max-width: 92%; text-align: center; }
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 10px; }
     .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
     .summary-row.total { font-size: 16px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
@@ -326,7 +319,7 @@
     <div class="brand-logo">UF</div>
     <div>
       <div class="brand-name" id="brandNameText">Urban Falah Daal Store</div>
-      <div class="brand-sub">Mumbra &amp; Thane</div>
+      <div class="brand-sub" id="headerAreaSub">Mumbra</div>
     </div>
   </div>
   <div class="nav-btns">
@@ -343,15 +336,17 @@
 <main class="container">
   <!-- SHOP VIEW -->
   <section class="view active" id="shopView">
-    <div class="area-banner">Currently serving <strong>Mumbra &amp; Thane</strong> only</div>
+    <div class="area-banner" id="areaBannerText">Currently serving <strong>Mumbra</strong> only</div>
     <div class="hero">
       <h1 id="heroTitle">Urban Falah Daal Store</h1>
-      <p>Fresh daal home delivery in Mumbra &amp; Thane.</p>
+      <p id="heroSubText">Fresh daal home delivery in Mumbra.</p>
       <div class="demo-pill" id="modeBadge">Demo Mode</div>
     </div>
     <div class="search-box">
       <input type="search" id="searchInput" placeholder="Search daal..." aria-label="Search daal" />
     </div>
+    <!-- Red Daal Category Tabs -->
+    <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Daal categories"></div>
     <div class="product-grid" id="productGrid"></div>
   </section>
 
@@ -390,79 +385,81 @@
     </div>
   </section>
 
-  <!-- ORDERS HISTORY (EDIT & CANCEL) -->
+  <!-- ORDERS HISTORY -->
   <section class="view" id="ordersView">
     <div class="card">
       <div class="card-head">
         <h2>My Orders</h2>
-        <span class="status-chip" id="ordersCountChip">0 Orders</span>
+        <span class="status-chip plain" id="ordersCountChip">0 Orders</span>
       </div>
       <div id="ordersList"></div>
     </div>
   </section>
 
-  <!-- PROFESSIONAL PROFILE & LIGHT-COLORED ADDRESS TABS -->
+  <!-- MY PROFILE & DELIVERY ADDRESSES -->
   <section class="view" id="profileView">
-    <div class="card">
-      <div class="card-head">
-        <h2>Customer Profile</h2>
+    <div class="card card-patti-wrap">
+      <div class="card-patti patti-blue">
+        <h2>My Profile</h2>
         <span class="status-chip" id="profileStatusChip">Not Saved</span>
       </div>
-      <div class="field">
-        <label for="profName">Full Name</label>
-        <input type="text" id="profName" maxlength="60" placeholder="Enter your full name" />
-      </div>
-      <div class="field">
-        <label for="profPhone">Mobile Number (10 digits)</label>
-        <input type="tel" id="profPhone" maxlength="10" placeholder="Enter 10-digit mobile number" />
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-primary" id="saveProfileBtn">Save</button>
-        <button class="btn btn-secondary" id="editProfileBtn" style="display:none;">Edit</button>
+      <div class="card-patti-body">
+        <div class="field">
+          <label for="profName">Full Name</label>
+          <input type="text" id="profName" maxlength="60" placeholder="Enter your full name" />
+        </div>
+        <div class="field">
+          <label for="profPhone">Mobile Number (10 digits)</label>
+          <input type="tel" id="profPhone" maxlength="10" placeholder="Enter 10-digit mobile number" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveProfileBtn">Save</button>
+          <button class="btn btn-secondary" id="editProfileBtn" style="display:none;">Edit</button>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-head">
+    <div class="card card-patti-wrap">
+      <div class="card-patti patti-green">
         <h2>Delivery Addresses</h2>
         <span class="status-chip" id="addrStatusChip">Empty</span>
       </div>
-
-      <!-- Light-colored Address Tabs -->
-      <div class="addr-tabs" role="tablist" aria-label="Address slots">
-        <button class="addr-tab active" data-addr-tab="0" role="tab">Address 1</button>
-        <button class="addr-tab" data-addr-tab="1" role="tab">Address 2</button>
-        <button class="addr-tab" data-addr-tab="2" role="tab">Address 3</button>
-      </div>
-
-      <div class="addr-panel">
-        <div class="field">
-          <label for="addrLine">Full Street / Flat / Landmark</label>
-          <textarea id="addrLine" rows="2" maxlength="180" placeholder="Flat no, building, area, landmark"></textarea>
+      <div class="card-patti-body">
+        <div class="addr-tabs" role="tablist" aria-label="Address slots">
+          <button class="addr-tab active" data-addr-tab="0" role="tab">Address 1</button>
+          <button class="addr-tab" data-addr-tab="1" role="tab">Address 2</button>
+          <button class="addr-tab" data-addr-tab="2" role="tab">Address 3</button>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+
+        <div class="addr-panel">
           <div class="field">
-            <label for="addrCity">City / Area</label>
-            <input type="text" id="addrCity" maxlength="40" placeholder="Mumbra / Thane" />
+            <label for="addrLine">Full Street / Flat / Landmark</label>
+            <textarea id="addrLine" rows="2" maxlength="180" placeholder="Flat no, building, area, landmark"></textarea>
           </div>
-          <div class="field">
-            <label for="addrPin">Pincode</label>
-            <input type="tel" id="addrPin" maxlength="6" placeholder="400612" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field">
+              <label for="addrCity">City / Area</label>
+              <input type="text" id="addrCity" maxlength="40" placeholder="Mumbra" />
+            </div>
+            <div class="field">
+              <label for="addrPin">Pincode</label>
+              <input type="tel" id="addrPin" maxlength="6" placeholder="400612" />
+            </div>
           </div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="saveAddrBtn">Save</button>
-          <button class="btn btn-secondary" id="editAddrBtn" style="display:none;">Edit</button>
-          <button class="btn btn-danger" id="clearAddrBtn">Clear</button>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveAddrBtn">Save</button>
+            <button class="btn btn-secondary" id="editAddrBtn" style="display:none;">Edit</button>
+            <button class="btn btn-danger" id="clearAddrBtn">Clear</button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<!-- Footer with Smart WhatsApp / Gmail Contact -->
+<!-- Footer Note -->
 <footer class="site-footer">
-  <div><strong id="footerBrand">Urban Falah Daal Store</strong> • Serving <strong>Mumbra &amp; Thane</strong></div>
+  <div><strong id="footerBrand">Urban Falah Daal Store</strong> • Serving <strong id="footerAreaText">Mumbra</strong></div>
   <div class="footer-legal" id="footerLegal"></div>
   <div style="margin-top:8px;">Damaged or leaking pouches replaced within 24 hours of delivery.</div>
   <div class="footer-links">
@@ -486,11 +483,11 @@
   </div>
   <button class="drawer-item" data-drawer-view="shopView">Shop Daal</button>
   <button class="drawer-item" data-drawer-view="ordersView">My Orders</button>
-  <button class="drawer-item" data-drawer-view="profileView">Profile &amp; Addresses</button>
+  <button class="drawer-item" data-drawer-view="profileView">My Profile &amp; Addresses</button>
   <button class="drawer-item" id="drawerContactBtn">Contact Support</button>
   <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;" />
   <div style="font-size:12px; color:var(--muted); padding:6px 8px; line-height:1.5;">
-    <strong>Delivery Area:</strong><br/>Mumbra &amp; Thane only (400612 &amp; Thane pincodes).<br/><br/>
+    <strong>Delivery Area:</strong><br/><span id="drawerAreaText">Mumbra (400612)</span><br/><br/>
     <strong>Return Policy:</strong><br/>Damaged or leaking pouches replaced within 24 hours of delivery.
   </div>
   <button class="drawer-item" id="clearDemoBtn" style="color:var(--danger); margin-top:8px;">Clear Local Orders</button>
@@ -521,18 +518,19 @@
 
 <script>
   // =========================================================================
-  // 1. MASTER CONFIG (Flip true/false when going live)
+  // 1. MASTER CONFIG (Single place to manage areas, pincodes & live toggles)
   // =========================================================================
   const APP_CONFIG = {
     BRAND_NAME: "Urban Falah Daal Store",
     FREE_DELIVERY_ABOVE: 399,
     DELIVERY_FEE: 40,
 
-    SERVICE_AREA_NAME: "Mumbra & Thane",
-    ALLOWED_PINCODES: [
-      "400612",
-      "400601", "400602", "400603", "400604", "400605",
-      "400606", "400607", "400608", "400610", "400615"
+    // SINGLE SOURCE OF TRUTH for Service Areas & Pincodes:
+    // Future me naya city add karna ho to bas ek aur object { name: "...", pincodes: ["..."] } jod dein!
+    SERVICE_AREAS: [
+      { name: "Mumbra", pincodes: ["400612"] }
+      // Future example:
+      // , { name: "Thane", pincodes: ["400601", "400602", "400603", "400604", "400605", "400606", "400607", "400608", "400610", "400615"] }
     ],
 
     SHOW_FSSAI: false,
@@ -540,13 +538,11 @@
     SHOW_GST: false,
     GST_NO: "27XXXXXXXXXXXXX",
 
-    // Contact Details (Leave blank "" to test empty / single / both modes!)
-    WHATSAPP_SUPPORT: "919876543210",          // e.g. "919876543210" or ""
-    SUPPORT_EMAIL: "support@urbanfalah.com",   // e.g. "support@urbanfalah.com" or ""
+    WHATSAPP_SUPPORT: "919876543210",
+    SUPPORT_EMAIL: "support@urbanfalah.com",
 
-    // Live Google Sheet & Payment Toggles
-    ENABLE_GOOGLE_SHEET: false,     // true after pasting Web App URL below
-    GOOGLE_SCRIPT_URL: "",          // Paste Google Apps Script URL
+    ENABLE_GOOGLE_SHEET: false,
+    GOOGLE_SCRIPT_URL: "",
     ENABLE_RAZORPAY: false,
     RAZORPAY_KEY_ID: "",
     ENABLE_UPI_QR: true,
@@ -554,33 +550,52 @@
     ENABLE_COD: true
   };
 
+  // Derived helpers from SERVICE_AREAS
+  const SERVICE_AREA_LABEL = APP_CONFIG.SERVICE_AREAS.map(a => a.name).join(" & ");
+  const ALLOWED_PINCODES = APP_CONFIG.SERVICE_AREAS.flatMap(a => a.pincodes);
+  const SERVICE_AREA_DETAIL = APP_CONFIG.SERVICE_AREAS.map(a => `${a.name} (${a.pincodes.join(", ")})`).join(" • ");
+
   function sampleImg(label, bg1, bg2, sub) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
       <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
       <rect width="600" height="600" fill="url(#g)"/>
       <circle cx="300" cy="240" r="115" fill="rgba(255,255,255,0.22)"/>
-      <text x="50%" y="252" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="38" font-weight="bold">${label}</text>
+      <text x="50%" y="252" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="36" font-weight="bold">${label}</text>
       <text x="50%" y="430" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-family="Arial,sans-serif" font-size="24" font-weight="bold">${sub}</text>
       <text x="50%" y="510" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-family="Arial,sans-serif" font-size="18">Urban Falah Daal Store</text>
     </svg>`;
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
   }
 
-  // Easy-to-edit products list (1 to 5 images per product: ImgBB URL or GitHub path)
+  // Easy-to-edit products list:
+  // Use same "category" name to group 2-3 qualities of the same daal under one red tab!
   const PRODUCTS = [
     {
-      id: "toor-1kg",
-      name: "Toor Daal",
+      id: "toor-regular-1kg",
+      category: "Toor Daal",
+      name: "Toor Daal (Standard)",
       quantity: "1 kg",
-      price: 175,
+      price: 160,
       images: [
-        sampleImg("TOOR DAAL", "#ca8a04", "#eab308", "Sample Photo 1"),
-        sampleImg("TOOR DAAL", "#a16207", "#d97706", "Sample Photo 2"),
-        sampleImg("TOOR DAAL", "#854d0e", "#ca8a04", "Sample Photo 3")
+        sampleImg("TOOR DAAL", "#ca8a04", "#eab308", "Standard • Photo 1"),
+        sampleImg("TOOR DAAL", "#a16207", "#d97706", "Standard • Photo 2")
+      ]
+    },
+    {
+      id: "toor-premium-1kg",
+      category: "Toor Daal",
+      name: "Toor Daal (Premium)",
+      quantity: "1 kg",
+      price: 185,
+      images: [
+        sampleImg("TOOR DAAL", "#854d0e", "#ca8a04", "Premium • Photo 1"),
+        sampleImg("TOOR DAAL", "#a16207", "#eab308", "Premium • Photo 2"),
+        sampleImg("TOOR DAAL", "#713f12", "#d97706", "Premium • Photo 3")
       ]
     },
     {
       id: "moong-1kg",
+      category: "Moong Daal",
       name: "Yellow Moong Daal",
       quantity: "1 kg",
       price: 145,
@@ -591,6 +606,7 @@
     },
     {
       id: "chana-1kg",
+      category: "Chana Daal",
       name: "Chana Daal",
       quantity: "1 kg",
       price: 110,
@@ -601,6 +617,7 @@
     },
     {
       id: "masoor-1kg",
+      category: "Masoor Daal",
       name: "Masoor Daal",
       quantity: "1 kg",
       price: 120,
@@ -611,14 +628,14 @@
   ];
 
   const AD_CARDS = [
-    { title: "Urban Falah Daal Store", sub: "Mumbra & Thane doorstep delivery", url: "#" },
+    { title: "Urban Falah Daal Store", sub: `Fresh delivery in ${SERVICE_AREA_LABEL}`, url: "#" },
     { title: "Free Delivery above ₹399", sub: "Order online directly", url: "#" },
     { title: "Bulk Orders Available", sub: "Contact our support", url: "#" },
     { title: "Airtight Packed Daal", sub: "Freshly weighed & sealed", url: "#" }
   ];
 
   // =========================================================================
-  // 2. HELPERS & GOOGLE SHEET SYNC (CREATE / UPDATE / CANCEL)
+  // 2. HELPERS & GOOGLE SHEET SYNC
   // =========================================================================
   const STORAGE_KEYS = {
     PROFILE: "uf_profile_v1",
@@ -626,32 +643,23 @@
     ORDERS: "uf_orders_v1"
   };
 
-  function safeText(str) {
-    return String(str ?? "").replace(/[<>]/g, "").trim();
-  }
-
+  function safeText(str) { return String(str ?? "").replace(/[<>]/g, "").trim(); }
   function safeImageUrl(url) {
     const clean = String(url ?? "").trim();
     if (/^(https:\/\/|http:\/\/|data:image\/|\.\/|\/|images\/|assets\/)/i.test(clean)) return clean;
     return sampleImg("DAAL", "#15803d", "#16a34a", "Image");
   }
-
   function loadJSON(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
     catch { return fallback; }
   }
-
-  function saveJSON(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-  }
-
+  function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
   function makeEl(tag, className, text) {
     const el = document.createElement(tag);
     if (className) el.className = className;
     if (text !== undefined) el.textContent = text;
     return el;
   }
-
   function showToast(msg) {
     const t = document.getElementById("toast");
     t.textContent = msg;
@@ -659,11 +667,9 @@
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2800);
   }
-
   function calcDelivery(subtotal) {
     return subtotal >= APP_CONFIG.FREE_DELIVERY_ABOVE ? 0 : APP_CONFIG.DELIVERY_FEE;
   }
-
   async function syncOrderToSheet(action, payload) {
     if (!APP_CONFIG.ENABLE_GOOGLE_SHEET || !APP_CONFIG.GOOGLE_SCRIPT_URL) return;
     try {
@@ -681,6 +687,7 @@
   // =========================================================================
   // 3. STATE & NAVIGATION
   // =========================================================================
+  let activeCategory = "All";
   let expandedProductId = null;
   let qtyMap = {};
   let searchQuery = "";
@@ -704,7 +711,6 @@
     if (viewId === "profileView") renderProfile();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
   document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
@@ -732,7 +738,7 @@
     showToast("Profile and addresses stay on your device until you place an order.");
   });
 
-  // Smart Contact Handler (WhatsApp / Gmail / Both / None)
+  // Smart Contact
   function handleSmartContact() {
     const wa = safeText(APP_CONFIG.WHATSAPP_SUPPORT).replace(/\D/g, "");
     const em = safeText(APP_CONFIG.SUPPORT_EMAIL);
@@ -741,31 +747,18 @@
     const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent("Hello! I need help with my Urban Falah Daal Store order.")}`;
     const gmUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(em)}&su=${encodeURIComponent("Urban Falah Daal Store - Support")}`;
 
-    if (!hasWa && !hasEm) {
-      showToast("Keep stay, soon available number");
-      return;
-    }
-    if (hasWa && !hasEm) {
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (!hasWa && hasEm) {
-      window.open(gmUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-    // Both available -> toggle compact chooser box
+    if (!hasWa && !hasEm) { showToast("Keep stay, soon available number"); return; }
+    if (hasWa && !hasEm) { window.open(waUrl, "_blank", "noopener,noreferrer"); return; }
+    if (!hasWa && hasEm) { window.open(gmUrl, "_blank", "noopener,noreferrer"); return; }
+
     const box = document.getElementById("footerContactBox");
     document.getElementById("footerWaChip").href = waUrl;
     document.getElementById("footerGmChip").href = gmUrl;
     box.classList.toggle("open");
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-
   document.getElementById("footerContactBtn").addEventListener("click", handleSmartContact);
-  document.getElementById("drawerContactBtn").addEventListener("click", () => {
-    toggleDrawer(false);
-    handleSmartContact();
-  });
+  document.getElementById("drawerContactBtn").addEventListener("click", () => { toggleDrawer(false); handleSmartContact(); });
 
   // Search
   document.getElementById("searchInput").addEventListener("input", e => {
@@ -774,7 +767,26 @@
   });
 
   // =========================================================================
-  // 4. GALLERY LIGHTBOX
+  // 4. RED CATEGORY TABS (Auto-built from PRODUCTS.category)
+  // =========================================================================
+  function renderCategoryTabs() {
+    const tabBar = document.getElementById("catTabs");
+    tabBar.innerHTML = "";
+    const categories = ["All", ...new Set(PRODUCTS.map(p => p.category).filter(Boolean))];
+    categories.forEach(cat => {
+      const btn = makeEl("button", "cat-tab" + (activeCategory === cat ? " active" : ""), cat);
+      btn.setAttribute("role", "tab");
+      btn.addEventListener("click", () => {
+        activeCategory = cat;
+        renderCategoryTabs();
+        renderProducts();
+      });
+      tabBar.appendChild(btn);
+    });
+  }
+
+  // =========================================================================
+  // 5. GALLERY LIGHTBOX
   // =========================================================================
   let lbImages = [];
   let lbIndex = 0;
@@ -830,15 +842,18 @@
   }, { passive: true });
 
   // =========================================================================
-  // 5. RENDER VERTICAL PRODUCT CARDS
+  // 6. RENDER PRODUCTS
   // =========================================================================
   function renderProducts() {
     const grid = document.getElementById("productGrid");
     grid.innerHTML = "";
-    const filtered = PRODUCTS.filter(p =>
-      p.name.toLowerCase().includes(searchQuery) ||
-      p.quantity.toLowerCase().includes(searchQuery)
-    );
+
+    const filtered = PRODUCTS.filter(p => {
+      const catMatch = activeCategory === "All" || p.category === activeCategory;
+      const qMatch = p.name.toLowerCase().includes(searchQuery) || p.quantity.toLowerCase().includes(searchQuery);
+      return catMatch && qMatch;
+    });
+
     if (!filtered.length) {
       grid.appendChild(makeEl("div", "empty", "No matching product found."));
       return;
@@ -848,7 +863,6 @@
       const imgs = (p.images && p.images.length) ? p.images.slice(0, 5) : [sampleImg(p.name, "#15803d", "#16a34a", p.quantity)];
       const card = makeEl("div", "p-card");
 
-      // Image on top
       const imgWrap = makeEl("div", "p-img-wrap");
       const img = document.createElement("img");
       img.className = "p-img";
@@ -859,7 +873,6 @@
       if (imgs.length > 1) imgWrap.appendChild(makeEl("span", "img-count", `${imgs.length} photos`));
       imgWrap.addEventListener("click", () => openLightbox(p.name, imgs, 0));
 
-      // Name, Quantity, Price, Order below image
       const body = makeEl("div", "p-body");
       body.appendChild(makeEl("div", "p-title", p.name));
       body.appendChild(makeEl("div", "p-qty-label", `Quantity: ${p.quantity}`));
@@ -873,7 +886,6 @@
       });
       body.appendChild(orderBtn);
 
-      // Expandable Quantity Selector
       const expand = makeEl("div", "p-expand" + (expandedProductId === p.id ? " open" : ""));
       const inner = makeEl("div", "p-expand-inner");
       const qty = qtyMap[p.id] || 1;
@@ -906,7 +918,7 @@
   }
 
   // =========================================================================
-  // 6. CHECKOUT DASHBOARD
+  // 7. CHECKOUT DASHBOARD
   // =========================================================================
   function openCheckout(product, qty) {
     const subtotal = product.price * qty;
@@ -997,17 +1009,17 @@
     const addr = addrs[selectedAddressIdx];
 
     if (!profile || !profile.name || !/^\d{10}$/.test(profile.phone)) {
-      showToast("Please save your Name & 10-digit Mobile in Profile.");
+      showToast("Please save your Name & 10-digit Mobile in My Profile.");
       switchView("profileView");
       return;
     }
     if (!addr) {
-      showToast("Please add & select a Mumbra or Thane address.");
+      showToast(`Please add & select an address in ${SERVICE_AREA_LABEL}.`);
       switchView("profileView");
       return;
     }
-    if (!APP_CONFIG.ALLOWED_PINCODES.includes(addr.pin)) {
-      showToast(`Currently we serve only ${APP_CONFIG.SERVICE_AREA_NAME}.`);
+    if (!ALLOWED_PINCODES.includes(addr.pin)) {
+      showToast(`Currently we serve only ${SERVICE_AREA_DETAIL}.`);
       return;
     }
 
@@ -1061,7 +1073,7 @@
   });
 
   // =========================================================================
-  // 7. ORDERS (NO TRACKING STEPPER — EDIT & CANCEL SYNCED TO SHEET)
+  // 8. ORDERS (EDIT & CANCEL)
   // =========================================================================
   function renderOrders() {
     const list = document.getElementById("ordersList");
@@ -1088,7 +1100,6 @@
       if (o.note) card.appendChild(makeEl("div", "addr-text", `Note: ${o.note}`));
       card.appendChild(makeEl("div", "addr-text", `Time: ${o.createdAt}`));
 
-      // Actions: Edit & Cancel (for Active orders)
       if (!isCancelled) {
         const actions = makeEl("div", "btn-row");
         actions.style.marginTop = "10px";
@@ -1104,11 +1115,7 @@
           o.status = "Cancelled";
           o.updatedAt = new Date().toLocaleString("en-IN");
           saveJSON(STORAGE_KEYS.ORDERS, orders);
-          await syncOrderToSheet("CANCEL", {
-            orderId: o.orderId,
-            status: "Cancelled",
-            updatedAt: o.updatedAt
-          });
+          await syncOrderToSheet("CANCEL", { orderId: o.orderId, status: "Cancelled", updatedAt: o.updatedAt });
           editingOrderId = null;
           renderOrders();
           showToast(`Order ${o.orderId} cancelled.`);
@@ -1118,7 +1125,6 @@
         actions.appendChild(cancelBtn);
         card.appendChild(actions);
 
-        // Inline Edit Form
         if (editingOrderId === o.orderId) {
           const editBox = makeEl("div", "order-edit-box");
 
@@ -1193,16 +1199,9 @@
 
             saveJSON(STORAGE_KEYS.ORDERS, orders);
             await syncOrderToSheet("UPDATE", {
-              orderId: o.orderId,
-              address: o.address,
-              city: o.city,
-              qty: o.qty,
-              subtotal: o.subtotal,
-              deliveryFee: o.deliveryFee,
-              total: o.total,
-              note: o.note,
-              status: o.status,
-              updatedAt: o.updatedAt
+              orderId: o.orderId, address: o.address, city: o.city, qty: o.qty,
+              subtotal: o.subtotal, deliveryFee: o.deliveryFee, total: o.total,
+              note: o.note, status: o.status, updatedAt: o.updatedAt
             });
 
             editingOrderId = null;
@@ -1220,7 +1219,7 @@
   }
 
   // =========================================================================
-  // 8. PROFESSIONAL PROFILE & LIGHT-COLORED ADDRESS TABS
+  // 9. MY PROFILE & DELIVERY ADDRESSES
   // =========================================================================
   function renderProfile() {
     const prof = loadJSON(STORAGE_KEYS.PROFILE, null);
@@ -1241,7 +1240,6 @@
       saveBtn.disabled = true;
       editBtn.style.display = "inline-block";
       chip.textContent = "Saved";
-      chip.className = "status-chip saved";
     } else {
       nameEl.disabled = false;
       phoneEl.disabled = false;
@@ -1249,7 +1247,6 @@
       saveBtn.disabled = false;
       editBtn.style.display = "none";
       chip.textContent = hasProf ? "Editing" : "Not Saved";
-      chip.className = "status-chip";
     }
 
     renderAddressTab();
@@ -1302,13 +1299,11 @@
       saveBtn.disabled = true;
       editBtn.style.display = "inline-block";
       chip.textContent = `Address ${activeAddrTab + 1} Saved`;
-      chip.className = "status-chip saved";
     } else {
       saveBtn.textContent = "Save";
       saveBtn.disabled = false;
       editBtn.style.display = "none";
       chip.textContent = a ? "Editing" : "Empty";
-      chip.className = "status-chip";
     }
   }
 
@@ -1327,8 +1322,8 @@
       showToast("Fill address, city and 6-digit pincode.");
       return;
     }
-    if (!APP_CONFIG.ALLOWED_PINCODES.includes(pin)) {
-      showToast(`Currently we serve only ${APP_CONFIG.SERVICE_AREA_NAME} (e.g. 400612).`);
+    if (!ALLOWED_PINCODES.includes(pin)) {
+      showToast(`Currently we serve only ${SERVICE_AREA_DETAIL}.`);
       return;
     }
     const addrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
@@ -1356,7 +1351,7 @@
   });
 
   // =========================================================================
-  // 9. ADS, FOOTER, PWA INSTALL & BOOT
+  // 10. ADS, PWA INSTALL & AUTO-BOOT
   // =========================================================================
   function renderAds() {
     const track = document.getElementById("adsTrack");
@@ -1392,10 +1387,17 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
-  // Boot
+  // Dynamic Area & Brand Labels (auto-updates from SERVICE_AREAS)
   document.getElementById("brandNameText").textContent = APP_CONFIG.BRAND_NAME;
   document.getElementById("heroTitle").textContent = APP_CONFIG.BRAND_NAME;
   document.getElementById("footerBrand").textContent = APP_CONFIG.BRAND_NAME;
+  document.getElementById("headerAreaSub").textContent = SERVICE_AREA_LABEL;
+  document.getElementById("areaBannerText").innerHTML = `Currently serving <strong>${SERVICE_AREA_LABEL}</strong> only`;
+  document.getElementById("heroSubText").textContent = `Fresh daal home delivery in ${SERVICE_AREA_LABEL}.`;
+  document.getElementById("footerAreaText").textContent = SERVICE_AREA_LABEL;
+  document.getElementById("drawerAreaText").textContent = SERVICE_AREA_DETAIL;
+  document.getElementById("addrCity").placeholder = SERVICE_AREA_LABEL;
+  document.getElementById("addrPin").placeholder = ALLOWED_PINCODES[0] || "400612";
   document.getElementById("modeBadge").textContent = APP_CONFIG.ENABLE_GOOGLE_SHEET ? "Live Ordering Active" : "Demo Mode";
 
   const legalParts = [];
@@ -1403,10 +1405,10 @@
   if (APP_CONFIG.SHOW_GST && APP_CONFIG.GST_NO) legalParts.push(`GST: ${APP_CONFIG.GST_NO}`);
   document.getElementById("footerLegal").textContent = legalParts.join(" | ");
 
-  // Set initial edit lock states from saved data
   const savedAddrs = loadJSON(STORAGE_KEYS.ADDRESSES, [null, null, null]);
   [0, 1, 2].forEach(i => { addrEditing[i] = !savedAddrs[i]; });
 
+  renderCategoryTabs();
   renderProducts();
   renderAds();
 </script>
