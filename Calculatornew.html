@@ -5199,6 +5199,41 @@ function saveCustomCountry() {
         </div>
       `);
     }
+    function buildCalculationListText() {
+      const total = resultDisplay.textContent.trim();
+      if (!expression && (!total || total === "0")) return "";
+
+      const items = parseExpressionItems(expression);
+      let text = "Calculation:\n";
+      items.forEach(item => {
+        const sign = item.sign ? `${item.sign} ` : "";
+        const valPart = item.value !== "" ? ` = ${item.value}` : "";
+        text += `${item.index}. ${sign}${item.term}${valPart}\n`;
+      });
+      text += `------------------\nTotal: ₹${total}`;
+      return text;
+    }
+
+    function insertCalcTotalToNote() {
+      const ta = document.getElementById("notebookTextarea");
+      if (!ta) return;
+      const listText = buildCalculationListText();
+      if (!listText) {
+        showToast("No valid calculation in calculator.");
+        return;
+      }
+      ta.value += (ta.value && !ta.value.endsWith("\n") ? "\n\n" : "") + listText + "\n";
+      ta.focus();
+      ta.scrollTop = ta.scrollHeight;
+    }
+
+    function clearNotebookText() {
+      const ta = document.getElementById("notebookTextarea");
+      if (ta) {
+        ta.value = "";
+        ta.focus();
+      }
+    }
 
     function saveDiaryNote() {
       const ta = document.getElementById("notebookTextarea");
