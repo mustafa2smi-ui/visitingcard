@@ -2252,24 +2252,17 @@ body.dark-mode .nb-cat-pill.add-btn {
     </div> <!-- /.keypad -->
   </div> <!-- /#tabViewCalc -->
 
-            <!-- Diary Tab -->
+                <!-- Diary Tab -->
     <div class="tab-view" id="tabViewDiary">
       <div class="diary-toolbar">
         <input
           type="search"
           id="diarySearchInput"
           class="diary-search-inp"
-          placeholder="🔍 Search notes (name, udhari, list...)"
+          placeholder="🔍 Search notes (name, credit, list...)"
           oninput="renderDiaryView()"
         />
-                <div class="diary-cat-bar" id="diaryCatBar"></div>
-          <button type="button" class="diary-cat-chip active" onclick="setDiaryCategoryFilter('All', this)">All</button>
-          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Udhari', this)">💰 Udhari</button>
-          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Shopping', this)">🛒 Shopping</button>
-          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Imp', this)">⭐ Imp</button>
-          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Reminder', this)">⏰ Reminder</button>
-          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('General', this)">📝 General</button>
-        </div>
+        <div class="diary-cat-bar" id="diaryCatBar"></div>
       </div>
 
       <div class="diary-wrap" id="diaryScrollArea">
@@ -2278,7 +2271,6 @@ body.dark-mode .nb-cat-pill.add-btn {
 
       <button type="button" class="fab-diary-btn" onclick="openNotebookEditor(null)">📝 + New</button>
     </div>
-
     <!-- Calendar Tab -->
     <div class="tab-view" id="tabViewCalendar">
       <div class="cal-wrap" id="calendarContainer"></div>
@@ -5197,6 +5189,25 @@ function saveCustomCountry() {
 
     
 */
+        let editingDiaryIdx = null;
+    let selectedDiaryDate = "";
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatDiaryDateHeading(isoDate) {
+      if (!isoDate) return "No Date";
+      const today = getTodayISO();
+      if (isoDate === today) return `Today • ${isoDate}`;
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      const yISO = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+      if (isoDate === yISO) return `Yesterday • ${isoDate}`;
+      return isoDate;
+    }
+
         const DEFAULT_DIARY_CATEGORIES = ["General", "Credit", "Shopping", "Imp", "Reminder"];
     let customDiaryCategories = JSON.parse(localStorage.getItem("smart_calc_diary_cats") || "[]");
     let activeDiaryCategory = "All";
