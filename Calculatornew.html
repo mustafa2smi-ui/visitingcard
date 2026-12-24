@@ -1937,6 +1937,119 @@
     column-count: 3;
   }
 }
+    /* Diary Tab layout fix (Taaki + New button fixed rahe) */
+#tabViewDiary {
+  position: relative;
+}
+
+.diary-toolbar {
+  flex-shrink: 0;
+  padding: 4px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-main);
+  z-index: 10;
+}
+
+.diary-search-inp {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.diary-search-inp:focus {
+  border-color: #2563eb;
+}
+
+.diary-cat-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.diary-cat-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.diary-cat-chip {
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.diary-cat-chip.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* Day-wise gray divider + bold date */
+.diary-date-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.diary-date-divider::before,
+.diary-date-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #cbd5e1;
+}
+
+body.dark-mode .diary-date-divider::before,
+body.dark-mode .diary-date-divider::after {
+  background: #334155;
+}
+
+.diary-date-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text-primary);
+  background: var(--bg-soft);
+  padding: 2px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.sticky-cat-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  width: fit-content;
+}
+
+/* Fixed Floating Button (Scroll nahi hoga) */
+.fab-diary-btn {
+  position: absolute !important;
+  right: 10px !important;
+  bottom: 12px !important;
+  z-index: 25 !important;
+}
+
   </style>
 </head>
 <body>
@@ -2087,12 +2200,31 @@
     </div> <!-- /.keypad -->
   </div> <!-- /#tabViewCalc -->
 
-        <!-- Diary Tab -->
+            <!-- Diary Tab -->
     <div class="tab-view" id="tabViewDiary">
-      <div class="diary-wrap">
-        <div id="diaryNotesContainer"></div>
-        <button type="button" class="fab-diary-btn" onclick="openNotebookEditor(null)">📝 + New</button>
+      <div class="diary-toolbar">
+        <input
+          type="search"
+          id="diarySearchInput"
+          class="diary-search-inp"
+          placeholder="🔍 Search notes (name, udhari, list...)"
+          oninput="renderDiaryView()"
+        />
+        <div class="diary-cat-bar" id="diaryCatBar">
+          <button type="button" class="diary-cat-chip active" onclick="setDiaryCategoryFilter('All', this)">All</button>
+          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Udhari', this)">💰 Udhari</button>
+          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Shopping', this)">🛒 Shopping</button>
+          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Imp', this)">⭐ Imp</button>
+          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('Reminder', this)">⏰ Reminder</button>
+          <button type="button" class="diary-cat-chip" onclick="setDiaryCategoryFilter('General', this)">📝 General</button>
+        </div>
       </div>
+
+      <div class="diary-wrap" id="diaryScrollArea">
+        <div id="diaryNotesContainer"></div>
+      </div>
+
+      <button type="button" class="fab-diary-btn" onclick="openNotebookEditor(null)">📝 + New</button>
     </div>
 
     <!-- Calendar Tab -->
@@ -3428,51 +3560,6 @@ function saveCustomCountry() {
       }
       return words.trim();
     }
-/*
-    function speakTotal(forcePlay = false) {
-      if (!forcePlay && !isTotalAudioOn) return;
-      let totalStr = resultDisplay.textContent.trim();
-      totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
-
-      const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
-      if (!match) {
-        showToast("Invalid number");
-        return;
-      }
-
-      const negative = match[1] === "-";
-      const integerStr = match[2];
-      const integerPart = parseInt(integerStr, 10);
-      const decimalPart = match[3];
-      const digitWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
-
-      let speechText = "";
-      if (integerStr.length > 9 || integerPart >= 1000000000) {
-        speechText = integerStr.split("").map(d => digitWords[Number(d)]).join(" ");
-      } else {
-        speechText = numberToWords(integerPart);
-      }
-
-      if (negative) speechText = "Minus " + speechText;
-      if (decimalPart) {
-        speechText += " Point " + decimalPart.split("").map(d => digitWords[Number(d)]).join(" ");
-      }
-
-      if (window.AndroidTTS) {
-        window.AndroidTTS.speak(speechText);
-        return;
-      }
-      if (!("speechSynthesis" in window)) {
-        showToast("Audio not supported");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(speechText);
-      utter.lang = "en-IN";
-      utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
-    }
-*/
     const exprCountBadge = document.getElementById("exprCountBadge");
     let _lastBadgeState = "";
     
@@ -3504,42 +3591,6 @@ function saveCustomCountry() {
       }
       if (checkBtn) checkBtn.style.display = count > 1 ? "inline-flex" : "none";
     }
-/*
-      function speakExpressionFast() {
-        if (!isTotalAudioOn) {
-      showToast("Auto Audio is OFF. Enable it from menu (⋮).");
-      return;
-    }
-    if (!expression) {
-      showToast("No calculation to check.");
-      return;
-    }
-    const speechText = expression
-      .replace(/\+/g, " plus ")
-      .replace(/\-/g, " minus ")
-      .replace(/×/g, " multiply ")
-      .replace(/÷/g, " divide ")
-      .replace(/%/g, " percent ")
-      .replace(/\./g, " point ");
-
-    const fullText = `${speechText} equals ${resultDisplay.textContent.trim()}`;
-
-    if (window.AndroidTTS) {
-      window.AndroidTTS.speak(fullText);
-      return;
-    }
-    if (!("speechSynthesis" in window)) {
-      showToast("Audio not supported.");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(fullText);
-    utter.lang = "en-IN";
-    utter.rate = 1.15;
-    utter.volume = 1;
-    window.speechSynthesis.speak(utter);
-  }
-*/
     function speakTotal(forcePlay = false) {
       if (!forcePlay && !isTotalAudioOn) return;
       let totalStr = resultDisplay.textContent.trim();
@@ -5030,8 +5081,9 @@ function saveCustomCountry() {
     }
 
     // --- Diary / Sticky Notes (100% Offline) ---
-    const STICKY_COLORS = ["#fef9c3", "#dcfce7", "#e0f2fe", "#fce7f3", "#ede9fe", "#ffedd5"];
-    let diaryNotes = JSON.parse(localStorage.getItem("smart_calc_diary") || "[]");
+    
+    const DIARY_CATEGORIES = ["General", "Udhari", "Shopping", "Imp", "Reminder"];
+    let activeDiaryCategory = "All";
     let editingDiaryIdx = null;
     let selectedDiaryDate = "";
 
@@ -5040,30 +5092,82 @@ function saveCustomCountry() {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    function formatDiaryDateHeading(isoDate) {
+      if (!isoDate) return "No Date";
+      const today = getTodayISO();
+      if (isoDate === today) return `Today • ${isoDate}`;
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      const yISO = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+      if (isoDate === yISO) return `Yesterday • ${isoDate}`;
+      return isoDate;
+    }
+
+    function setDiaryCategoryFilter(cat, btnEl) {
+      activeDiaryCategory = cat;
+      document.querySelectorAll(".diary-cat-chip").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderDiaryView();
+    }
+
     function renderDiaryView() {
       const box = document.getElementById("diaryNotesContainer");
       if (!box) return;
 
-      if (diaryNotes.length === 0) {
+      const q = (document.getElementById("diarySearchInput")?.value || "").trim().toLowerCase();
+
+      // Original index sambhal kar filter karein taaki edit/delete sahi note par ho
+      const filtered = diaryNotes
+        .map((n, origIdx) => ({ ...n, origIdx, category: n.category || "General" }))
+        .filter(n => {
+          const catOk = activeDiaryCategory === "All" || n.category === activeDiaryCategory;
+          const searchOk = !q ||
+            (n.text || "").toLowerCase().includes(q) ||
+            (n.date || "").toLowerCase().includes(q) ||
+            (n.category || "").toLowerCase().includes(q);
+          return catOk && searchOk;
+        })
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      if (filtered.length === 0) {
         box.innerHTML = `
-          <div style="text-align:center; padding:60px 16px; color:var(--text-secondary);">
-            <div style="font-size:40px; margin-bottom:8px;">📓</div>
-            <div style="font-size:15px; font-weight:800;">No notes yet</div>
-            <div style="font-size:12.5px; margin-top:4px;">Tap <strong>📝 + New</strong> below to write on your notebook.</div>
+          <div style="text-align:center; padding:50px 16px; color:var(--text-secondary);">
+            <div style="font-size:38px; margin-bottom:8px;">📓</div>
+            <div style="font-size:15px; font-weight:800;">${q || activeDiaryCategory !== "All" ? "No matching notes" : "No notes yet"}</div>
+            <div style="font-size:12.5px; margin-top:4px;">${q || activeDiaryCategory !== "All" ? "Search ya category filter clear karke dekhein." : "Tap <strong>📝 + New</strong> below to write on your notebook."}</div>
           </div>
         `;
         return;
       }
 
-      box.innerHTML = `<div class="sticky-grid">${diaryNotes.map((n, idx) => `
-        <div class="sticky-card" style="background:${escapeHTML(n.color || STICKY_COLORS[idx % STICKY_COLORS.length])};" onclick="openNotebookEditor(${idx})">
-          <div class="sticky-date">
-            <span>${escapeHTML(n.date || "")}</span>
-            <button type="button" class="sticky-del-btn" onclick="event.stopPropagation(); deleteDiaryNote(${idx})">✕</button>
+      // Day-wise grouping
+      const groups = {};
+      filtered.forEach(item => {
+        const dKey = item.date || "No Date";
+        if (!groups[dKey]) groups[dKey] = [];
+        groups[dKey].push(item);
+      });
+
+      const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+      box.innerHTML = sortedDates.map(dateKey => {
+        const cardsHtml = groups[dateKey].map(n => `
+          <div class="sticky-card" style="background:${escapeHTML(n.color || STICKY_COLORS[n.origIdx % STICKY_COLORS.length])};" onclick="openNotebookEditor(${n.origIdx})">
+            <div class="sticky-date">
+              <span class="sticky-cat-tag">${escapeHTML(n.category)}</span>
+              <button type="button" class="sticky-del-btn" onclick="event.stopPropagation(); deleteDiaryNote(${n.origIdx})">✕</button>
+            </div>
+            <div class="sticky-text">${escapeHTML(n.text)}</div>
           </div>
-          <div class="sticky-text">${escapeHTML(n.text)}</div>
-        </div>
-      `).join("")}</div>`;
+        `).join("");
+
+        return `
+          <div class="diary-date-divider">
+            <span class="diary-date-label">📅 ${escapeHTML(formatDiaryDateHeading(dateKey))}</span>
+          </div>
+          <div class="sticky-grid">${cardsHtml}</div>
+        `;
+      }).join("");
     }
 
     function openNotebookEditor(idx = null, customDate = "") {
@@ -5071,11 +5175,19 @@ function saveCustomCountry() {
       const existing = idx !== null ? diaryNotes[idx] : null;
       selectedDiaryDate = existing ? existing.date : (customDate || getTodayISO());
       const curText = existing ? existing.text : "";
+      const curCat = (existing && existing.category) ? existing.category : (activeDiaryCategory !== "All" ? activeDiaryCategory : "General");
+
+      const catOptions = DIARY_CATEGORIES.map(c =>
+        `<option value="${c}" ${c === curCat ? "selected" : ""}>${c}</option>`
+      ).join("");
 
       openModal(idx !== null ? "📝 Edit Note" : "📝 New Notebook Page", `
-        <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <span>Date: <strong id="nbDateLabel">${escapeHTML(selectedDiaryDate)}</strong></span>
-          <input type="date" id="nbDateInp" value="${escapeHTML(selectedDiaryDate)}" onchange="selectedDiaryDate=this.value; document.getElementById('nbDateLabel').textContent=this.value;" style="width:auto; padding:3px 6px; font-size:11.5px;" />
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="nbCatSelect" style="width:auto; padding:3px 6px; font-size:11.5px; font-weight:700; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-soft); color:var(--text-primary);">${catOptions}</select>
+            <input type="date" id="nbDateInp" value="${escapeHTML(selectedDiaryDate)}" onchange="selectedDiaryDate=this.value; document.getElementById('nbDateLabel').textContent=this.value;" style="width:auto; padding:3px 6px; font-size:11.5px;" />
+          </div>
         </div>
         <textarea class="notebook-sheet" id="notebookTextarea" placeholder="Write your note here...">${escapeHTML(curText)}</textarea>
         <div class="notebook-actions">
@@ -5087,43 +5199,6 @@ function saveCustomCountry() {
       `);
     }
 
-        function buildCalculationListText() {
-      const total = resultDisplay.textContent.trim();
-      if (!expression && (!total || total === "0")) return "";
-
-      const items = parseExpressionItems(expression);
-      let text = "Calculation:\n";
-      items.forEach(item => {
-        const sign = item.sign ? `${item.sign} ` : "";
-        const valPart = item.value !== "" ? ` = ${item.value}` : "";
-        text += `${item.index}. ${sign}${item.term}${valPart}\n`;
-      });
-      text += `------------------\nTotal: ₹${total}`;
-      return text;
-    }
-
-    function insertCalcTotalToNote() {
-      const ta = document.getElementById("notebookTextarea");
-      if (!ta) return;
-      const listText = buildCalculationListText();
-      if (!listText) {
-        showToast("No valid calculation in calculator.");
-        return;
-      }
-      ta.value += (ta.value && !ta.value.endsWith("\n") ? "\n\n" : "") + listText + "\n";
-      ta.focus();
-      ta.scrollTop = ta.scrollHeight;
-    }
-
-
-    function clearNotebookText() {
-      const ta = document.getElementById("notebookTextarea");
-      if (ta) {
-        ta.value = "";
-        ta.focus();
-      }
-    }
-
     function saveDiaryNote() {
       const ta = document.getElementById("notebookTextarea");
       if (!ta) return;
@@ -5133,13 +5208,15 @@ function saveCustomCountry() {
         return;
       }
       const dateVal = selectedDiaryDate || getTodayISO();
+      const catVal = document.getElementById("nbCatSelect")?.value || "General";
 
       if (editingDiaryIdx !== null && diaryNotes[editingDiaryIdx]) {
         diaryNotes[editingDiaryIdx].text = clean;
         diaryNotes[editingDiaryIdx].date = dateVal;
+        diaryNotes[editingDiaryIdx].category = catVal;
       } else {
         const color = STICKY_COLORS[diaryNotes.length % STICKY_COLORS.length];
-        diaryNotes.unshift({ text: clean, date: dateVal, color });
+        diaryNotes.unshift({ text: clean, date: dateVal, category: catVal, color });
       }
       localStorage.setItem("smart_calc_diary", JSON.stringify(diaryNotes));
       closeModal();
