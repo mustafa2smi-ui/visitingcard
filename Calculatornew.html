@@ -1780,227 +1780,226 @@
   margin-bottom: 10px;
   vertical-align: top;
 }
-
 /* =========================================
-   2. AUTO-ROTATE (LANDSCAPE) SUPPORT
-   Ye sirf mobile ghumane par hi kaam karega
+   AUTO-ROTATE (LANDSCAPE) SUPPORT — COMBINED
    ========================================= */
-/*@media (orientation: landscape) and (max-height: 550px) {
+@media (orientation: landscape) and (max-height: 550px) {
   .app-container {
-    max-width: 560px;
+    max-width: 100% !important;
     margin: 0 auto;
-    padding: 3px 10px 4px;
+    padding: 3px 12px 4px !important;
   }
 
+  /* Header Bar */
   .top-bar {
     min-height: 30px;
     margin-bottom: 2px;
   }
-
   .icon-btn {
     width: 28px;
     height: 28px;
     font-size: 13px;
   }
-
   .avatar-wrap {
     width: 28px;
     height: 28px;
   }
-
   .user-name {
     font-size: 12px;
   }
-
   .user-phone {
     font-size: 9px;
   }
 
+  /* Display Box */
   .display-box {
     flex: 0 0 auto !important;
-    min-height: 52px !important;
-    max-height: 66px !important;
-    padding: 3px 10px !important;
+    min-height: 48px !important;
+    max-height: 62px !important;
+    padding: 3px 12px !important;
     margin-bottom: 3px !important;
     border-radius: 14px;
   }
-
   .display-box.tool-active {
-    min-height: 110px !important;
-    max-height: 145px !important;
+    min-height: 105px !important;
+    max-height: 140px !important;
   }
-
   .clock-watermark {
     display: none;
   }
-
   .expr-line {
     font-size: 13px !important;
-    max-height: 22px;
+    max-height: 20px;
     margin-bottom: 0;
   }
-
   .result-line {
     font-size: 22px !important;
     line-height: 1.05;
   }
 
+  /* GST & Discount Strip */
   .gst-strip {
     margin-bottom: 3px;
-    gap: 4px;
+    gap: 5px;
   }
-
   .gst-entry-group {
     padding: 1px 4px 1px 6px;
   }
-
   .gst-entry-display {
     font-size: 11.5px;
   }
-
   .gst-apply-btn {
     padding: 2px 6px;
     font-size: 10px;
   }
-
   .gst-strip-close-btn {
     width: 22px;
     height: 22px;
   }
 
+  /* Action Pills Row */
   .extra-slots-row {
-    gap: 4px;
+    gap: 5px;
     margin-bottom: 3px;
   }
-
   .slot-btn {
     height: 26px;
     flex-direction: row;
-    gap: 3px;
-    font-size: 9.5px;
+    gap: 4px;
+    font-size: 10px;
     border-radius: 8px;
   }
 
+  /* Scientific Bar */
   .sci-panel.active {
     margin-bottom: 3px;
     gap: 4px;
   }
-
   .sci-btn {
     height: 26px;
     font-size: 11.5px;
   }
 
+  /* Calculator Keypad — Full-width & Pill Style */
   .keypad {
-    gap: 5px;
+    gap: 5px !important;
   }
-
   .key-btn {
     min-height: 0 !important;
-    border-radius: 12px;
-    font-size: 18px;
+    border-radius: 999px !important;
+    font-size: 18px !important;
   }
-
   .key-op {
-    font-size: 19px;
+    font-size: 19px !important;
   }
-
   .key-clear {
-    font-size: 15px;
+    font-size: 15px !important;
   }
-
   .key-equal {
-    font-size: 22px;
+    font-size: 22px !important;
   }
 
+  /* Bottom Navigation */
   .bottom-nav {
     height: 36px;
-    margin: 3px -10px -4px;
-    padding: 2px 6px;
+    margin: 3px -12px -4px;
+    padding: 2px 8px;
   }
-
   .nav-tab-btn {
     flex-direction: row;
-    gap: 4px;
-    font-size: 10.5px;
+    gap: 5px;
+    font-size: 11px;
   }
-
   .nav-tab-btn .nav-icon {
     font-size: 14px;
   }
 
-  .game-fullscreen {
-    bottom: 36px;
-  }
-
+  /* Diary Masonry */
   .sticky-grid {
     column-count: 3;
   }
-}
-    */
-    @media (orientation: landscape) and (max-height: 550px) {
-  .app-container {
-    max-width: 100% !important;
-    padding: 3px 14px 4px !important;
-  }
 
-  /* Calculator ko Oppo default jaisa wide, balanced look */
-  .keypad {
-    gap: 6px !important;
-  }
-  .key-btn {
-    border-radius: 999px !important;
-    font-size: 19px !important;
-  }
-
-  /* Game landscape fix: poora board screen mein fit hoga */
+  /* Game Landscape — Balanced Size, Scrollable if Needed */
   .game-fullscreen {
+    bottom: 36px !important;
     padding: 4px 12px 6px !important;
   }
   .game-top-bar {
     margin-bottom: 4px !important;
   }
-  .game-tabs, .level-pills {
+  .back-calc-btn {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+  .game-screen-title {
+    font-size: 13.5px !important;
+  }
+  .game-tabs,
+  .level-pills {
     margin-bottom: 4px !important;
     gap: 5px !important;
   }
-  .game-tab-btn, .lvl-btn {
+  .game-tab-btn,
+  .lvl-btn {
     padding: 5px 8px !important;
     font-size: 11.5px !important;
   }
   .game-status-card {
     padding: 5px 10px !important;
-    margin-bottom: 4px !important;
+    margin-bottom: 6px !important;
+  }
+  .digit-slots-bar {
+    margin-top: 3px !important;
+  }
+  .digit-chip {
+    padding: 2px 10px !important;
+    font-size: 14px !important;
+  }
+  .balloon-board-wrap {
+    justify-content: flex-start !important;
   }
   .balloon-board {
-    max-width: 340px !important;
+    max-width: 440px !important;
+    width: 100% !important;
     margin: 0 auto !important;
-    gap: 5px !important;
-    padding: 6px !important;
+    gap: 6px !important;
+    padding: 8px !important;
   }
   .balloon-cell {
-    font-size: 11px !important;
+    aspect-ratio: auto !important;
+    height: 36px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
   }
   .tap-grid {
-    max-width: 480px !important;
+    max-width: 520px !important;
+    width: 100% !important;
     margin: 0 auto !important;
     gap: 6px !important;
   }
   .tap-num-btn {
-    height: 44px !important;
+    height: 46px !important;
     font-size: 18px !important;
   }
 
-  /* Calendar landscape fix: chhote clean rows */
+  /* Calendar Landscape — Full Month Fit */
   .cal-wrap {
-    gap: 5px !important;
+    gap: 4px !important;
     padding: 2px 2px 6px !important;
   }
   .cal-controls {
-    padding: 4px 8px !important;
+    padding: 3px 8px !important;
+  }
+  .cal-sel {
+    padding: 3px 4px !important;
+    font-size: 12px !important;
+  }
+  .cal-jump-row .action-btn {
+    padding: 5px !important;
+    font-size: 11.5px !important;
   }
   .cal-grid-card {
-    padding: 6px 8px !important;
+    padding: 5px 8px !important;
   }
   .cal-weekdays div {
     padding-bottom: 2px !important;
@@ -2018,6 +2017,7 @@
     height: 4px !important;
   }
 }
+
 
     /* Diary Tab layout fix (Taaki + New button fixed rahe) */
 #tabViewDiary {
