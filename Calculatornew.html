@@ -1785,7 +1785,7 @@
    2. AUTO-ROTATE (LANDSCAPE) SUPPORT
    Ye sirf mobile ghumane par hi kaam karega
    ========================================= */
-@media (orientation: landscape) and (max-height: 550px) {
+/*@media (orientation: landscape) and (max-height: 550px) {
   .app-container {
     max-width: 560px;
     margin: 0 auto;
@@ -1937,6 +1937,88 @@
     column-count: 3;
   }
 }
+    */
+    @media (orientation: landscape) and (max-height: 550px) {
+  .app-container {
+    max-width: 100% !important;
+    padding: 3px 14px 4px !important;
+  }
+
+  /* Calculator ko Oppo default jaisa wide, balanced look */
+  .keypad {
+    gap: 6px !important;
+  }
+  .key-btn {
+    border-radius: 999px !important;
+    font-size: 19px !important;
+  }
+
+  /* Game landscape fix: poora board screen mein fit hoga */
+  .game-fullscreen {
+    padding: 4px 12px 6px !important;
+  }
+  .game-top-bar {
+    margin-bottom: 4px !important;
+  }
+  .game-tabs, .level-pills {
+    margin-bottom: 4px !important;
+    gap: 5px !important;
+  }
+  .game-tab-btn, .lvl-btn {
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+  }
+  .game-status-card {
+    padding: 5px 10px !important;
+    margin-bottom: 4px !important;
+  }
+  .balloon-board {
+    max-width: 340px !important;
+    margin: 0 auto !important;
+    gap: 5px !important;
+    padding: 6px !important;
+  }
+  .balloon-cell {
+    font-size: 11px !important;
+  }
+  .tap-grid {
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    gap: 6px !important;
+  }
+  .tap-num-btn {
+    height: 44px !important;
+    font-size: 18px !important;
+  }
+
+  /* Calendar landscape fix: chhote clean rows */
+  .cal-wrap {
+    gap: 5px !important;
+    padding: 2px 2px 6px !important;
+  }
+  .cal-controls {
+    padding: 4px 8px !important;
+  }
+  .cal-grid-card {
+    padding: 6px 8px !important;
+  }
+  .cal-weekdays div {
+    padding-bottom: 2px !important;
+    font-size: 10.5px !important;
+  }
+  .cal-day-cell {
+    aspect-ratio: auto !important;
+    height: 26px !important;
+    font-size: 12px !important;
+    border-radius: 6px !important;
+  }
+  .cal-note-dot {
+    bottom: 2px !important;
+    width: 4px !important;
+    height: 4px !important;
+  }
+}
+
     /* Diary Tab layout fix (Taaki + New button fixed rahe) */
 #tabViewDiary {
   position: relative;
@@ -5176,16 +5258,51 @@ function saveCustomCountry() {
       renderDiaryView();
     }
 
+        let addingCatFromEditor = false;
+
     function addCustomDiaryCategory(fromEditor = false) {
-      const raw = prompt("New category name (e.g. Bills, Staff, Home):");
-      if (!raw) return;
-      const clean = sanitizeText(raw, 18);
-      if (!clean) return;
+      addingCatFromEditor = fromEditor;
+      const boxId = fromEditor ? "nbCustomCatBox" : "diaryCustomCatBox";
+      const parentId = fromEditor ? "nbCatPillsBox" : "diaryCatBar";
+      const parent = document.getElementById(parentId);
+      if (!parent) return;
+
+      // Agar pehle se input khula hai to focus kar dein
+      const existingInp = document.getElementById(boxId + "Inp");
+      if (existingInp) {
+        existingInp.focus();
+        return;
+      }
+
+      const wrap = document.createElement("div");
+      wrap.id = boxId;
+      wrap.style.cssText = "display:inline-flex; align-items:center; gap:4px; margin-left:4px; flex-shrink:0;";
+      wrap.innerHTML = `
+        <input type="text" id="${boxId}Inp" maxlength="18" placeholder="Category name"
+          style="width:120px; padding:4px 8px; border-radius:16px; border:1.5px solid #2563eb; background:var(--bg-card); color:var(--text-primary); font-size:11.5px; font-weight:700; outline:none;"
+          onkeydown="if(event.key==='Enter') saveCustomDiaryCategory('${boxId}')" />
+        <button type="button" onclick="saveCustomDiaryCategory('${boxId}')"
+          style="border:none; background:#16a34a; color:#fff; border-radius:14px; padding:4px 9px; font-size:11px; font-weight:800; cursor:pointer;">Add</button>
+        <button type="button" onclick="document.getElementById('${boxId}')?.remove()"
+          style="border:none; background:#fee2e2; color:#b91c1c; border-radius:14px; padding:4px 7px; font-size:11px; font-weight:800; cursor:pointer;">✕</button>
+      `;
+      parent.appendChild(wrap);
+      document.getElementById(boxId + "Inp")?.focus();
+    }
+
+    function saveCustomDiaryCategory(boxId) {
+      const inp = document.getElementById(boxId + "Inp");
+      if (!inp) return;
+      const clean = sanitizeText(inp.value, 18);
+      if (!clean) {
+        showToast("Enter a category name.");
+        return;
+      }
 
       const existing = getAllDiaryCategories().find(c => c.toLowerCase() === clean.toLowerCase());
       if (existing) {
         selectedNoteCategory = existing;
-        if (fromEditor) renderEditorCategoryPills();
+        if (addingCatFromEditor) renderEditorCategoryPills();
         else setDiaryCategoryFilter(existing);
         showToast(`"${existing}" already exists.`);
         return;
@@ -5195,7 +5312,7 @@ function saveCustomCountry() {
       localStorage.setItem("smart_calc_diary_cats", JSON.stringify(customDiaryCategories));
       renderDiaryFilterBar();
 
-      if (fromEditor) {
+      if (addingCatFromEditor) {
         selectedNoteCategory = clean;
         renderEditorCategoryPills();
       } else {
@@ -5203,6 +5320,7 @@ function saveCustomCountry() {
       }
       showToast(`Category "${clean}" added!`);
     }
+
 function renderDiaryView() {
           renderDiaryFilterBar();
       const box = document.getElementById("diaryNotesContainer");
