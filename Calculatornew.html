@@ -5127,68 +5127,7 @@ function saveCustomCountry() {
     // --- Diary / Sticky Notes (100% Offline) ---
         const STICKY_COLORS = ["#fef9c3", "#dcfce7", "#e0f2fe", "#fce7f3", "#ede9fe", "#ffedd5"];
     let diaryNotes = JSON.parse(localStorage.getItem("smart_calc_diary") || "[]");
-   /* const DIARY_CATEGORIES = ["General", "Udhari", "Shopping", "Imp", "Reminder"];
-    let activeDiaryCategory = "All";
-    let editingDiaryIdx = null;
-    let selectedDiaryDate = "";
 
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    function formatDiaryDateHeading(isoDate) {
-      if (!isoDate) return "No Date";
-      const today = getTodayISO();
-      if (isoDate === today) return `Today • ${isoDate}`;
-      const y = new Date();
-      y.setDate(y.getDate() - 1);
-      const yISO = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
-      if (isoDate === yISO) return `Yesterday • ${isoDate}`;
-      return isoDate;
-    }
-
-    function setDiaryCategoryFilter(cat, btnEl) {
-      activeDiaryCategory = cat;
-      document.querySelectorAll(".diary-cat-chip").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      renderDiaryView();
-    }
-
-    
-
-    function openNotebookEditor(idx = null, customDate = "") {
-      editingDiaryIdx = idx;
-      const existing = idx !== null ? diaryNotes[idx] : null;
-      selectedDiaryDate = existing ? existing.date : (customDate || getTodayISO());
-      const curText = existing ? existing.text : "";
-      const curCat = (existing && existing.category) ? existing.category : (activeDiaryCategory !== "All" ? activeDiaryCategory : "General");
-
-      const catOptions = DIARY_CATEGORIES.map(c =>
-        `<option value="${c}" ${c === curCat ? "selected" : ""}>${c}</option>`
-      ).join("");
-
-      openModal(idx !== null ? "📝 Edit Note" : "📝 New Notebook Page", `
-        <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span>Date: <strong id="nbDateLabel">${escapeHTML(selectedDiaryDate)}</strong></span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <select id="nbCatSelect" style="width:auto; padding:3px 6px; font-size:11.5px; font-weight:700; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-soft); color:var(--text-primary);">${catOptions}</select>
-            <input type="date" id="nbDateInp" value="${escapeHTML(selectedDiaryDate)}" onchange="selectedDiaryDate=this.value; document.getElementById('nbDateLabel').textContent=this.value;" style="width:auto; padding:3px 6px; font-size:11.5px;" />
-          </div>
-        </div>
-        <textarea class="notebook-sheet" id="notebookTextarea" placeholder="Write your note here...">${escapeHTML(curText)}</textarea>
-        <div class="notebook-actions">
-          <button type="button" class="nb-btn" style="background:#dcfce7; color:#166534;" onclick="insertCalcTotalToNote()">Use Total</button>
-          <button type="button" class="nb-btn" style="background:#2563eb; color:#ffffff;" onclick="saveDiaryNote()">Save</button>
-          <button type="button" class="nb-btn" style="background:#fee2e2; color:#b91c1c;" onclick="clearNotebookText()">Clear</button>
-          <button type="button" class="nb-btn" style="background:var(--bg-soft); color:var(--text-primary); border:1px solid var(--border-color);" onclick="closeModal()">Cancel</button>
-        </div>
-      `);
-    }
-    
-
-    
-*/
         let editingDiaryIdx = null;
     let selectedDiaryDate = "";
 
