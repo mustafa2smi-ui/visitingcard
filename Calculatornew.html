@@ -2284,10 +2284,10 @@
       showToast(isKeySoundOn ? "Sound ON" : "Muted");
     }
 
-        function speakKeyPress(val) {
+            function speakKeyPress(val) {
       if (!isKeySoundOn) return;
       const wordMap = {
-        "0": "zero", "00": "double zero", "1": "one", "2": "two", "3": "three",
+        "0": "zero", "00": "zero zero", "1": "one", "2": "two", "3": "three",
         "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
         ".": "point", "+": "plus", "-": "minus", "×": "multiply", "÷": "divide",
         "%": "percent", "(": "open bracket", ")": "close bracket", "^": "power",
@@ -2295,14 +2295,7 @@
       };
       const spoken = wordMap[val] || val;
 
-      // Android App ke liye (WebView TTS)
-      if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
-        window.AndroidTTS.speak(spoken);
-        return;
-      }
-
-      // Netlify / Browser ke liye
-            // Android App ke liye (Fast Keypad TTS)
+      // Android App ke liye (Fast Keypad TTS pehle check hoga)
       if (window.AndroidTTS && typeof window.AndroidTTS.speakFast === "function") {
         window.AndroidTTS.speakFast(spoken);
         return;
@@ -2310,6 +2303,15 @@
         window.AndroidTTS.speak(spoken);
         return;
       }
+
+      // Netlify / Browser ke liye
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = "en-IN";
+      u.rate = 1.25;
+      window.speechSynthesis.speak(u);
+    }
 
 
     let isTotalAudioOn = localStorage.getItem("smart_calc_total_audio") !== "0";
