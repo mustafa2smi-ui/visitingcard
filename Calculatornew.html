@@ -1937,14 +1937,6 @@
     column-count: 3;
   }
 }
-      /* Landscape mein header hide karein taaki keypad ko poori height mile */
-  .top-bar {
-    display: none !important;
-  }
-
-  /* Agar GST strip ki zaroorat na ho to optional: isse aur jagah milegi */
-  /* .gst-strip { display: none !important; } */
-
   </style>
 </head>
 <body>
@@ -1986,6 +1978,7 @@
       <button class="menu-item" onclick="openProfileModal()">👤 Edit Profile &amp; Photo</button>
       <button class="menu-item" onclick="openUpiModal()">💳 Set / Edit UPI ID</button>
       <button class="menu-item" id="autoAudioMenuBtn" onclick="toggleTotalAudio()">🔊 Auto Audio (=/Check): ON</button>
+      <button class="menu-item" id="hindiAudioMenuBtn" onclick="toggleHindiAudio()">🗣️ Audio Language: English</button>
       <div class="menu-divider"></div>
       <button class="menu-item" onclick="toggleClockWatermark()">🕒 Show/Hide Wall Clock</button>
       <button class="menu-item" onclick="threeDotMenu.classList.remove('open'); switchBottomTab('calc'); openInlineCurrency();">💱 Currency Convert</button>
@@ -2291,8 +2284,8 @@
       showToast(isKeySoundOn ? "Sound ON" : "Muted");
     }
 
-    function speakKeyPress(val) {
-      if (!isKeySoundOn || !("speechSynthesis" in window)) return;
+        function speakKeyPress(val) {
+      if (!isKeySoundOn) return;
       const wordMap = {
         "0": "zero", "00": "double zero", "1": "one", "2": "two", "3": "three",
         "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
@@ -2301,12 +2294,24 @@
         "π": "pi", "e": "e", "sin(": "sin", "cos(": "cos", "tan(": "tan", "log(": "log", "√(": "root"
       };
       const spoken = wordMap[val] || val;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(spoken);
-      u.lang = "en-IN";
-      u.rate = 1.25;
-      window.speechSynthesis.speak(u);
-    }
+
+      // Android App ke liye (WebView TTS)
+      if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+        window.AndroidTTS.speak(spoken);
+        return;
+      }
+
+      // Netlify / Browser ke liye
+            // Android App ke liye (Fast Keypad TTS)
+      if (window.AndroidTTS && typeof window.AndroidTTS.speakFast === "function") {
+        window.AndroidTTS.speakFast(spoken);
+        return;
+      } else if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+        window.AndroidTTS.speak(spoken);
+        return;
+      }
+
+
     let isTotalAudioOn = localStorage.getItem("smart_calc_total_audio") !== "0";
 
         function updateTotalAudioBtnUI() {
@@ -2317,18 +2322,78 @@
         : "🔇 Auto Audio (=/Check): OFF";
     }
 
-    function toggleTotalAudio() {
+        function toggleTotalAudio() {
       isTotalAudioOn = !isTotalAudioOn;
       localStorage.setItem("smart_calc_total_audio", isTotalAudioOn ? "1" : "0");
       updateTotalAudioBtnUI();
-      if (!isTotalAudioOn && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        showToast("Total audio muted");
+
+      if (!isTotalAudioOn) {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (window.AndroidTTS && typeof window.AndroidTTS.stop === "function") {
+          window.AndroidTTS.stop();
+        }
+        showToast("Total audio OFF");
       } else {
         showToast("Total audio ON");
         if (resultDisplay.textContent.trim() !== "0") speakTotal();
       }
     }
+    let isHindiAudio = localStorage.getItem("smart_calc_hindi_audio") === "1";
+
+    function updateHindiAudioBtnUI() {
+      const btn = document.getElementById("hindiAudioMenuBtn");
+      if (!btn) return;
+      btn.textContent = isHindiAudio
+        ? "🗣️ Audio Language: हिन्दी (Hindi)"
+        : "🗣️ Audio Language: English";
+    }
+
+    function toggleHindiAudio() {
+      isHindiAudio = !isHindiAudio;
+      localStorage.setItem("smart_calc_hindi_audio", isHindiAudio ? "1" : "0");
+      updateHindiAudioBtnUI();
+      showToast(isHindiAudio ? "Hindi Audio ON" : "English Audio ON");
+    }
+
+    function numberToHindiWords(num) {
+      const hi0to99 = [
+        "शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ",
+        "दस","ग्यारह","बारह","तेरह","चौदह","पंद्रह","सोलह","सत्रह","अठारह","उन्नीस",
+        "बीस","इक्कीस","बाईस","तेईस","चौबीस","पच्चीस","छब्बीस","सत्ताईस","अट्ठाईस","उनतीस",
+        "तीस","इकतीस","बत्तीस","तैंतीस","चौंतीस","पैंतीस","छत्तीस","सैंतीस","अड़तीस","उनतालीस",
+        "चालीस","इकतालीस","बयालीस","तैंतालीस","चौवालीस","पैंतालीस","छियालीस","सैंतालीस","अड़तालीस","उनचास",
+        "पचास","इक्यावन","बावन","तिरेपन","चौवन","पचपन","छप्पन","सत्तावन","अट्ठावन","उनसठ",
+        "साठ","इकसठ","बासठ","तिरसठ","चौंसठ","पैंसठ","छियासठ","सड़सठ","अड़सठ","उनहत्तर",
+        "सत्तर","इकहत्तर","बहत्तर","तिहत्तर","चौहत्तर","पचहत्तर","छिहत्तर","सतहत्तर","अठहत्तर","उनासी",
+        "अस्सी","इक्यासी","बयासी","तिरासी","चौरासी","पचासी","छियासी","सत्तासी","अट्ठासी","नवासी",
+        "नब्बे","इक्यानवे","बानवे","तिरानवे","चौरानवे","पचानवे","छियानवे","सत्तानवे","अट्ठानवे","निन्यानवे"
+      ];
+      if (num === 0) return "शून्य";
+      let words = "";
+      if (num >= 10000000) {
+        words += hi0to99[Math.floor(num / 10000000)] + " करोड़ ";
+        num %= 10000000;
+      }
+      if (num >= 100000) {
+        words += hi0to99[Math.floor(num / 100000)] + " लाख ";
+        num %= 100000;
+      }
+      if (num >= 1000) {
+        words += hi0to99[Math.floor(num / 1000)] + " हज़ार ";
+        num %= 1000;
+      }
+      if (num >= 100) {
+        words += hi0to99[Math.floor(num / 100)] + " सौ ";
+        num %= 100;
+      }
+      if (num > 0) {
+        words += hi0to99[num] + " ";
+      }
+      return words.trim();
+    }
+
 
     // --- Last Session Auto-Save & Restore ---
     function saveLastSession() {
@@ -3361,7 +3426,7 @@ function saveCustomCountry() {
       }
       return words.trim();
     }
-
+/*
     function speakTotal(forcePlay = false) {
       if (!forcePlay && !isTotalAudioOn) return;
       let totalStr = resultDisplay.textContent.trim();
@@ -3405,7 +3470,7 @@ function saveCustomCountry() {
       utter.rate = 0.95;
       window.speechSynthesis.speak(utter);
     }
-
+*/
     const exprCountBadge = document.getElementById("exprCountBadge");
     let _lastBadgeState = "";
     
@@ -3437,7 +3502,7 @@ function saveCustomCountry() {
       }
       if (checkBtn) checkBtn.style.display = count > 1 ? "inline-flex" : "none";
     }
-
+/*
       function speakExpressionFast() {
         if (!isTotalAudioOn) {
       showToast("Auto Audio is OFF. Enable it from menu (⋮).");
@@ -3472,8 +3537,122 @@ function saveCustomCountry() {
     utter.volume = 1;
     window.speechSynthesis.speak(utter);
   }
+*/
+    function speakTotal(forcePlay = false) {
+      if (!forcePlay && !isTotalAudioOn) return;
+      let totalStr = resultDisplay.textContent.trim();
+      totalStr = totalStr.replace(/,/g, "").replace(/[₹$]/g, "").trim();
 
+      const match = totalStr.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+      if (!match) {
+        showToast("Invalid number");
+        return;
+      }
 
+      const negative = match[1] === "-";
+      const integerStr = match[2];
+      const integerPart = parseInt(integerStr, 10);
+      const decimalPart = match[3];
+
+      const enDigits = ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
+      const hiDigits = ["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"];
+
+      let speechText = "";
+      if (isHindiAudio) {
+        if (integerStr.length > 9 || integerPart >= 1000000000) {
+          speechText = integerStr.split("").map(d => hiDigits[Number(d)]).join(" ");
+        } else {
+          speechText = numberToHindiWords(integerPart);
+        }
+        if (negative) speechText = "माइनस " + speechText;
+        if (decimalPart) {
+          speechText += " दशमलव " + decimalPart.split("").map(d => hiDigits[Number(d)]).join(" ");
+        }
+      } else {
+        if (integerStr.length > 9 || integerPart >= 1000000000) {
+          speechText = integerStr.split("").map(d => enDigits[Number(d)]).join(" ");
+        } else {
+          speechText = numberToWords(integerPart);
+        }
+        if (negative) speechText = "Minus " + speechText;
+        if (decimalPart) {
+          speechText += " Point " + decimalPart.split("").map(d => enDigits[Number(d)]).join(" ");
+        }
+      }
+
+      if (isHindiAudio && window.AndroidTTS && typeof window.AndroidTTS.speakHindi === "function") {
+        window.AndroidTTS.speakHindi(speechText);
+        return;
+      }
+      if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+        window.AndroidTTS.speak(speechText);
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio not supported");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(speechText);
+      utter.lang = isHindiAudio ? "hi-IN" : "en-IN";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakExpressionFast() {
+      if (!isTotalAudioOn) {
+        showToast("Auto Audio is OFF. Enable it from menu (⋮).");
+        return;
+      }
+      if (!expression) {
+        showToast("No calculation to check.");
+        return;
+      }
+
+      let fullText = "";
+      if (isHindiAudio) {
+        const hiOp = expression
+          .replace(/\+/g, " प्लस ")
+          .replace(/\-/g, " माइनस ")
+          .replace(/×/g, " गुणा ")
+          .replace(/÷/g, " भाग ")
+          .replace(/%/g, " प्रतिशत ")
+          .replace(/\./g, " दशमलव ");
+        const totalNum = parseFloat(resultDisplay.textContent.replace(/,/g, "").trim());
+        const hiTotal = !isNaN(totalNum) && Number.isInteger(totalNum) && Math.abs(totalNum) < 1000000000
+          ? (totalNum < 0 ? "माइनस " : "") + numberToHindiWords(Math.abs(totalNum))
+          : resultDisplay.textContent.trim();
+        fullText = `${hiOp} बराबर ${hiTotal}`;
+      } else {
+        const enOp = expression
+          .replace(/\+/g, " plus ")
+          .replace(/\-/g, " minus ")
+          .replace(/×/g, " multiply ")
+          .replace(/÷/g, " divide ")
+          .replace(/%/g, " percent ")
+          .replace(/\./g, " point ");
+        fullText = `${enOp} equals ${resultDisplay.textContent.trim()}`;
+      }
+
+      if (isHindiAudio && window.AndroidTTS && typeof window.AndroidTTS.speakHindi === "function") {
+        window.AndroidTTS.speakHindi(fullText);
+        return;
+      }
+      if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+        window.AndroidTTS.speak(fullText);
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio not supported.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(fullText);
+      utter.lang = isHindiAudio ? "hi-IN" : "en-IN";
+      utter.rate = 1.08;
+      utter.volume = 1;
+      window.speechSynthesis.speak(utter);
+    }
     // --- Dual UPI ID Setup & Hybrid Instant Switch QR ---
     let activeUpiSlot = 1;
     let qrAutoAmount = localStorage.getItem("smart_calc_qr_auto_amt") !== "0";
@@ -5176,6 +5355,7 @@ function saveCustomCountry() {
     updateKeySoundBtnUI();
     updateListModeBtnUI();
     updateTotalAudioBtnUI();
+    updateHindiAudioBtnUI();
     restoreLastSession();
     initClockTicks();
     updateWallClock();
