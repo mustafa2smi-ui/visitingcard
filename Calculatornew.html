@@ -5081,7 +5081,8 @@ function saveCustomCountry() {
     }
 
     // --- Diary / Sticky Notes (100% Offline) ---
-    
+        const STICKY_COLORS = ["#fef9c3", "#dcfce7", "#e0f2fe", "#fce7f3", "#ede9fe", "#ffedd5"];
+    let diaryNotes = JSON.parse(localStorage.getItem("smart_calc_diary") || "[]");
     const DIARY_CATEGORIES = ["General", "Udhari", "Shopping", "Imp", "Reminder"];
     let activeDiaryCategory = "All";
     let editingDiaryIdx = null;
