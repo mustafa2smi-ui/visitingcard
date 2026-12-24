@@ -471,3 +471,26 @@ android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smalle
 android:launchMode="singleTop"
 android:resizeableActivity="true"
 android:hardwareAccelerated="true"
+///
+webView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+///
+    @JavascriptInterface
+    fun speakHindi(text: String) {
+        tts.language = java.util.Locale("hi", "IN")
+        tts.setSpeechRate(0.95f)
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+    }
+///
+inner class WebAppInterface {
+        @JavascriptInterface
+        fun speak(text: String) {
+            tts.setSpeechRate(0.98f)
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+        }
+
+        @JavascriptInterface
+        fun speakFast(text: String) {
+            tts.setSpeechRate(1.45f)
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+        }
+    }
