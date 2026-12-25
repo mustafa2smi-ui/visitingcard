@@ -2207,6 +2207,14 @@ body.dark-mode .nb-cat-pill.add-btn {
             <rect x="14" y="14" width="7" height="7" rx="1.5"/>
           </svg>
         </button>
+                <button class="icon-btn" id="floatGuideBtn" onclick="openFloatingGuideModal()" title="Floating Window" aria-label="Floating Window">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"/>
+            <polyline points="20 10 14 10 14 4"/>
+            <line x1="14" y1="10" x2="21" y2="3"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
       </div>
 
       <div class="user-center" onclick="openProfileModal()" title="Tap to edit profile">
@@ -5143,6 +5151,20 @@ function saveCustomCountry() {
           <button class="action-btn" style="background:#2563eb;" onclick="window.open('https://hisabcalco.netlify.app/legal.html', '_blank')">📄 More / Legal</button>
           <button class="action-btn" style="background:#475569;" onclick="closeModal()">✕ Close</button>
         </div>
+      `);
+    }
+    function openFloatingGuideModal() {
+      threeDotMenu.classList.remove("open");
+      openModal("🗗 Floating Window Guide", `
+        <div class="info-note">
+          HisabCalco ko kisi bhi dusre app ke upar chhote floating window mein chalane ke liye:
+        </div>
+        <div class="result-card" style="margin-top:0; font-size:13.5px; line-height:1.7;">
+          <strong>1.</strong> Phone ka <strong>Recents</strong> button (neeche square icon) dabayein.<br/>
+          <strong>2.</strong> <strong>HisabCalco</strong> card ke upar right corner mein <strong>(⋮)</strong> ya app icon par tap karein.<br/>
+          <strong>3.</strong> <strong>Floating window</strong> (ya <strong>Pop-up view / Split screen</strong>) select karein.
+        </div>
+        <button class="action-btn" style="margin-top:12px; background:#2563eb;" onclick="closeModal()">Samajh Gaya</button>
       `);
     }
 
