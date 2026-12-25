@@ -2207,12 +2207,10 @@ body.dark-mode .nb-cat-pill.add-btn {
             <rect x="14" y="14" width="7" height="7" rx="1.5"/>
           </svg>
         </button>
-                <button class="icon-btn" id="floatGuideBtn" onclick="openFloatingGuideModal()" title="Floating Window" aria-label="Floating Window">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="4 14 10 14 10 20"/>
-            <polyline points="20 10 14 10 14 4"/>
-            <line x1="14" y1="10" x2="21" y2="3"/>
-            <line x1="3" y1="21" x2="10" y2="14"/>
+                        <button class="icon-btn" id="floatGuideBtn" onclick="openFloatingGuideModal()" title="Floating Window Guide" aria-label="Floating Window Guide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2.5" ry="2.5"></rect>
+            <rect x="12" y="11" width="7" height="6" rx="1.2" ry="1.2" fill="currentColor"></rect>
           </svg>
         </button>
       </div>
@@ -5155,19 +5153,32 @@ function saveCustomCountry() {
     }
     function openFloatingGuideModal() {
       threeDotMenu.classList.remove("open");
-      openModal("🗗 Floating Window Guide", `
-        <div class="info-note">
-          HisabCalco ko kisi bhi dusre app ke upar chhote floating window mein chalane ke liye:
+      openModal("Floating Window Guide", `
+        <div class="info-note" style="line-height:1.45;">
+          Run HisabCalco in a small floating window over other apps:<br/>
+          <em style="font-size:11.5px; opacity:0.85;">अन्य ऐप्स के ऊपर एक छोटी फ़्लोटिंग विंडो में HisabCalco चलाने के लिए:</em>
         </div>
-        <div class="result-card" style="margin-top:0; font-size:13.5px; line-height:1.7;">
-          <strong>1.</strong> Phone ka <strong>Recents</strong> button (neeche square icon) dabayein.<br/>
-          <strong>2.</strong> <strong>HisabCalco</strong> card ke upar right corner mein <strong>(⋮)</strong> ya app icon par tap karein.<br/>
-          <strong>3.</strong> <strong>Floating window</strong> (ya <strong>Pop-up view / Split screen</strong>) select karein.
+
+        <div class="result-card" style="margin-top:0; font-size:13.5px; line-height:1.5; display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <strong>1.</strong> Tap your phone's <strong>Recents</strong> button (square icon at the bottom).<br/>
+            <em style="font-size:11.5px; opacity:0.8; display:block; margin-top:2px;">1. फ़ोन के Recents बटन (नीचे चौकोर आइकन) पर टैप करें।</em>
+          </div>
+
+          <div>
+            <strong>2.</strong> Tap the <strong>three dots (⋮)</strong> or the app icon at the top corner of the <strong>HisabCalco</strong> card.<br/>
+            <em style="font-size:11.5px; opacity:0.8; display:block; margin-top:2px;">2. HisabCalco कार्ड के ऊपर कोने में तीन डॉट्स (⋮) या ऐप आइकन पर टैप करें।</em>
+          </div>
+
+          <div>
+            <strong>3.</strong> Select <strong>Floating window</strong> (or <strong>Pop-up view / Split screen</strong>).<br/>
+            <em style="font-size:11.5px; opacity:0.8; display:block; margin-top:2px;">3. Floating window (या Pop-up view / Split screen) चुनें।</em>
+          </div>
         </div>
-        <button class="action-btn" style="margin-top:12px; background:#2563eb;" onclick="closeModal()">Samajh Gaya</button>
+
+        <button class="action-btn" style="margin-top:12px; background:#2563eb;" onclick="closeModal()">Got It</button>
       `);
     }
-
     // --- Physical Keyboard Input Support ---
     document.addEventListener("keydown", (e) => {
       if (document.getElementById("mainModal").classList.contains("open")) return;
